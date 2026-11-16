@@ -1,0 +1,46 @@
+use er::Er;
+use serde::{Deserialize, Serialize};
+
+use crate::{AnalysisReport, EvaluationPlan};
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AnalysisArtifact {
+    pub schema_version: ArtifactSchemaVersion,
+    pub report: AnalysisReport,
+    pub evaluation: EvaluationPlan,
+    pub comment_body: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "u32", into = "u32")]
+pub enum ArtifactSchemaVersion {
+    V1,
+}
+
+#[derive(Er)]
+pub struct UnsupportedArtifactSchemaVersionError {
+    pub schema_version: u32,
+    pub supported_schema_versions: &'static [u32],
+}
+
+impl TryFrom<u32> for ArtifactSchemaVersion {
+    type Error = UnsupportedArtifactSchemaVersionError;
+
+    fn try_from(schema_version: u32) -> Result<Self, Self::Error> {
+        match schema_version {
+            1 => Ok(Self::V1),
+            _ => Err(UnsupportedArtifactSchemaVersionError::new(
+                schema_version,
+                &[1],
+            )),
+        }
+    }
+}
+
+impl From<ArtifactSchemaVersion> for u32 {
+    fn from(schema_version: ArtifactSchemaVersion) -> Self {
+        match schema_version {
+            ArtifactSchemaVersion::V1 => 1,
+        }
+    }
+}

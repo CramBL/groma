@@ -1,5 +1,5 @@
 use er::Er;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::LabelName;
 
@@ -27,7 +27,7 @@ impl Default for MissingTestsRule {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Severity {
     #[serde(rename = "warn")]
     Warning,
@@ -35,8 +35,8 @@ pub enum Severity {
     Info,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-#[serde(try_from = "String")]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
 pub struct BodyMarker(String);
 
 #[derive(Er)]
@@ -68,5 +68,11 @@ impl TryFrom<String> for BodyMarker {
         } else {
             Ok(Self(body_marker))
         }
+    }
+}
+
+impl From<BodyMarker> for String {
+    fn from(BodyMarker(body_marker): BodyMarker) -> Self {
+        body_marker
     }
 }
