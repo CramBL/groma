@@ -5,3 +5,27 @@ version = 4
 [[package]]
 name = "groma"
 version = "0.1.0"
+
+[[package]]
+name = "groma-analyze"
+version = "0.1.0"
+
+[[package]]
+name = "groma-forge"
+version = "0.1.0"
+
+[[package]]
+name = "groma-model"
+version = "0.1.0"
+
+[[package]]
+name = "groma-render"
+version = "0.1.0"
+
+[[package]]
+name = "groma-rules"
+version = "0.1.0"
+
+[[package]]
+name = "groma-vcs"
+version = "0.1.0"

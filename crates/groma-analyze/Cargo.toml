@@ -1,0 +1,10 @@
+[package]
+name = "groma-analyze"
+description = "Language-aware file analysis for groma"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
