@@ -1,0 +1,96 @@
+use std::collections::BTreeSet;
+
+use er::{Er, ErContextExt as _, ErResult};
+use serde::Deserialize;
+
+use super::{
+    CompositionRule, MissingTestsRule, PathPatterns, PublishConfig, RulesConfig, RustConfig,
+    SchemaVersion, SizeRule, WorkspaceConfig,
+};
+use crate::{LabelDefinition, LabelName};
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Config {
+    pub schema_version: SchemaVersion,
+    #[serde(default)]
+    pub workspace: WorkspaceConfig,
+    #[serde(default)]
+    pub paths: PathPatterns,
+    #[serde(default)]
+    pub rust: RustConfig,
+    #[serde(default)]
+    pub rules: RulesConfig,
+    #[serde(default)]
+    pub publish: PublishConfig,
+}
+
+#[derive(Er)]
+pub struct ParseConfigError;
+
+#[derive(Er)]
+pub struct DuplicateManagedLabelError {
+    pub label: LabelName,
+}
+
+impl Config {
+    pub fn from_toml_str(toml_text: &str) -> ErResult<Self, ParseConfigError> {
+        let config: Self = toml::from_str(toml_text).er(())?;
+        config.ensure_managed_labels_are_unique().er(())?;
+        Ok(config)
+    }
+
+    #[must_use]
+    pub fn static_managed_labels(&self) -> Vec<LabelDefinition> {
+        let Self {
+            rules:
+                RulesConfig {
+                    size,
+                    composition,
+                    missing_tests,
+                },
+            ..
+        } = self;
+        let unstyled = |name: &LabelName| LabelDefinition {
+            name: name.clone(),
+            color: None,
+            description: None,
+        };
+        let mut labels = Vec::new();
+
+        let SizeRule {
+            enabled,
+            thresholds,
+        } = size;
+        if *enabled {
+            labels.extend(thresholds.labels().cloned());
+        }
+
+        let CompositionRule {
+            enabled,
+            docs_only_label,
+            tests_only_label,
+            ci_only_label,
+        } = composition;
+        if *enabled {
+            labels.extend([docs_only_label, tests_only_label, ci_only_label].map(unstyled));
+        }
+
+        let MissingTestsRule { enabled, label, .. } = missing_tests;
+        if *enabled {
+            labels.push(unstyled(label));
+        }
+        labels
+    }
+
+    fn ensure_managed_labels_are_unique(&self) -> Result<(), DuplicateManagedLabelError> {
+        let mut seen = BTreeSet::new();
+        for LabelDefinition { name, .. } in self.static_managed_labels() {
+            if seen.contains(&name) {
+                return Err(DuplicateManagedLabelError::new(name));
+            }
+            seen.insert(name);
+        }
+        Ok(())
+    }
+}

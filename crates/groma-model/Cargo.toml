@@ -8,3 +8,8 @@ license.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+er.workspace = true
+serde.workspace = true
+toml.workspace = true

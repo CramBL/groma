@@ -1,0 +1,72 @@
+use er::Er;
+use serde::Deserialize;
+
+use crate::LabelName;
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct MissingTestsRule {
+    pub enabled: bool,
+    pub min_prod_lines: u32,
+    pub label: LabelName,
+    pub opt_out_labels: Vec<LabelName>,
+    pub opt_out_body_markers: Vec<BodyMarker>,
+    pub severity: Severity,
+}
+
+impl Default for MissingTestsRule {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            min_prod_lines: 15,
+            label: LabelName::built_in("needs-tests"),
+            opt_out_labels: vec![LabelName::built_in("no-tests-needed")],
+            opt_out_body_markers: vec![BodyMarker::built_in("[skip-tests]")],
+            severity: Severity::Warning,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+pub enum Severity {
+    #[serde(rename = "warn")]
+    Warning,
+    #[serde(rename = "info")]
+    Info,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "String")]
+pub struct BodyMarker(String);
+
+#[derive(Er)]
+pub struct InvalidBodyMarkerError {
+    pub body_marker: String,
+    pub msg: &'static str,
+}
+
+impl BodyMarker {
+    fn built_in(body_marker: &'static str) -> Self {
+        Self::try_from(body_marker.to_owned()).expect("built-in body marker is valid")
+    }
+
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl TryFrom<String> for BodyMarker {
+    type Error = InvalidBodyMarkerError;
+
+    fn try_from(body_marker: String) -> Result<Self, Self::Error> {
+        if body_marker.trim().is_empty() {
+            Err(InvalidBodyMarkerError::new(
+                body_marker,
+                "must not be blank",
+            ))
+        } else {
+            Ok(Self(body_marker))
+        }
+    }
+}
