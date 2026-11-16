@@ -3,5 +3,29 @@
 version = 4
 
 [[package]]
-name = "caliper"
+name = "caliper-analyze"
+version = "0.1.0"
+
+[[package]]
+name = "caliper-cli"
+version = "0.1.0"
+
+[[package]]
+name = "caliper-forge"
+version = "0.1.0"
+
+[[package]]
+name = "caliper-model"
+version = "0.1.0"
+
+[[package]]
+name = "caliper-render"
+version = "0.1.0"
+
+[[package]]
+name = "caliper-rules"
+version = "0.1.0"
+
+[[package]]
+name = "caliper-vcs"
 version = "0.1.0"

@@ -1,0 +1,10 @@
+[package]
+name = "caliper-model"
+description = "Data types, configuration schema and versioned artifacts for caliper"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
