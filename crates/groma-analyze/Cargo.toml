@@ -8,3 +8,12 @@ license.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+groma-model.workspace = true
+groma-vcs.workspace = true
+camino.workspace = true
+er.workspace = true
+globset.workspace = true
+jiff.workspace = true
+tracing.workspace = true
