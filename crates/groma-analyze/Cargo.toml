@@ -17,3 +17,5 @@ er.workspace = true
 globset.workspace = true
 jiff.workspace = true
 tracing.workspace = true
+tree-sitter.workspace = true
+tree-sitter-rust.workspace = true
