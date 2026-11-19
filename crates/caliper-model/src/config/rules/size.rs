@@ -124,11 +124,11 @@ impl TryFrom<Vec<SizeThresholdEntry>> for SizeThresholds {
             }) = bounded.last()
                 && max_lines <= *previous_max_lines
             {
-                return Err(InvalidSizeThresholdsError::max_lines_not_increasing(
+                return Err(InvalidSizeThresholdsError::MaxLinesNotIncreasing {
                     label,
                     max_lines,
-                    *previous_max_lines,
-                ));
+                    previous_max_lines: *previous_max_lines,
+                });
             }
             bounded.push(BoundedSizeThreshold {
                 label: LabelDefinition {

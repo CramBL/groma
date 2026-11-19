@@ -26,7 +26,9 @@ pub struct LineClassification {
     pub parse_notices: Vec<ParseNotice>,
 }
 
+#[bon::bon]
 impl LineClassification {
+    #[builder]
     pub fn count(
         deleted_base_lines: &[LineNumber],
         added_head_lines: &[LineNumber],
