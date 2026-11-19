@@ -130,6 +130,8 @@ dependencies = [
  "er",
  "globset",
  "jiff",
+ "serde",
+ "toml",
  "tracing",
  "tree-sitter",
  "tree-sitter-rust",
