@@ -1,0 +1,10 @@
+---
+source: crates/caliper-cli/tests/validate_config.rs
+expression: "run_caliper(&repository, \"\", &[\"validate-config\"])"
+---
+exit code: 1
+--- stdout
+--- stderr
+Error: MainError @ [source location]
+`- ValidateConfigError @ [source location]
+   `- ResolveConfigPathError::NotFound { searched_paths: ["[REPOSITORY]/.github/caliper.toml", "[REPOSITORY]/.caliper.toml"] } @ [source location]
