@@ -1,18 +1,19 @@
 use groma_model::{
     AnalysisReport, AnalyzedContent, Config, DiffContent, FileAnalysis, FileChange, FileDiff,
-    RevisionRange,
+    RevisionRange, WorkspaceConfig,
 };
 use groma_vcs::VcsProvider;
 use er::{Er, ErContextExt as _, ErResult};
 use jiff::Timestamp;
 
 use crate::{
-    AnalyzerRegistry, LineClassification, LineClassificationInput, PathClassifier,
+    AnalyzerRegistry, CargoCrateAreas, LineClassification, LineClassificationInput, PathClassifier,
     RustTreeSitterAnalyzer, SourceLines,
 };
 
 #[derive(Debug)]
 pub struct RevisionRangeAnalyzer {
+    discover_cargo_crate_areas: bool,
     path_classifier: PathClassifier,
     analyzer_registry: AnalyzerRegistry,
 }
@@ -32,7 +33,12 @@ impl RevisionRangeAnalyzer {
     pub fn new(
         Config {
             schema_version: _,
-            workspace: _,
+            workspace:
+                WorkspaceConfig {
+                    auto_discover_cargo,
+                    crate_label_prefix: _,
+                    crate_label_color: _,
+                },
             paths,
             rust,
             rules: _,
@@ -40,6 +46,7 @@ impl RevisionRangeAnalyzer {
         }: &Config,
     ) -> ErResult<Self, CreateRevisionRangeAnalyzerError> {
         Ok(Self {
+            discover_cargo_crate_areas: *auto_discover_cargo,
             path_classifier: PathClassifier::new(paths).er(())?,
             analyzer_registry: AnalyzerRegistry::default()
                 .with_analyzer(RustTreeSitterAnalyzer::new(rust)),
@@ -56,9 +63,13 @@ impl RevisionRangeAnalyzer {
         let file_diffs = vcs
             .diff_files(&range.merge_base.id, &range.head.id)
             .er(())?;
+        let mut cargo_crate_areas = CargoCrateAreas::default();
         let mut files = Vec::with_capacity(file_diffs.len());
         for file_diff in file_diffs {
-            files.push(self.analyze_file(vcs, &range, file_diff).er(())?);
+            files.push(
+                self.analyze_file(vcs, &mut cargo_crate_areas, &range, file_diff)
+                    .er(())?,
+            );
         }
         Ok(AnalysisReport {
             generated_at,
@@ -71,6 +82,7 @@ impl RevisionRangeAnalyzer {
     fn analyze_file(
         &self,
         vcs: &impl VcsProvider,
+        cargo_crate_areas: &mut CargoCrateAreas,
         RevisionRange { merge_base, head }: &RevisionRange,
         FileDiff { change, content }: FileDiff,
     ) -> ErResult<FileAnalysis, AnalyzeFileError> {
@@ -115,10 +127,29 @@ impl RevisionRangeAnalyzer {
             }
         };
 
+        let mut areas = Vec::new();
+        if self.discover_cargo_crate_areas {
+            let head_side = change.head_path().map(|head_path| (&head.id, head_path));
+            let base_side = change
+                .base_path()
+                .filter(|base_path| change.head_path() != Some(*base_path))
+                .map(|base_path| (&merge_base.id, base_path));
+            for (revision, side_path) in head_side.into_iter().chain(base_side) {
+                if let Some(area) = cargo_crate_areas
+                    .area_of(vcs, revision, side_path)
+                    .er(|()| change.clone())?
+                    && !areas.contains(&area)
+                {
+                    areas.push(area);
+                }
+            }
+            areas.sort();
+        }
+
         Ok(FileAnalysis {
             change,
             path_category,
-            areas: Vec::new(),
+            areas,
             excluded_from_size,
             content,
         })

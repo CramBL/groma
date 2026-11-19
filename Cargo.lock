@@ -1267,6 +1267,8 @@ dependencies = [
  "groma-model",
  "groma-vcs",
  "jiff",
+ "serde",
+ "toml",
  "tracing",
  "tree-sitter",
  "tree-sitter-rust",
