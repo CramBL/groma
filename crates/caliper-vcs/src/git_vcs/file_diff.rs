@@ -144,7 +144,13 @@ fn file_diff(
         (head, ResourceKind::NewOrDestination),
     ] {
         let BlobSide { path, id: _, kind } = side.unwrap_or(blob_change.primary_side());
-        let id = side.map(|BlobSide { id, .. }| *id);
+        let id = side.map(
+            |BlobSide {
+                 path: _,
+                 id,
+                 kind: _,
+             }| *id,
+        );
         resource_cache
             .set_resource(
                 id,

@@ -37,7 +37,10 @@ fn describe_config(config_path: &Utf8Path, config: &Config) -> String {
     let Config {
         schema_version,
         workspace,
-        ..
+        paths: _,
+        rust: _,
+        rules: _,
+        publish: _,
     } = config;
     let schema_version = match schema_version {
         SchemaVersion::V1 => 1,
