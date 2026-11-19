@@ -1,0 +1,18 @@
+---
+source: crates/groma/tests/validate_config.rs
+expression: "run_groma(&repository, \"\", &[\"validate-config\"])"
+---
+exit code: 0
+--- stdout
+Config: .github/groma.toml (schema v1)
+
+Managed labels:
+  size/XS             #009900  Up to 25 code lines
+  size/S              #77bb00  26-100 code lines
+  size/M              #eebb00  101-300 code lines
+  size/L              #ee9900  301-600 code lines
+  size/XL             #ee5500  601-1200 code lines
+  size/XXL            #ee0000  Over 1200 code lines
+  needs-tests
+  crate:<crate name>  #1d76db  one per crate in the Cargo workspace
+--- stderr

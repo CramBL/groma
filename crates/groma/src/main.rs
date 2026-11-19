@@ -1,1 +1,21 @@
-fn main() {}
+mod arguments;
+mod commands;
+mod config_file;
+mod logging;
+
+use clap::Parser as _;
+use er::{ErContextExt as _, ErMain};
+
+use crate::arguments::{Cli, Command};
+
+fn main() -> ErMain {
+    let Cli {
+        log_format,
+        command,
+    } = Cli::parse();
+    logging::init_logging(log_format);
+    match command {
+        Command::ValidateConfig(arguments) => commands::validate_config(arguments).er(())?,
+    }
+    Ok(())
+}

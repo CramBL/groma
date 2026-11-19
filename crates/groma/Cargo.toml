@@ -12,3 +12,14 @@ path = "src/main.rs"
 
 [lints]
 workspace = true
+
+[dependencies]
+groma-model.workspace = true
+camino.workspace = true
+clap.workspace = true
+er.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+insta.workspace = true

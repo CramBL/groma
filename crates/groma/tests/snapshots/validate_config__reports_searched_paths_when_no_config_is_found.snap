@@ -1,0 +1,10 @@
+---
+source: crates/groma/tests/validate_config.rs
+expression: "run_groma(&repository, \"\", &[\"validate-config\"])"
+---
+exit code: 1
+--- stdout
+--- stderr
+Error: MainError @ [source location]
+`- ValidateConfigError @ [source location]
+   `- ResolveConfigPathError::NotFound { searched_paths: ["[REPOSITORY]/.github/groma.toml", "[REPOSITORY]/.groma.toml"] } @ [source location]
