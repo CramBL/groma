@@ -196,6 +196,11 @@ version = "0.1.0"
 [[package]]
 name = "caliper-rules"
 version = "0.1.0"
+dependencies = [
+ "caliper-model",
+ "er",
+ "tracing",
+]
 
 [[package]]
 name = "caliper-vcs"
