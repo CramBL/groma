@@ -84,12 +84,12 @@ impl FileAnalyzer for RustTreeSitterAnalyzer {
             )
         };
         LineClassification {
-            line_counts: LineClassification::count(
-                deleted_base_lines,
-                added_head_lines,
-                |line_number| line_kind(base.as_ref(), base_source, line_number),
-                |line_number| line_kind(head.as_ref(), head_source, line_number),
-            ),
+            line_counts: LineClassification::count()
+                .deleted_base_lines(deleted_base_lines)
+                .added_head_lines(added_head_lines)
+                .base_line_kind(|line_number| line_kind(base.as_ref(), base_source, line_number))
+                .head_line_kind(|line_number| line_kind(head.as_ref(), head_source, line_number))
+                .call(),
             parse_notices,
         }
     }

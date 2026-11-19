@@ -17,6 +17,7 @@ rust-version = "1.100.1"
 license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
+bon = "3.10.3"
 groma-model = { path = "crates/groma-model", version = "0.1.0" }
 groma-vcs = { path = "crates/groma-vcs", version = "0.1.0" }
 camino = { version = "1.2.6", features = ["serde1"] }
