@@ -123,6 +123,15 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 [[package]]
 name = "caliper-analyze"
 version = "0.1.0"
+dependencies = [
+ "caliper-model",
+ "caliper-vcs",
+ "camino",
+ "er",
+ "globset",
+ "jiff",
+ "tracing",
+]
 
 [[package]]
 name = "caliper-cli"
@@ -1264,6 +1273,19 @@ checksum = "81a49a8b263d2a140f1c178ff93375b8d4cc7b1d3252cd87ce1ca88bce62b9b9"
 dependencies = [
  "gix-error",
  "zlib-rs",
+]
+
+[[package]]
+name = "globset"
+version = "0.4.22"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "71217a07f20b48b4938c14203b77b610f8a7fa6762c3f75394a10c5f31e5aee0"
+dependencies = [
+ "aho-corasick",
+ "bstr",
+ "log",
+ "regex-automata",
+ "regex-syntax",
 ]
 
 [[package]]

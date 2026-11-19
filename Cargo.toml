@@ -18,10 +18,12 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 caliper-model = { path = "crates/caliper-model", version = "0.1.0" }
+caliper-vcs = { path = "crates/caliper-vcs", version = "0.1.0" }
 camino = { version = "1.2.6", features = ["serde1"] }
 clap = { version = "4.6.10", features = ["derive", "env"] }
 er = "0.11.0"
 gix = { version = "0.91.0", default-features = false, features = ["revision", "blob-diff", "sha1", "sha256", "max-performance"] }
+globset = "0.4.22"
 insta = { version = "1.49.0", features = ["filters"] }
 jiff = { version = "1.1.1", features = ["serde"] }
 serde = { version = "1.0.230", features = ["derive"] }
