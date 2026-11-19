@@ -1354,6 +1354,11 @@ version = "0.1.0"
 [[package]]
 name = "groma-rules"
 version = "0.1.0"
+dependencies = [
+ "er",
+ "groma-model",
+ "tracing",
+]
 
 [[package]]
 name = "groma-vcs"
