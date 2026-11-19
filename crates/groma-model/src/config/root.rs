@@ -49,7 +49,11 @@ impl Config {
                     composition,
                     missing_tests,
                 },
-            ..
+            schema_version: _,
+            workspace: _,
+            paths: _,
+            rust: _,
+            publish: _,
         } = self;
         let unstyled = |name: &LabelName| LabelDefinition {
             name: name.clone(),
@@ -76,7 +80,14 @@ impl Config {
             labels.extend([docs_only_label, tests_only_label, ci_only_label].map(unstyled));
         }
 
-        let MissingTestsRule { enabled, label, .. } = missing_tests;
+        let MissingTestsRule {
+            enabled,
+            min_prod_lines: _,
+            label,
+            opt_out_labels: _,
+            opt_out_body_markers: _,
+            severity: _,
+        } = missing_tests;
         if *enabled {
             labels.push(unstyled(label));
         }
@@ -85,7 +96,12 @@ impl Config {
 
     fn ensure_managed_labels_are_unique(&self) -> Result<(), DuplicateManagedLabelError> {
         let mut seen = BTreeSet::new();
-        for LabelDefinition { name, .. } in self.static_managed_labels() {
+        for LabelDefinition {
+            name,
+            color: _,
+            description: _,
+        } in self.static_managed_labels()
+        {
             if seen.contains(&name) {
                 return Err(DuplicateManagedLabelError::new(name));
             }
