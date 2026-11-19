@@ -4,7 +4,7 @@ mod pipeline;
 
 pub use analyzer::{
     AnalyzerRegistry, FallbackPathAnalyzer, FileAnalyzer, LineClassification,
-    LineClassificationInput, SourceLines,
+    LineClassificationInput, RustTreeSitterAnalyzer, SourceLines,
 };
 pub use path_classification::{CompilePathPatternsError, PathClassifier};
 pub use pipeline::{

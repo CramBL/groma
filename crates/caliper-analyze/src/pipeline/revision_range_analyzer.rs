@@ -7,7 +7,8 @@ use er::{Er, ErContextExt as _, ErResult};
 use jiff::Timestamp;
 
 use crate::{
-    AnalyzerRegistry, LineClassification, LineClassificationInput, PathClassifier, SourceLines,
+    AnalyzerRegistry, LineClassification, LineClassificationInput, PathClassifier,
+    RustTreeSitterAnalyzer, SourceLines,
 };
 
 #[derive(Debug)]
@@ -28,10 +29,20 @@ pub struct AnalyzeFileError {
 }
 
 impl RevisionRangeAnalyzer {
-    pub fn new(Config { paths, .. }: &Config) -> ErResult<Self, CreateRevisionRangeAnalyzerError> {
+    pub fn new(
+        Config {
+            schema_version: _,
+            workspace: _,
+            paths,
+            rust,
+            rules: _,
+            publish: _,
+        }: &Config,
+    ) -> ErResult<Self, CreateRevisionRangeAnalyzerError> {
         Ok(Self {
             path_classifier: PathClassifier::new(paths).er(())?,
-            analyzer_registry: AnalyzerRegistry::default(),
+            analyzer_registry: AnalyzerRegistry::default()
+                .with_analyzer(RustTreeSitterAnalyzer::new(rust)),
         })
     }
 

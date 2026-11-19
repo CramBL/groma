@@ -1,0 +1,96 @@
+use caliper_model::{AttributePath, ParseNotice, PathCategory, RevisionSide, RustConfig};
+use camino::Utf8Path;
+
+use super::source_classification::{ClassifiedSource, classify_rust_source};
+use crate::{
+    FallbackPathAnalyzer, FileAnalyzer, LineClassification, LineClassificationInput, SourceLines,
+};
+
+#[derive(Clone, Debug)]
+pub struct RustTreeSitterAnalyzer {
+    test_attributes: Vec<AttributePath>,
+}
+
+impl RustTreeSitterAnalyzer {
+    #[must_use]
+    pub fn new(RustConfig { test_attributes }: &RustConfig) -> Self {
+        Self {
+            test_attributes: test_attributes.clone(),
+        }
+    }
+
+    fn classify_side(
+        &self,
+        side: RevisionSide,
+        source: SourceLines<'_>,
+        has_changed_lines: bool,
+        parse_notices: &mut Vec<ParseNotice>,
+    ) -> Option<ClassifiedSource> {
+        if !has_changed_lines {
+            return None;
+        }
+        let classified = classify_rust_source(source.as_bytes(), &self.test_attributes);
+        if let Some(line_number) = classified.first_syntax_error {
+            parse_notices.push(ParseNotice {
+                side,
+                message: format!(
+                    "syntax error near line {}, lines around it may be misclassified",
+                    line_number.0
+                ),
+            });
+        }
+        Some(classified)
+    }
+}
+
+impl FileAnalyzer for RustTreeSitterAnalyzer {
+    fn name(&self) -> &'static str {
+        "rust-tree-sitter"
+    }
+
+    fn supports(&self, path: &Utf8Path) -> bool {
+        path.extension() == Some("rs")
+    }
+
+    fn classify_lines(&self, input: LineClassificationInput<'_>) -> LineClassification {
+        let LineClassificationInput {
+            path_category,
+            deleted_base_lines,
+            added_head_lines,
+            base_source,
+            head_source,
+        } = input;
+        if let PathCategory::Test | PathCategory::Documentation = path_category {
+            return FallbackPathAnalyzer.classify_lines(input);
+        }
+
+        let mut parse_notices = Vec::new();
+        let base = self.classify_side(
+            RevisionSide::Base,
+            base_source,
+            !deleted_base_lines.is_empty(),
+            &mut parse_notices,
+        );
+        let head = self.classify_side(
+            RevisionSide::Head,
+            head_source,
+            !added_head_lines.is_empty(),
+            &mut parse_notices,
+        );
+        let line_kind = |classified: Option<&ClassifiedSource>, source, line_number| {
+            classified.map_or_else(
+                || FallbackPathAnalyzer::line_kind(path_category, source, line_number),
+                |classified| classified.line_kind(line_number),
+            )
+        };
+        LineClassification {
+            line_counts: LineClassification::count(
+                deleted_base_lines,
+                added_head_lines,
+                |line_number| line_kind(base.as_ref(), base_source, line_number),
+                |line_number| line_kind(head.as_ref(), head_source, line_number),
+            ),
+            parse_notices,
+        }
+    }
+}
