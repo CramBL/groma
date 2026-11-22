@@ -1,5 +1,6 @@
+use caliper_model::{InvalidLabelNameError, LabelName};
 use camino::Utf8PathBuf;
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 
 use crate::logging::LogFormat;
 
@@ -16,6 +17,8 @@ pub(crate) struct Cli {
 pub(crate) enum Command {
     /// Validate the configuration and print the labels caliper manages
     ValidateConfig(ValidateConfigArguments),
+    /// Analyze a local revision range and print the planned labels and findings without contacting a forge
+    DryRun(DryRunArguments),
 }
 
 #[derive(Debug, Args)]
@@ -29,4 +32,43 @@ pub(crate) struct ConfigSourceArguments {
     /// Path to the config file; otherwise discovered as .github/caliper.toml or .caliper.toml
     #[arg(long = "config", env = "CALIPER_CONFIG")]
     pub(crate) config_path: Option<Utf8PathBuf>,
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct DryRunArguments {
+    #[command(flatten)]
+    pub(crate) config_source: ConfigSourceArguments,
+    /// Base revision; defaults to origin/HEAD, main or master
+    #[arg(long)]
+    pub(crate) base: Option<String>,
+    /// Head revision
+    #[arg(long, default_value = "HEAD")]
+    pub(crate) head: String,
+    /// Label already on the simulated pull request (repeatable)
+    #[arg(long = "existing-label", value_parser = parse_label_name)]
+    pub(crate) existing_labels: Vec<LabelName>,
+    #[command(flatten)]
+    pub(crate) pull_request_body: PullRequestBodyArguments,
+    #[arg(long, value_enum, default_value_t = DryRunFormat::Json)]
+    pub(crate) format: DryRunFormat,
+}
+
+#[derive(Debug, Args)]
+#[group(multiple = false)]
+pub(crate) struct PullRequestBodyArguments {
+    /// Body of the simulated pull request
+    #[arg(long = "pr-body")]
+    pub(crate) text: Option<String>,
+    /// File containing the body of the simulated pull request
+    #[arg(long = "pr-body-file")]
+    pub(crate) file: Option<Utf8PathBuf>,
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+pub(crate) enum DryRunFormat {
+    Json,
+}
+
+fn parse_label_name(label_name: &str) -> Result<LabelName, InvalidLabelNameError> {
+    LabelName::try_from(label_name.to_owned())
 }

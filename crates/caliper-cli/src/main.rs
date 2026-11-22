@@ -2,6 +2,7 @@ mod arguments;
 mod commands;
 mod config_file;
 mod logging;
+mod working_directory;
 
 use clap::Parser as _;
 use er::{ErContextExt as _, ErMain};
@@ -16,6 +17,7 @@ fn main() -> ErMain {
     logging::init_logging(log_format);
     match command {
         Command::ValidateConfig(arguments) => commands::validate_config(arguments).er(())?,
+        Command::DryRun(arguments) => commands::dry_run(arguments).er(())?,
     }
     Ok(())
 }

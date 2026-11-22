@@ -14,12 +14,19 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
+caliper-analyze.workspace = true
 caliper-model.workspace = true
+caliper-rules.workspace = true
+caliper-vcs.workspace = true
 camino.workspace = true
 clap.workspace = true
 er.workspace = true
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [dev-dependencies]
+caliper-test-util.workspace = true
 insta.workspace = true

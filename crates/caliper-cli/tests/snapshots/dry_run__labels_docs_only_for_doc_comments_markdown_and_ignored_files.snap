@@ -1,0 +1,161 @@
+---
+source: crates/caliper-cli/tests/dry_run.rs
+expression: "repository.caliper([\"dry-run\"])"
+---
+exit code: 0
+--- stdout
+{
+  "report": {
+    "generated_at": "[timestamp]",
+    "range": {
+      "merge_base": {
+        "reference": "main",
+        "id": "4f8bdcf5e632c4893a7a222e40cbab973a4a5b2b"
+      },
+      "head": {
+        "reference": "HEAD",
+        "id": "3a12446ab44a405fcc95a1c734972baa0240cf4f"
+      }
+    },
+    "files": [
+      {
+        "change": {
+          "kind": "modified",
+          "path": "Cargo.lock"
+        },
+        "path_category": "source",
+        "areas": [],
+        "excluded_from_size": true,
+        "content": {
+          "kind": "text",
+          "analyzer": "fallback-path",
+          "line_counts": {
+            "production": {
+              "added": 1,
+              "deleted": 1
+            },
+            "test": {
+              "added": 0,
+              "deleted": 0
+            },
+            "documentation": {
+              "added": 0,
+              "deleted": 0
+            },
+            "comment_or_blank": {
+              "added": 0,
+              "deleted": 0
+            }
+          },
+          "parse_notices": []
+        }
+      },
+      {
+        "change": {
+          "kind": "modified",
+          "path": "docs/guide.md"
+        },
+        "path_category": "documentation",
+        "areas": [],
+        "excluded_from_size": false,
+        "content": {
+          "kind": "text",
+          "analyzer": "fallback-path",
+          "line_counts": {
+            "production": {
+              "added": 0,
+              "deleted": 0
+            },
+            "test": {
+              "added": 0,
+              "deleted": 0
+            },
+            "documentation": {
+              "added": 2,
+              "deleted": 0
+            },
+            "comment_or_blank": {
+              "added": 0,
+              "deleted": 0
+            }
+          },
+          "parse_notices": []
+        }
+      },
+      {
+        "change": {
+          "kind": "modified",
+          "path": "crates/alpha/src/lib.rs"
+        },
+        "path_category": "source",
+        "areas": [
+          {
+            "kind": "crate",
+            "crate_name": "alpha"
+          }
+        ],
+        "excluded_from_size": false,
+        "content": {
+          "kind": "text",
+          "analyzer": "rust-tree-sitter",
+          "line_counts": {
+            "production": {
+              "added": 0,
+              "deleted": 0
+            },
+            "test": {
+              "added": 0,
+              "deleted": 0
+            },
+            "documentation": {
+              "added": 3,
+              "deleted": 1
+            },
+            "comment_or_blank": {
+              "added": 0,
+              "deleted": 0
+            }
+          },
+          "parse_notices": []
+        }
+      },
+      {
+        "change": {
+          "kind": "added",
+          "head_path": "fixtures/sample.h5"
+        },
+        "path_category": "source",
+        "areas": [],
+        "excluded_from_size": true,
+        "content": {
+          "kind": "binary"
+        }
+      }
+    ]
+  },
+  "evaluation": {
+    "desired_labels": [
+      {
+        "name": "crate:alpha",
+        "color": "1d76db",
+        "description": "Touches alpha"
+      },
+      {
+        "name": "size/XS",
+        "color": "009900",
+        "description": "Up to 25 code lines"
+      },
+      {
+        "name": "docs-only",
+        "color": null,
+        "description": null
+      }
+    ],
+    "size": {
+      "counted_lines": 0,
+      "label": "size/XS"
+    },
+    "findings": []
+  }
+}
+--- stderr

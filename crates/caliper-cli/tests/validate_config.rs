@@ -1,11 +1,4 @@
-#![expect(
-    clippy::expect_used,
-    reason = "test setup helpers fail the test immediately"
-)]
-
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use caliper_test_util::TestRepository;
 
 const SPEC_EXAMPLE_CONFIG: &str = r#"schema_version = 1
 
@@ -55,88 +48,41 @@ bootstrap_missing_labels = true
 max_comment_bytes = 60000
 "#;
 
-fn test_repository(name: &str) -> PathBuf {
-    let repository = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
-    if repository.exists() {
-        fs::remove_dir_all(&repository).expect("remove previous test repository");
-    }
-    fs::create_dir_all(repository.join(".git")).expect("create test repository");
-    repository
-}
-
-fn write_file(repository: &Path, relative_path: &str, content: &str) {
-    let path = repository.join(relative_path);
-    fs::create_dir_all(path.parent().expect("file has a parent")).expect("create parent directory");
-    fs::write(path, content).expect("write file");
-}
-
-fn run_caliper(repository: &Path, working_subdirectory: &str, arguments: &[&str]) -> String {
-    let working_directory = repository.join(working_subdirectory);
-    fs::create_dir_all(&working_directory).expect("create working directory");
-    let output = Command::new(env!("CARGO_BIN_EXE_caliper"))
-        .args(arguments)
-        .current_dir(working_directory)
-        .env_remove("CALIPER_CONFIG")
-        .env_remove("RUST_LOG")
-        .output()
-        .expect("run caliper");
-    let report = format!(
-        "exit code: {}\n--- stdout\n{}--- stderr\n{}",
-        output.status.code().expect("caliper exited with a code"),
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr),
-    );
-    report.replace(repository.to_str().expect("UTF-8 path"), "[REPOSITORY]")
-}
-
-macro_rules! assert_cli_snapshot {
-    ($output:expr) => {
-        insta::with_settings!({ filters => vec![(r" @ [\w/.-]+\.rs:\d+:\d+", " @ [source location]")] }, {
-            insta::assert_snapshot!($output);
-        });
-    };
-}
-
 #[test]
 fn lists_managed_labels_of_spec_example_config_from_repository_subdirectory() {
-    let repository = test_repository("spec_example");
-    write_file(&repository, ".caliper.toml", SPEC_EXAMPLE_CONFIG);
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_caliper"));
+    repository.file(".caliper.toml", SPEC_EXAMPLE_CONFIG);
 
-    assert_cli_snapshot!(run_caliper(
-        &repository,
-        "crates/some-crate",
-        &["validate-config"]
-    ));
+    insta::assert_snapshot!(repository.caliper_in("crates/some-crate", ["validate-config"]));
 }
 
 #[test]
 fn prefers_github_directory_config_over_root_config() {
-    let repository = test_repository("github_directory_preferred");
-    write_file(
-        &repository,
-        ".github/caliper.toml",
-        "schema_version = 1\n\n[rules.composition]\nenabled = false\n",
-    );
-    write_file(&repository, ".caliper.toml", "not valid toml");
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_caliper"));
+    repository
+        .file(
+            ".github/caliper.toml",
+            "schema_version = 1\n\n[rules.composition]\nenabled = false\n",
+        )
+        .file(".caliper.toml", "not valid toml");
 
-    assert_cli_snapshot!(run_caliper(&repository, "", &["validate-config"]));
+    insta::assert_snapshot!(repository.caliper(["validate-config"]));
 }
 
 #[test]
 fn reports_invalid_value_with_its_location_in_the_config() {
-    let repository = test_repository("invalid_color");
-    write_file(
-        &repository,
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_caliper"));
+    repository.file(
         ".caliper.toml",
         "schema_version = 1\n\n[workspace]\ncrate_label_color = \"#1d76db\"\n",
     );
 
-    assert_cli_snapshot!(run_caliper(&repository, "", &["validate-config"]));
+    insta::assert_snapshot!(repository.caliper(["validate-config"]));
 }
 
 #[test]
 fn reports_searched_paths_when_no_config_is_found() {
-    let repository = test_repository("no_config");
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_caliper"));
 
-    assert_cli_snapshot!(run_caliper(&repository, "", &["validate-config"]));
+    insta::assert_snapshot!(repository.caliper(["validate-config"]));
 }
