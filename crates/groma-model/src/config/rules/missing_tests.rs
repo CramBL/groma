@@ -47,7 +47,11 @@ pub struct InvalidBodyMarkerError {
 
 impl BodyMarker {
     fn built_in(body_marker: &'static str) -> Self {
-        Self::try_from(body_marker.to_owned()).expect("built-in body marker is valid")
+        debug_assert!(
+            Self::try_from(body_marker.to_owned()).is_ok(),
+            "built-in body marker is valid"
+        );
+        Self(body_marker.to_owned())
     }
 
     #[must_use]

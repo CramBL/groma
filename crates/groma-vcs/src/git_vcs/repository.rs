@@ -1,4 +1,4 @@
-use groma_model::{FileDiff, RevisionId};
+use groma_model::{FileDiff, InvalidRevisionIdError, RevisionId};
 use camino::{Utf8Path, Utf8PathBuf};
 use er::{Er, ErContextExt as _, ErResult, er_bail};
 use gix::ThreadSafeRepository;
@@ -71,7 +71,7 @@ impl VcsProvider for GitVcs {
     fn resolve_revision(&self, revision: &str) -> ErResult<RevisionId, ResolveRevisionError> {
         let repository = self.repository.to_thread_local();
         let commit_id = Self::find_commit_id(&repository, revision).er(revision)?;
-        Ok(revision_id(commit_id))
+        revision_id(commit_id).er(revision)
     }
 
     #[tracing::instrument(skip(self))]
@@ -87,7 +87,7 @@ impl VcsProvider for GitVcs {
             .merge_base(base_commit, head_commit)
             .er((base, head))?
         {
-            Some(merge_base) => Ok(revision_id(merge_base.detach())),
+            Some(merge_base) => revision_id(merge_base.detach()).er((base, head)),
             None => er_bail!(ResolveMergeBaseError::no_common_ancestor(base, head)),
         }
     }
@@ -152,7 +152,6 @@ fn commit_tree<'repository>(
         .er(|()| revision.clone())
 }
 
-fn revision_id(object_id: gix::ObjectId) -> RevisionId {
+fn revision_id(object_id: gix::ObjectId) -> Result<RevisionId, InvalidRevisionIdError> {
     RevisionId::try_from(object_id.to_hex().to_string())
-        .expect("git object ids are full lowercase hex")
 }

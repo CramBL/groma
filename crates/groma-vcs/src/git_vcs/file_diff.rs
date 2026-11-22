@@ -143,7 +143,7 @@ fn file_diff(
         (base, ResourceKind::OldOrSource),
         (head, ResourceKind::NewOrDestination),
     ] {
-        let BlobSide { path, id: _, kind } = side.unwrap_or(blob_change.primary_side());
+        let BlobSide { path, id: _, kind } = side.unwrap_or_else(|| blob_change.primary_side());
         let id = side.map(
             |BlobSide {
                  path: _,

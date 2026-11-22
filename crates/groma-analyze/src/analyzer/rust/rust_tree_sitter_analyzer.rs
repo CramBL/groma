@@ -29,7 +29,15 @@ impl RustTreeSitterAnalyzer {
         if !has_changed_lines {
             return None;
         }
-        let classified = classify_rust_source(source.as_bytes(), &self.test_attributes);
+        let Some(classified) = classify_rust_source(source.as_bytes(), &self.test_attributes)
+        else {
+            parse_notices.push(ParseNotice {
+                side,
+                message: "tree-sitter could not parse the file, lines were classified by path"
+                    .to_owned(),
+            });
+            return None;
+        };
         if let Some(line_number) = classified.first_syntax_error {
             parse_notices.push(ParseNotice {
                 side,

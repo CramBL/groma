@@ -44,7 +44,11 @@ pub struct InvalidGlobPatternError {
 
 impl GlobPattern {
     fn built_in(glob_pattern: &'static str) -> Self {
-        Self::try_from(glob_pattern.to_owned()).expect("built-in glob pattern is valid")
+        debug_assert!(
+            Self::try_from(glob_pattern.to_owned()).is_ok(),
+            "built-in glob pattern is valid"
+        );
+        Self(glob_pattern.to_owned())
     }
 
     #[must_use]

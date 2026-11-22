@@ -28,8 +28,8 @@ pub(super) fn assess_size(
                  max_lines,
              }| counted_lines <= *max_lines,
         )
-        .map_or(
-            thresholds.unbounded(),
+        .map_or_else(
+            || thresholds.unbounded(),
             |BoundedSizeThreshold {
                  label,
                  max_lines: _,

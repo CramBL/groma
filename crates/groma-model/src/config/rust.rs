@@ -30,7 +30,11 @@ pub struct InvalidAttributePathError {
 
 impl AttributePath {
     fn built_in(attribute_path: &'static str) -> Self {
-        Self::try_from(attribute_path.to_owned()).expect("built-in attribute path is valid")
+        debug_assert!(
+            Self::try_from(attribute_path.to_owned()).is_ok(),
+            "built-in attribute path is valid"
+        );
+        Self(attribute_path.to_owned())
     }
 
     #[must_use]

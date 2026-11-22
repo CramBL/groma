@@ -145,20 +145,24 @@ impl TryFrom<Vec<SizeThresholdEntry>> for SizeThresholds {
 
 impl Default for SizeThresholds {
     fn default() -> Self {
-        let entry = |label, max_lines, color, description: &str| SizeThresholdEntry {
-            label: LabelName::built_in(label),
-            max_lines,
+        let label = |name, color, description: &str| LabelDefinition {
+            name: LabelName::built_in(name),
             color: Some(HexColor::built_in(color)),
             description: Some(description.to_owned()),
         };
-        Self::try_from(vec![
-            entry("size/XS", Some(25), "009900", "Up to 25 code lines"),
-            entry("size/S", Some(100), "77bb00", "26-100 code lines"),
-            entry("size/M", Some(300), "eebb00", "101-300 code lines"),
-            entry("size/L", Some(600), "ee9900", "301-600 code lines"),
-            entry("size/XL", Some(1200), "ee5500", "601-1200 code lines"),
-            entry("size/XXL", None, "ee0000", "Over 1200 code lines"),
-        ])
-        .expect("built-in size thresholds are valid")
+        let bounded = |name, max_lines, color, description| BoundedSizeThreshold {
+            label: label(name, color, description),
+            max_lines,
+        };
+        Self {
+            bounded: vec![
+                bounded("size/XS", 25, "009900", "Up to 25 code lines"),
+                bounded("size/S", 100, "77bb00", "26-100 code lines"),
+                bounded("size/M", 300, "eebb00", "101-300 code lines"),
+                bounded("size/L", 600, "ee9900", "301-600 code lines"),
+                bounded("size/XL", 1200, "ee5500", "601-1200 code lines"),
+            ],
+            unbounded: label("size/XXL", "ee0000", "Over 1200 code lines"),
+        }
     }
 }
