@@ -1,9 +1,10 @@
 use groma_model::{Config, HexColor, LabelDefinition, SchemaVersion, WorkspaceConfig};
-use camino::{Utf8Path, Utf8PathBuf};
+use camino::Utf8Path;
 use er::{Er, ErContextExt as _, ErResult};
 
 use crate::arguments::{ConfigSourceArguments, ValidateConfigArguments};
 use crate::config_file::{read_config, resolve_config_path};
+use crate::working_directory::current_directory;
 
 #[derive(Er)]
 pub(crate) struct ValidateConfigError;
@@ -21,14 +22,6 @@ pub(crate) fn validate_config(
         .unwrap_or(&config_path);
     print!("{}", describe_config(display_path, &config));
     Ok(())
-}
-
-#[derive(Er)]
-pub(crate) struct CurrentDirectoryError;
-
-fn current_directory() -> ErResult<Utf8PathBuf, CurrentDirectoryError> {
-    let working_directory = std::env::current_dir().er(())?;
-    Utf8PathBuf::try_from(working_directory).er(())
 }
 
 fn describe_config(config_path: &Utf8Path, config: &Config) -> String {

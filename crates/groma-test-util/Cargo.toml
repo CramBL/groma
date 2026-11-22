@@ -1,0 +1,15 @@
+[package]
+name = "groma-test-util"
+description = "Test harness for groma end-to-end scenarios"
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+regex.workspace = true
+tempfile.workspace = true

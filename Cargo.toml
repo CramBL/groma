@@ -8,6 +8,7 @@ members = [
     "crates/groma-render",
     "crates/groma-forge",
     "crates/groma",
+    "crates/groma-test-util",
 ]
 
 [workspace.package]
@@ -18,16 +19,22 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 bon = "3.10.3"
+groma-analyze = { path = "crates/groma-analyze", version = "0.1.0" }
 groma-model = { path = "crates/groma-model", version = "0.1.0" }
+groma-rules = { path = "crates/groma-rules", version = "0.1.0" }
+groma-test-util = { path = "crates/groma-test-util" }
 groma-vcs = { path = "crates/groma-vcs", version = "0.1.0" }
 camino = { version = "1.2.6", features = ["serde1"] }
 clap = { version = "4.6.10", features = ["derive", "env"] }
 er = "0.11.0"
 gix = { version = "0.91.0", default-features = false, features = ["revision", "blob-diff", "sha1", "sha256", "max-performance"] }
 globset = "0.4.22"
-insta = { version = "1.49.0", features = ["filters"] }
+insta = "1.49.0"
 jiff = { version = "1.1.1", features = ["serde"] }
+regex = "1.13.2"
 serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tempfile = "3.27.0"
 toml = "1.2.3"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }

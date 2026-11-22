@@ -1,0 +1,57 @@
+use std::fmt;
+use std::path::Path;
+use std::process::Output;
+use std::sync::LazyLock;
+
+use regex::Regex;
+
+static SOURCE_LOCATION: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r" @ [\w/.-]+\.rs:\d+:\d+").expect("valid regex"));
+static GENERATED_AT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#""generated_at": "[^"]+""#).expect("valid regex"));
+
+#[derive(Debug)]
+pub struct GromaOutput {
+    pub exit_code: i32,
+    pub stdout: String,
+    pub stderr: String,
+}
+
+impl GromaOutput {
+    pub(crate) fn normalized(
+        Output {
+            status,
+            stdout,
+            stderr,
+        }: Output,
+        repository_root: &Path,
+    ) -> Self {
+        let repository_root = repository_root.to_str().expect("temporary paths are UTF-8");
+        let normalize = |bytes: Vec<u8>| {
+            let text = String::from_utf8_lossy(&bytes).replace(repository_root, "[REPOSITORY]");
+            let text = SOURCE_LOCATION.replace_all(&text, " @ [source location]");
+            GENERATED_AT
+                .replace_all(&text, r#""generated_at": "[timestamp]""#)
+                .into_owned()
+        };
+        Self {
+            exit_code: status.code().expect("groma exits with a code"),
+            stdout: normalize(stdout),
+            stderr: normalize(stderr),
+        }
+    }
+}
+
+impl fmt::Display for GromaOutput {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let Self {
+            exit_code,
+            stdout,
+            stderr,
+        } = self;
+        write!(
+            formatter,
+            "exit code: {exit_code}\n--- stdout\n{stdout}--- stderr\n{stderr}"
+        )
+    }
+}
