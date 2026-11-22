@@ -15,7 +15,11 @@ pub struct InvalidLabelPrefixError {
 
 impl LabelPrefix {
     pub(crate) fn built_in(label_prefix: &'static str) -> Self {
-        Self::try_from(label_prefix.to_owned()).expect("built-in label prefix is valid")
+        debug_assert!(
+            Self::try_from(label_prefix.to_owned()).is_ok(),
+            "built-in label prefix is valid"
+        );
+        Self(label_prefix.to_owned())
     }
 
     #[must_use]

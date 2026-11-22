@@ -3,6 +3,8 @@ use std::num::NonZeroUsize;
 use er::Er;
 use serde::Deserialize;
 
+const DEFAULT_MAX_COMMENT_BYTES: NonZeroUsize = NonZeroUsize::new(60_000).unwrap();
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct PublishConfig {
@@ -16,7 +18,7 @@ impl Default for PublishConfig {
         Self {
             comment_marker: CommentMarker::built_in("<!-- caliper:summary -->"),
             bootstrap_missing_labels: true,
-            max_comment_bytes: NonZeroUsize::new(60_000).expect("60000 is non-zero"),
+            max_comment_bytes: DEFAULT_MAX_COMMENT_BYTES,
         }
     }
 }
@@ -33,7 +35,11 @@ pub struct InvalidCommentMarkerError {
 
 impl CommentMarker {
     fn built_in(comment_marker: &'static str) -> Self {
-        Self::try_from(comment_marker.to_owned()).expect("built-in comment marker is valid")
+        debug_assert!(
+            Self::try_from(comment_marker.to_owned()).is_ok(),
+            "built-in comment marker is valid"
+        );
+        Self(comment_marker.to_owned())
     }
 
     #[must_use]

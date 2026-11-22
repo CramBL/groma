@@ -36,12 +36,43 @@ tree-sitter-rust = "0.24.2"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "deny"
 missing_debug_implementations = "warn"
 unreachable_pub = "warn"
+meta_variable_misuse = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unused_lifetimes = "warn"
+unused_macro_rules = "warn"
 
 [workspace.lints.clippy]
-all = { level = "warn", priority = -1 }
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+style = { level = "warn", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
+
+missing_errors_doc = "allow"
+
+redundant_clone = "warn"
+or_fun_call = "warn"
+collection_is_never_read = "warn"
+mutex_atomic = "warn"
+suboptimal_flops = "warn"
+rc_buffer = "warn"
+rc_mutex = "warn"
+
+significant_drop_tightening = "warn"
+significant_drop_in_scrutinee = "warn"
+undocumented_unsafe_blocks = "deny"
+allow_attributes = "warn"
+let_underscore_must_use = "deny"
+mem_forget = "warn"
 dbg_macro = "warn"
 todo = "warn"
-missing_errors_doc = "allow"
+unimplemented = "warn"
+
+unwrap_used = "warn"
+expect_used = "warn"
+indexing_slicing = "warn"

@@ -1,3 +1,8 @@
+#![expect(
+    clippy::expect_used,
+    reason = "test setup helpers fail the test immediately"
+)]
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;

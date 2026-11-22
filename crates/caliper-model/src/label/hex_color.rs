@@ -13,7 +13,11 @@ pub struct InvalidHexColorError {
 
 impl HexColor {
     pub(crate) fn built_in(color: &'static str) -> Self {
-        Self::try_from(color.to_owned()).expect("built-in color is valid")
+        debug_assert!(
+            Self::try_from(color.to_owned()).is_ok(),
+            "built-in color is valid"
+        );
+        Self(color.to_owned())
     }
 
     #[must_use]

@@ -15,7 +15,11 @@ pub struct InvalidLabelNameError {
 
 impl LabelName {
     pub(crate) fn built_in(label_name: &'static str) -> Self {
-        Self::try_from(label_name.to_owned()).expect("built-in label name is valid")
+        debug_assert!(
+            Self::try_from(label_name.to_owned()).is_ok(),
+            "built-in label name is valid"
+        );
+        Self(label_name.to_owned())
     }
 
     #[must_use]

@@ -39,14 +39,12 @@ struct SourceWalk<'source> {
 pub(super) fn classify_rust_source(
     source: &[u8],
     test_attributes: &[AttributePath],
-) -> ClassifiedSource {
+) -> Option<ClassifiedSource> {
     let mut parser = Parser::new();
     parser
         .set_language(&tree_sitter_rust::LANGUAGE.into())
-        .expect("tree-sitter-rust grammar matches the tree-sitter version");
-    let tree = parser
-        .parse(source, None)
-        .expect("parsing without a timeout or cancellation");
+        .ok()?;
+    let tree = parser.parse(source, None)?;
 
     let row_count = source.split(|byte| *byte == b'\n').count();
     let mut walk = SourceWalk {
@@ -77,10 +75,10 @@ pub(super) fn classify_rust_source(
         .first_syntax_error_row
         .and_then(|row| u32::try_from(row).ok())
         .map(|row| LineNumber(std::num::NonZeroU32::MIN.saturating_add(row)));
-    ClassifiedSource {
+    Some(ClassifiedSource {
         line_kinds,
         first_syntax_error,
-    }
+    })
 }
 
 impl SourceWalk<'_> {
@@ -129,7 +127,7 @@ impl SourceWalk<'_> {
                         attribute_meaning(child, self.source, self.test_attributes),
                         AttributeMeaning::TestOnly
                     );
-                    let run = attribute_run.get_or_insert(AttributeRun {
+                    let run = attribute_run.get_or_insert_with(|| AttributeRun {
                         start_row: child.start_position().row,
                         is_test_only: false,
                     });

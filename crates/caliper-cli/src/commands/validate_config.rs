@@ -1,5 +1,3 @@
-use std::fmt::Write as _;
-
 use caliper_model::{Config, HexColor, LabelDefinition, SchemaVersion, WorkspaceConfig};
 use camino::{Utf8Path, Utf8PathBuf};
 use er::{Er, ErContextExt as _, ErResult};
@@ -89,7 +87,8 @@ fn describe_config(config_path: &Utf8Path, config: &Config) -> String {
         format!("Config: {config_path} (schema v{schema_version})\n\nManaged labels:\n");
     for [name, color, description] in rows {
         let line = format!("  {name:<name_width$}  {color:<color_width$}  {description}");
-        writeln!(output, "{}", line.trim_end()).expect("writing to a String cannot fail");
+        output.push_str(line.trim_end());
+        output.push('\n');
     }
     output
 }
