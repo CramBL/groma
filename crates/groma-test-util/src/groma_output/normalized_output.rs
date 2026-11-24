@@ -54,6 +54,18 @@ impl GromaOutput {
     }
 }
 
+impl GromaOutput {
+    pub fn json_pretty(&self, json_pointer: &str) -> String {
+        assert_eq!(self.exit_code, 0, "groma failed:\n{self}");
+        let json: serde_json::Value =
+            serde_json::from_str(&self.stdout).expect("groma printed JSON");
+        let value = json
+            .pointer(json_pointer)
+            .unwrap_or_else(|| panic!("nothing at {json_pointer} in:\n{self}"));
+        serde_json::to_string_pretty(value).expect("JSON values serialize")
+    }
+}
+
 impl fmt::Display for GromaOutput {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let Self {

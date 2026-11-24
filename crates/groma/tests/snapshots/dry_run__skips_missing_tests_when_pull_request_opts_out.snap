@@ -77,6 +77,40 @@ exit code: 0
     },
     "findings": []
   },
-  "comment": "<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:beta`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:beta` | +3 / -0 | 0 | 0 | 0 |\n| **Total** | **+3 / -0** | **0** | **0** | **0** |\n"
+  "publish_decision": {
+    "kind": "apply",
+    "plan": {
+      "labels": {
+        "to_create": [
+          {
+            "name": "crate:beta",
+            "color": "1d76db",
+            "description": "Touches beta"
+          },
+          {
+            "name": "size/XS",
+            "color": "009900",
+            "description": "Up to 25 code lines"
+          }
+        ],
+        "to_add": [
+          "crate:beta",
+          "size/XS"
+        ],
+        "to_remove": [],
+        "kept_managed": [],
+        "untouched_manual": [
+          "no-tests-needed"
+        ],
+        "rejected_by_allowlist": []
+      },
+      "comment": {
+        "action": {
+          "kind": "create"
+        },
+        "body": "<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:beta`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:beta` | +3 / -0 | 0 | 0 | 0 |\n| **Total** | **+3 / -0** | **0** | **0** | **0** |\n"
+      }
+    }
+  }
 }
 --- stderr

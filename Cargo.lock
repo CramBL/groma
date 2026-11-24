@@ -1367,6 +1367,7 @@ dependencies = [
 name = "groma-rules"
 version = "0.1.0"
 dependencies = [
+ "bon",
  "er",
  "groma-model",
  "tracing",

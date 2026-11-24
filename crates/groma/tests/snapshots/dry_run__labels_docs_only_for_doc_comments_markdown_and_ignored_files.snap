@@ -158,6 +158,44 @@ exit code: 0
     },
     "findings": []
   },
-  "comment": "<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Docs | **Areas:** `crate:alpha`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `(no area)` | 0 | 0 | +2 / -0 | 0 |\n| `crate:alpha` | 0 | 0 | +3 / -1 | 0 |\n| **Total** | **0** | **0** | **+5 / -1** | **0** |\n\n_Excluded from size calculation: `Cargo.lock`, `fixtures/sample.h5`_\n"
+  "publish_decision": {
+    "kind": "apply",
+    "plan": {
+      "labels": {
+        "to_create": [
+          {
+            "name": "crate:alpha",
+            "color": "1d76db",
+            "description": "Touches alpha"
+          },
+          {
+            "name": "size/XS",
+            "color": "009900",
+            "description": "Up to 25 code lines"
+          },
+          {
+            "name": "docs-only",
+            "color": null,
+            "description": null
+          }
+        ],
+        "to_add": [
+          "crate:alpha",
+          "size/XS",
+          "docs-only"
+        ],
+        "to_remove": [],
+        "kept_managed": [],
+        "untouched_manual": [],
+        "rejected_by_allowlist": []
+      },
+      "comment": {
+        "action": {
+          "kind": "create"
+        },
+        "body": "<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Docs | **Areas:** `crate:alpha`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `(no area)` | 0 | 0 | +2 / -0 | 0 |\n| `crate:alpha` | 0 | 0 | +3 / -1 | 0 |\n| **Total** | **0** | **0** | **+5 / -1** | **0** |\n\n_Excluded from size calculation: `Cargo.lock`, `fixtures/sample.h5`_\n"
+      }
+    }
+  }
 }
 --- stderr

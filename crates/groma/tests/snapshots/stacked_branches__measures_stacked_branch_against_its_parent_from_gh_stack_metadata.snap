@@ -67,6 +67,32 @@ exit code: 0
     },
     "findings": []
   },
-  "comment": "<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Production\n\n**Stack:** 2 of 3 · based on `feature-a` · lands in `main`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `(no area)` | +2 / -0 | 0 | 0 | 0 |\n| **Total** | **+2 / -0** | **0** | **0** | **0** |\n"
+  "publish_decision": {
+    "kind": "apply",
+    "plan": {
+      "labels": {
+        "to_create": [
+          {
+            "name": "size/XS",
+            "color": "009900",
+            "description": "Up to 25 code lines"
+          }
+        ],
+        "to_add": [
+          "size/XS"
+        ],
+        "to_remove": [],
+        "kept_managed": [],
+        "untouched_manual": [],
+        "rejected_by_allowlist": []
+      },
+      "comment": {
+        "action": {
+          "kind": "create"
+        },
+        "body": "<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Production\n\n**Stack:** 2 of 3 · based on `feature-a` · lands in `main`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `(no area)` | +2 / -0 | 0 | 0 | 0 |\n| **Total** | **+2 / -0** | **0** | **0** | **0** |\n"
+      }
+    }
+  }
 }
 --- stderr

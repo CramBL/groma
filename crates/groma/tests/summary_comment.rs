@@ -18,7 +18,9 @@ fn repository_with_untested_production_change(config: &str) -> TestRepository {
 }
 
 fn rendered_comment(repository: &TestRepository, arguments: &[&str]) -> String {
-    repository.groma(arguments).json_string("/comment")
+    repository
+        .groma(arguments)
+        .json_string("/publish_decision/plan/comment/body")
 }
 
 #[test]

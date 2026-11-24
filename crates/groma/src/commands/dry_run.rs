@@ -2,11 +2,11 @@ use std::fs;
 
 use groma_analyze::RevisionRangeAnalyzer;
 use groma_model::{
-    AnalysisReport, EvaluationPlan, ForgeDialect, ResolvedRevision, ReviewMetadata, ReviewStack,
-    RevisionRange,
+    AnalysisReport, EvaluationPlan, ForgeDialect, ForgeState, PublishDecision, ResolvedRevision,
+    ReviewMetadata, ReviewStack, RevisionRange,
 };
 use groma_render::render_summary_comment;
-use groma_rules::evaluate;
+use groma_rules::{build_publish_plan, evaluate};
 use groma_vcs::{BaseRef, GitVcs, StackPlacement, VcsProvider, resolve_base_ref};
 use camino::Utf8PathBuf;
 use er::{Er, ErContextExt as _, ErResult};
@@ -23,7 +23,7 @@ use crate::working_directory::current_directory;
 struct DryRunOutput {
     report: AnalysisReport,
     evaluation: EvaluationPlan,
-    comment: String,
+    publish_decision: PublishDecision,
 }
 
 #[derive(Er)]
@@ -90,13 +90,32 @@ pub(crate) fn dry_run(
         .config(&config)
         .capabilities(ForgeDialect::from(forge_dialect).render_capabilities())
         .call();
+    let ReviewMetadata {
+        body: _,
+        labels: existing_labels,
+        stack: _,
+    } = review_metadata;
+    let simulated_forge_state = ForgeState {
+        base_reference: report.range.merge_base.reference.clone(),
+        head_revision: report.range.head.id.clone(),
+        review_labels: existing_labels.clone(),
+        repository_labels: existing_labels,
+        sticky_comment: None,
+    };
+    let publish_decision = build_publish_plan()
+        .analyzed_range(&report.range)
+        .evaluation(&evaluation)
+        .rendered_comment(comment)
+        .forge_state(&simulated_forge_state)
+        .trusted_config(&config)
+        .call();
 
     match format {
         DryRunFormat::Json => {
             let json = serde_json::to_string_pretty(&DryRunOutput {
                 report,
                 evaluation,
-                comment,
+                publish_decision,
             })
             .er(())?;
             println!("{json}");

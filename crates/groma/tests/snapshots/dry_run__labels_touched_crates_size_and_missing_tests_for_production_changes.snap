@@ -177,6 +177,52 @@ exit code: 0
       }
     ]
   },
-  "comment": "<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:alpha`, `crate:beta`\n\n> [!WARNING]\n> **Missing tests:** `+6 / -1` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | +3 / -0 | 0 | 0 | +1 / -0 |\n| `crate:beta` | +3 / -1 | 0 | 0 | 0 |\n| **Total** | **+6 / -1** | **0** | **0** | **+1 / -0** |\n"
+  "publish_decision": {
+    "kind": "apply",
+    "plan": {
+      "labels": {
+        "to_create": [
+          {
+            "name": "crate:alpha",
+            "color": "1d76db",
+            "description": "Touches alpha"
+          },
+          {
+            "name": "crate:beta",
+            "color": "1d76db",
+            "description": "Touches beta"
+          },
+          {
+            "name": "size/XS",
+            "color": "009900",
+            "description": "Up to 25 code lines"
+          },
+          {
+            "name": "needs-tests",
+            "color": null,
+            "description": null
+          }
+        ],
+        "to_add": [
+          "crate:alpha",
+          "crate:beta",
+          "size/XS",
+          "needs-tests"
+        ],
+        "to_remove": [],
+        "kept_managed": [],
+        "untouched_manual": [
+          "bug"
+        ],
+        "rejected_by_allowlist": []
+      },
+      "comment": {
+        "action": {
+          "kind": "create"
+        },
+        "body": "<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:alpha`, `crate:beta`\n\n> [!WARNING]\n> **Missing tests:** `+6 / -1` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | +3 / -0 | 0 | 0 | +1 / -0 |\n| `crate:beta` | +3 / -1 | 0 | 0 | 0 |\n| **Total** | **+6 / -1** | **0** | **0** | **+1 / -0** |\n"
+      }
+    }
+  }
 }
 --- stderr

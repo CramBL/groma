@@ -51,7 +51,7 @@ pub fn render_summary_comment(
         publish:
             PublishConfig {
                 comment_marker,
-                bootstrap_missing_labels: _,
+                create_missing_labels: _,
                 max_comment_bytes,
             },
     } = config;
