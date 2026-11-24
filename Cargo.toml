@@ -18,6 +18,8 @@ rust-version = "1.100.1"
 license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
+anstream = "1.0.1"
+anstyle = "1.0.15"
 bon = "3.10.3"
 caliper-analyze = { path = "crates/caliper-analyze", version = "0.1.0" }
 caliper-model = { path = "crates/caliper-model", version = "0.1.0" }

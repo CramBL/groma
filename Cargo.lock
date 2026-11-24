@@ -165,6 +165,7 @@ dependencies = [
 name = "caliper-cli"
 version = "0.1.0"
 dependencies = [
+ "anstream",
  "caliper-analyze",
  "caliper-model",
  "caliper-render",
@@ -201,6 +202,7 @@ dependencies = [
 name = "caliper-render"
 version = "0.1.0"
 dependencies = [
+ "anstyle",
  "bon",
  "caliper-model",
 ]

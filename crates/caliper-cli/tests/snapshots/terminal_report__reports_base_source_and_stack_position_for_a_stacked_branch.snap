@@ -1,0 +1,42 @@
+---
+source: crates/caliper-cli/tests/terminal_report.rs
+expression: "repository.caliper([\"dry-run\", \"--forge-dialect\", \"gitlab\"])"
+---
+exit code: 0
+--- stdout
+caliper dry-run (NO CHANGES APPLIED)
+Range:   feature-a (e6a91dd) .. HEAD (1484597)
+Base:    from gh-stack metadata
+Stack:   PR 2 of 2, based on feature-a, lands in main
+Config:  .caliper.toml (schema v1)
+Dialect: gitlab
+
+[Analysis Summary]
+Files changed: 1
+Areas touched: (none)
+Lines changed: +1 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments/blank
+Effective size: 1 code line -> size/XS
+
+[Planned Label Actions]
+  ~ CREATE     size/XS              (#009900 - "Up to 25 code lines")
+  + ADD        size/XS
+
+[Warnings & Notices]
+  (none)
+
+[Planned Comment Action]
+  Action: CREATE sticky comment (marker: <!-- caliper:summary -->, 289 / 60,000 bytes)
+
+--- Rendered Comment Preview ---
+<!-- caliper:summary -->
+
+**Size:** `size/XS` | **Nature:** Production
+
+**Stack:** 2 of 2 · based on `feature-a` · lands in `main`
+
+| Area | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `(no area)` | +1 / -0 | 0 | 0 | 0 |
+| **Total** | **+1 / -0** | **0** | **0** | **0** |
+--- End Comment Preview ---
+--- stderr

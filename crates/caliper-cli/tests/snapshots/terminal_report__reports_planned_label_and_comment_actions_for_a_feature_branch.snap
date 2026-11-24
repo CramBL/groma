@@ -1,0 +1,53 @@
+---
+source: crates/caliper-cli/tests/terminal_report.rs
+expression: "repository.caliper([\"dry-run\", \"--existing-label\", \"size/L\",\n\"--existing-label\", \"bug\",])"
+---
+exit code: 0
+--- stdout
+caliper dry-run (NO CHANGES APPLIED)
+Range:   main (faf124b) .. HEAD (3432c2e)
+Base:    from default branch
+Config:  .caliper.toml (schema v1)
+Dialect: github
+
+[Analysis Summary]
+Files changed: 3 (1 excluded from size: Cargo.lock)
+Areas touched: crate:chunk-cache
+Lines changed: +4 / -0 prod | +0 / -0 tests | +3 / -0 docs | +2 / -0 comments/blank
+Effective size: 4 code lines -> size/XS
+
+[Planned Label Actions]
+  ~ CREATE     crate:chunk-cache    (#1d76db - "Touches chunk-cache")
+  ~ CREATE     size/XS              (#009900 - "Up to 25 code lines")
+  ~ CREATE     needs-tests          (default color)
+  + ADD        crate:chunk-cache
+  + ADD        size/XS
+  + ADD        needs-tests
+  - REMOVE     size/L               (stale managed label)
+  = KEEP       bug                  (manual label - untouched)
+
+[Warnings & Notices]
+  ! WARN [missing-tests]: 4 production lines changed with 0 test lines changed
+    (threshold: >3). Add tests or apply `no-tests-needed` / `[skip-tests]`.
+
+[Planned Comment Action]
+  Action: CREATE sticky comment (marker: <!-- caliper:summary -->, 583 / 60,000 bytes)
+
+--- Rendered Comment Preview ---
+<!-- caliper:summary -->
+
+**Size:** `size/XS` | **Nature:** Production + Docs | **Areas:** `crate:chunk-cache`
+
+> [!WARNING]
+> **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
+> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.
+
+| Area | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `(no area)` | 0 | 0 | +2 / -0 | 0 |
+| `crate:chunk-cache` | +4 / -0 | 0 | +1 / -0 | +2 / -0 |
+| **Total** | **+4 / -0** | **0** | **+3 / -0** | **+2 / -0** |
+
+_Excluded from size calculation: `Cargo.lock`_
+--- End Comment Preview ---
+--- stderr

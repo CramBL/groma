@@ -9,6 +9,9 @@ use crate::logging::LogFormat;
 pub(crate) struct Cli {
     #[arg(long, global = true, value_enum, default_value_t = LogFormat::Pretty)]
     pub(crate) log_format: LogFormat,
+    /// When to color terminal output
+    #[arg(long, global = true, value_enum, default_value_t = ColorArgument::Auto)]
+    pub(crate) color: ColorArgument,
     #[command(subcommand)]
     pub(crate) command: Command,
 }
@@ -52,7 +55,7 @@ pub(crate) struct DryRunArguments {
     /// Markdown dialect used to preview the summary comment
     #[arg(long, value_enum, default_value_t = ForgeDialectArgument::Github)]
     pub(crate) forge_dialect: ForgeDialectArgument,
-    #[arg(long, value_enum, default_value_t = DryRunFormat::Json)]
+    #[arg(long, value_enum, default_value_t = DryRunFormat::Pretty)]
     pub(crate) format: DryRunFormat,
 }
 
@@ -86,7 +89,25 @@ pub(crate) struct PullRequestBodyArguments {
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
 pub(crate) enum DryRunFormat {
+    Pretty,
     Json,
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+pub(crate) enum ColorArgument {
+    Auto,
+    Always,
+    Never,
+}
+
+impl From<ColorArgument> for anstream::ColorChoice {
+    fn from(color: ColorArgument) -> Self {
+        match color {
+            ColorArgument::Auto => Self::Auto,
+            ColorArgument::Always => Self::Always,
+            ColorArgument::Never => Self::Never,
+        }
+    }
 }
 
 fn parse_label_name(label_name: &str) -> Result<LabelName, InvalidLabelNameError> {

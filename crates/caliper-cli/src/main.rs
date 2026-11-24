@@ -12,8 +12,10 @@ use crate::arguments::{Cli, Command};
 fn main() -> ErMain {
     let Cli {
         log_format,
+        color,
         command,
     } = Cli::parse();
+    anstream::ColorChoice::from(color).write_global();
     logging::init_logging(log_format);
     match command {
         Command::ValidateConfig(arguments) => commands::validate_config(arguments).er(())?,

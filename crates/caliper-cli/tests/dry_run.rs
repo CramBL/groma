@@ -40,7 +40,13 @@ fn labels_touched_crates_size_and_missing_tests_for_production_changes() {
         .file("crates/beta/src/lib.rs", "mod beta;\npub use beta::beta;\n")
         .commit("add add_two and split beta");
 
-    insta::assert_snapshot!(repository.caliper(["dry-run", "--existing-label", "bug"]));
+    insta::assert_snapshot!(repository.caliper([
+        "dry-run",
+        "--format",
+        "json",
+        "--existing-label",
+        "bug"
+    ]));
 }
 
 #[test]
@@ -55,6 +61,8 @@ fn skips_missing_tests_when_pull_request_opts_out() {
 
     insta::assert_snapshot!(repository.caliper([
         "dry-run",
+        "--format",
+        "json",
         "--existing-label",
         "no-tests-needed",
         "--pr-body",
@@ -75,7 +83,7 @@ fn labels_docs_only_for_doc_comments_markdown_and_ignored_files() {
         .file("fixtures/sample.h5", [0_u8, 1, 2, 3])
         .commit("document add_one");
 
-    insta::assert_snapshot!(repository.caliper(["dry-run"]));
+    insta::assert_snapshot!(repository.caliper(["dry-run", "--format", "json"]));
 }
 
 #[test]
@@ -88,5 +96,5 @@ fn labels_tests_only_for_changes_inside_test_modules() {
         )
         .commit("test zero");
 
-    insta::assert_snapshot!(repository.caliper(["dry-run"]));
+    insta::assert_snapshot!(repository.caliper(["dry-run", "--format", "json"]));
 }

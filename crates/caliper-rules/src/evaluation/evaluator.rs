@@ -3,7 +3,6 @@ use er::{Er, ErContextExt as _, ErResult};
 
 use super::area_labels::area_labels;
 use super::composition::composition_label;
-use super::line_totals::line_totals_counted_for_size;
 use super::missing_tests::missing_tests_finding;
 use super::size::assess_size;
 
@@ -12,11 +11,7 @@ pub struct EvaluateError;
 
 #[tracing::instrument(skip_all)]
 pub fn evaluate(
-    AnalysisReport {
-        generated_at: _,
-        range: _,
-        files,
-    }: &AnalysisReport,
+    report: &AnalysisReport,
     Config {
         schema_version: _,
         workspace,
@@ -32,7 +27,12 @@ pub fn evaluate(
     }: &Config,
     review_metadata: &ReviewMetadata,
 ) -> ErResult<EvaluationPlan, EvaluateError> {
-    let line_totals = line_totals_counted_for_size(files);
+    let AnalysisReport {
+        generated_at: _,
+        range: _,
+        files,
+    } = report;
+    let line_totals = report.line_totals_counted_for_size();
     let mut desired_labels = area_labels(workspace, files).er(())?;
     let mut findings = Vec::new();
 

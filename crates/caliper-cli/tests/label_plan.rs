@@ -25,6 +25,8 @@ fn removes_stale_managed_labels_and_leaves_manual_labels_untouched() {
         repository
             .caliper([
                 "dry-run",
+                "--format",
+                "json",
                 "--existing-label",
                 "crate:alpha",
                 "--existing-label",
@@ -46,7 +48,7 @@ fn adds_missing_labels_without_creating_them_when_creation_is_disabled() {
 
     insta::assert_snapshot!(
         repository
-            .caliper(["dry-run"])
+            .caliper(["dry-run", "--format", "json"])
             .json_pretty("/publish_decision/plan/labels")
     );
 }

@@ -5,7 +5,7 @@ use caliper_model::{
     AnalysisReport, EvaluationPlan, ForgeDialect, ForgeState, PublishDecision, ResolvedRevision,
     ReviewMetadata, ReviewStack, RevisionRange,
 };
-use caliper_render::render_summary_comment;
+use caliper_render::{render_dry_run_report, render_summary_comment};
 use caliper_rules::{build_publish_plan, evaluate};
 use caliper_vcs::{BaseRef, GitVcs, StackPlacement, VcsProvider, resolve_base_ref};
 use camino::Utf8PathBuf;
@@ -43,6 +43,7 @@ pub(crate) fn dry_run(
     let working_directory = current_directory().er(())?;
     let config_path = resolve_config_path(config_path, &working_directory).er(())?;
     let config = read_config(&config_path).er(())?;
+    let forge_dialect = ForgeDialect::from(forge_dialect);
 
     let vcs = GitVcs::discover(&working_directory).er(())?;
     let BaseRef {
@@ -88,18 +89,13 @@ pub(crate) fn dry_run(
         .evaluation(&evaluation)
         .review_metadata(&review_metadata)
         .config(&config)
-        .capabilities(ForgeDialect::from(forge_dialect).render_capabilities())
+        .capabilities(forge_dialect.render_capabilities())
         .call();
-    let ReviewMetadata {
-        body: _,
-        labels: existing_labels,
-        stack: _,
-    } = review_metadata;
     let simulated_forge_state = ForgeState {
         base_reference: report.range.merge_base.reference.clone(),
         head_revision: report.range.head.id.clone(),
-        review_labels: existing_labels.clone(),
-        repository_labels: existing_labels,
+        review_labels: review_metadata.labels.clone(),
+        repository_labels: review_metadata.labels.clone(),
         sticky_comment: None,
     };
     let publish_decision = build_publish_plan()
@@ -111,6 +107,21 @@ pub(crate) fn dry_run(
         .call();
 
     match format {
+        DryRunFormat::Pretty => {
+            let display_path = config_path
+                .strip_prefix(&working_directory)
+                .unwrap_or(&config_path);
+            let report_text = render_dry_run_report()
+                .report(&report)
+                .evaluation(&evaluation)
+                .review_metadata(&review_metadata)
+                .publish_decision(&publish_decision)
+                .config(&config)
+                .config_path(display_path.as_str())
+                .forge_dialect(forge_dialect)
+                .call();
+            anstream::print!("{report_text}");
+        }
         DryRunFormat::Json => {
             let json = serde_json::to_string_pretty(&DryRunOutput {
                 report,
