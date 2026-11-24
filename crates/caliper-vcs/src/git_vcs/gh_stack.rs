@@ -1,9 +1,12 @@
 use std::fs;
 use std::io::ErrorKind;
+use std::num::NonZeroU32;
 use std::path::Path;
 
 use er::{Er, ErContextExt as _, ErResult};
 use serde::Deserialize;
+
+use crate::StackPlacement;
 
 const SUPPORTED_SCHEMA_VERSION: u32 = 1;
 
@@ -41,10 +44,15 @@ struct GhStackPullRequest {
 #[derive(Er)]
 pub(super) struct ReadGhStackParentError;
 
+pub(super) struct GhStackParent {
+    pub(super) parent_branch: String,
+    pub(super) placement: StackPlacement,
+}
+
 pub(super) fn gh_stack_parent(
     git_common_directory: &Path,
     branch: &str,
-) -> ErResult<Option<String>, ReadGhStackParentError> {
+) -> ErResult<Option<GhStackParent>, ReadGhStackParentError> {
     let metadata_path = git_common_directory.join("gh-stack");
     let metadata = match fs::read(&metadata_path) {
         Ok(metadata) => metadata,
@@ -66,11 +74,18 @@ pub(super) fn gh_stack_parent(
         );
         return Ok(None);
     }
-    Ok(stacks.into_iter().find_map(|GhStack { trunk, branches }| {
-        let position = branches
-            .iter()
-            .position(|stack_branch| stack_branch.branch == branch)?;
-        let unmerged_parent = branches.into_iter().take(position).rev().find(
+    Ok(stacks
+        .into_iter()
+        .find_map(|stack| stack_parent_within(stack, branch)))
+}
+
+fn stack_parent_within(
+    GhStack { trunk, branches }: GhStack,
+    branch: &str,
+) -> Option<GhStackParent> {
+    let unmerged_branches: Vec<String> = branches
+        .into_iter()
+        .filter(
             |GhStackBranch {
                  branch: _,
                  pull_request,
@@ -79,13 +94,32 @@ pub(super) fn gh_stack_parent(
                     .as_ref()
                     .is_some_and(|GhStackPullRequest { merged }| *merged)
             },
-        );
-        Some(unmerged_parent.map_or(
-            trunk.branch,
+        )
+        .map(
             |GhStackBranch {
                  branch,
                  pull_request: _,
              }| branch,
-        ))
-    }))
+        )
+        .collect();
+    let index = unmerged_branches
+        .iter()
+        .position(|unmerged| unmerged == branch)?;
+    let position = NonZeroU32::MIN.saturating_add(u32::try_from(index).ok()?);
+    let size = NonZeroU32::new(u32::try_from(unmerged_branches.len()).ok()?)?;
+    let GhStackTrunk {
+        branch: trunk_branch,
+    } = trunk;
+    let parent_branch = index
+        .checked_sub(1)
+        .and_then(|parent_index| unmerged_branches.get(parent_index).cloned())
+        .unwrap_or_else(|| trunk_branch.clone());
+    Some(GhStackParent {
+        parent_branch,
+        placement: StackPlacement {
+            position,
+            size,
+            trunk_branch,
+        },
+    })
 }

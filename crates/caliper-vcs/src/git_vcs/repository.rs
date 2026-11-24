@@ -6,7 +6,7 @@ use gix::ThreadSafeRepository;
 use gix::bstr::ByteSlice as _;
 
 use super::file_diff::file_diffs_between;
-use super::gh_stack::gh_stack_parent;
+use super::gh_stack::{GhStackParent, gh_stack_parent};
 use crate::{
     BranchNameError, DefaultBranchRefError, DiffFilesError, ReadFileAtError, ResolveMergeBaseError,
     ResolveRevisionError, StackParent, StackParentError, StackParentSource, VcsProvider,
@@ -92,10 +92,15 @@ impl VcsProvider for GitVcs {
     #[tracing::instrument(skip(self))]
     fn stack_parent(&self, branch: &str) -> ErResult<Option<StackParent>, StackParentError> {
         let repository = self.repository.to_thread_local();
-        if let Some(parent) = gh_stack_parent(repository.common_dir(), branch).er(branch)? {
+        if let Some(GhStackParent {
+            parent_branch,
+            placement,
+        }) = gh_stack_parent(repository.common_dir(), branch).er(branch)?
+        {
             return Ok(Some(StackParent {
-                branch: parent,
+                branch: parent_branch,
                 source: StackParentSource::GhStackMetadata,
+                placement: Some(placement),
             }));
         }
         let gh_merge_base = repository.config_snapshot().plumbing().string_by(
@@ -106,6 +111,7 @@ impl VcsProvider for GitVcs {
         Ok(gh_merge_base.map(|parent| StackParent {
             branch: parent.to_str_lossy().into_owned(),
             source: StackParentSource::GhMergeBaseConfig,
+            placement: None,
         }))
     }
 

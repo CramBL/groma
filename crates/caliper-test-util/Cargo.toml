@@ -12,4 +12,5 @@ workspace = true
 
 [dependencies]
 regex.workspace = true
+serde_json.workspace = true
 tempfile.workspace = true

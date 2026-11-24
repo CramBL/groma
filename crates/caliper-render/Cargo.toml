@@ -8,3 +8,7 @@ license.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+bon.workspace = true
+caliper-model.workspace = true

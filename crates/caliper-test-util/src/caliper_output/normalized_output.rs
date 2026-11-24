@@ -42,6 +42,18 @@ impl CaliperOutput {
     }
 }
 
+impl CaliperOutput {
+    pub fn json_string(&self, json_pointer: &str) -> String {
+        assert_eq!(self.exit_code, 0, "caliper failed:\n{self}");
+        let json: serde_json::Value =
+            serde_json::from_str(&self.stdout).expect("caliper printed JSON");
+        json.pointer(json_pointer)
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_else(|| panic!("no string at {json_pointer} in:\n{self}"))
+            .to_owned()
+    }
+}
+
 impl fmt::Display for CaliperOutput {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let Self {

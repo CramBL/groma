@@ -21,6 +21,7 @@ license = "MIT OR Apache-2.0"
 bon = "3.10.3"
 caliper-analyze = { path = "crates/caliper-analyze", version = "0.1.0" }
 caliper-model = { path = "crates/caliper-model", version = "0.1.0" }
+caliper-render = { path = "crates/caliper-render", version = "0.1.0" }
 caliper-rules = { path = "crates/caliper-rules", version = "0.1.0" }
 caliper-test-util = { path = "crates/caliper-test-util" }
 caliper-vcs = { path = "crates/caliper-vcs", version = "0.1.0" }

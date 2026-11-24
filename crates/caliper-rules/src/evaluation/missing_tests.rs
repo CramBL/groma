@@ -12,7 +12,11 @@ pub(super) fn missing_tests_finding(
         severity,
     }: &MissingTestsRule,
     line_totals: LineCounts,
-    ReviewMetadata { body, labels }: &ReviewMetadata,
+    ReviewMetadata {
+        body,
+        labels,
+        stack: _,
+    }: &ReviewMetadata,
 ) -> Option<(Finding, LabelDefinition)> {
     let LineCounts {
         production,

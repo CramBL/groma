@@ -167,6 +167,7 @@ version = "0.1.0"
 dependencies = [
  "caliper-analyze",
  "caliper-model",
+ "caliper-render",
  "caliper-rules",
  "caliper-test-util",
  "caliper-vcs",
@@ -199,6 +200,10 @@ dependencies = [
 [[package]]
 name = "caliper-render"
 version = "0.1.0"
+dependencies = [
+ "bon",
+ "caliper-model",
+]
 
 [[package]]
 name = "caliper-rules"
@@ -214,6 +219,7 @@ name = "caliper-test-util"
 version = "0.1.0"
 dependencies = [
  "regex",
+ "serde_json",
  "tempfile",
 ]
 

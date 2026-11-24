@@ -4,6 +4,7 @@ mod config;
 mod diff;
 mod label;
 mod plan;
+mod render;
 mod review;
 mod revision;
 
@@ -31,7 +32,8 @@ pub use plan::{
     CommentAction, CommentId, CommentPlan, EvaluationPlan, Finding, LabelPlan, PublishPlan,
     SizeAssessment,
 };
-pub use review::ReviewMetadata;
+pub use render::{CalloutSyntax, ForgeDialect, RenderCapabilities};
+pub use review::{ReviewMetadata, ReviewStack};
 pub use revision::{
     BaseRefSource, InvalidRevisionIdError, ResolvedRevision, RevisionId, RevisionRange,
     RevisionSide,

@@ -6,5 +6,6 @@ pub use base_ref::{BaseRef, ResolveBaseRefError, resolve_base_ref};
 pub use git_vcs::{GitVcs, NonUtf8PathError, OpenRepositoryError};
 pub use vcs_provider::{
     BranchNameError, DefaultBranchRefError, DiffFilesError, ReadFileAtError, ResolveMergeBaseError,
-    ResolveRevisionError, StackParent, StackParentError, StackParentSource, VcsProvider,
+    ResolveRevisionError, StackParent, StackParentError, StackParentSource, StackPlacement,
+    VcsProvider,
 };

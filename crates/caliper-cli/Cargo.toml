@@ -16,6 +16,7 @@ workspace = true
 [dependencies]
 caliper-analyze.workspace = true
 caliper-model.workspace = true
+caliper-render.workspace = true
 caliper-rules.workspace = true
 caliper-vcs.workspace = true
 camino.workspace = true
