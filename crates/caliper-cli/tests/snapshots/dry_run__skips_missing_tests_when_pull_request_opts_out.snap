@@ -8,6 +8,7 @@ exit code: 0
   "report": {
     "generated_at": "[timestamp]",
     "range": {
+      "base_source": "default_branch",
       "merge_base": {
         "reference": "main",
         "id": "4f8bdcf5e632c4893a7a222e40cbab973a4a5b2b"

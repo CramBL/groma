@@ -3,10 +3,13 @@ use camino::{Utf8Path, Utf8PathBuf};
 use er::{Er, ErContextExt as _, ErResult, er_bail};
 use gix::ThreadSafeRepository;
 
+use gix::bstr::ByteSlice as _;
+
 use super::file_diff::file_diffs_between;
+use super::gh_stack::gh_stack_parent;
 use crate::{
-    DefaultBranchRefError, DiffFilesError, ReadFileAtError, ResolveMergeBaseError,
-    ResolveRevisionError, VcsProvider,
+    BranchNameError, DefaultBranchRefError, DiffFilesError, ReadFileAtError, ResolveMergeBaseError,
+    ResolveRevisionError, StackParent, StackParentError, StackParentSource, VcsProvider,
 };
 
 const DEFAULT_BRANCH_CANDIDATES: &[&str] = &["origin/HEAD", "main", "master"];
@@ -65,6 +68,45 @@ impl VcsProvider for GitVcs {
             }
         }
         er_bail!(DEFAULT_BRANCH_CANDIDATES);
+    }
+
+    #[tracing::instrument(skip(self))]
+    fn branch_name(&self, revision: &str) -> ErResult<Option<String>, BranchNameError> {
+        let repository = self.repository.to_thread_local();
+        let full_name = if revision == "HEAD" {
+            repository.head_name().er(revision)?
+        } else {
+            repository
+                .try_find_reference(revision)
+                .er(revision)?
+                .map(|reference| reference.name().to_owned())
+        };
+        Ok(full_name.and_then(|full_name| {
+            full_name
+                .as_bstr()
+                .strip_prefix(b"refs/heads/")
+                .map(|branch| branch.to_str_lossy().into_owned())
+        }))
+    }
+
+    #[tracing::instrument(skip(self))]
+    fn stack_parent(&self, branch: &str) -> ErResult<Option<StackParent>, StackParentError> {
+        let repository = self.repository.to_thread_local();
+        if let Some(parent) = gh_stack_parent(repository.common_dir(), branch).er(branch)? {
+            return Ok(Some(StackParent {
+                branch: parent,
+                source: StackParentSource::GhStackMetadata,
+            }));
+        }
+        let gh_merge_base = repository.config_snapshot().plumbing().string_by(
+            "branch",
+            Some(branch.as_bytes().as_bstr()),
+            "gh-merge-base",
+        );
+        Ok(gh_merge_base.map(|parent| StackParent {
+            branch: parent.to_str_lossy().into_owned(),
+            source: StackParentSource::GhMergeBaseConfig,
+        }))
     }
 
     #[tracing::instrument(skip(self))]

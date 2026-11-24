@@ -63,6 +63,16 @@ impl TestRepository {
         self.git(["checkout", "--quiet", revision])
     }
 
+    pub fn git_config(&self, key: &str, value: &str) -> &Self {
+        self.git(["config", key, value])
+    }
+
+    pub fn gh_stack_metadata(&self, metadata_json: &str) -> &Self {
+        fs::write(self.path().join(".git").join("gh-stack"), metadata_json)
+            .expect("write gh-stack metadata");
+        self
+    }
+
     pub fn caliper<I, S>(&self, arguments: I) -> CaliperOutput
     where
         I: IntoIterator<Item = S>,
@@ -88,7 +98,7 @@ impl TestRepository {
         CaliperOutput::normalized(output, self.path())
     }
 
-    fn git<I, S>(&self, arguments: I) -> &Self
+    pub fn git<I, S>(&self, arguments: I) -> &Self
     where
         I: IntoIterator<Item = S>,
         S: AsRef<OsStr>,

@@ -225,6 +225,8 @@ dependencies = [
  "camino",
  "er",
  "gix",
+ "serde",
+ "serde_json",
  "tracing",
 ]
 

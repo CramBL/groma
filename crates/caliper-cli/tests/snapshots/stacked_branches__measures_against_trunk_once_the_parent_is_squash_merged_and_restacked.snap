@@ -1,0 +1,71 @@
+---
+source: crates/caliper-cli/tests/stacked_branches.rs
+expression: "repository.caliper([\"dry-run\"])"
+---
+exit code: 0
+--- stdout
+{
+  "report": {
+    "generated_at": "[timestamp]",
+    "range": {
+      "base_source": "gh_stack_metadata",
+      "merge_base": {
+        "reference": "main",
+        "id": "64534709ca9d72626539a4833d5c9833bb769f08"
+      },
+      "head": {
+        "reference": "HEAD",
+        "id": "ce4ace7c63e236c17be34505e44185a1fa366c1b"
+      }
+    },
+    "files": [
+      {
+        "change": {
+          "kind": "added",
+          "head_path": "src/b.rs"
+        },
+        "path_category": "source",
+        "areas": [],
+        "excluded_from_size": false,
+        "content": {
+          "kind": "text",
+          "analyzer": "rust-tree-sitter",
+          "line_counts": {
+            "production": {
+              "added": 2,
+              "deleted": 0
+            },
+            "test": {
+              "added": 0,
+              "deleted": 0
+            },
+            "documentation": {
+              "added": 0,
+              "deleted": 0
+            },
+            "comment_or_blank": {
+              "added": 0,
+              "deleted": 0
+            }
+          },
+          "parse_notices": []
+        }
+      }
+    ]
+  },
+  "evaluation": {
+    "desired_labels": [
+      {
+        "name": "size/XS",
+        "color": "009900",
+        "description": "Up to 25 code lines"
+      }
+    ],
+    "size": {
+      "counted_lines": 2,
+      "label": "size/XS"
+    },
+    "findings": []
+  }
+}
+--- stderr

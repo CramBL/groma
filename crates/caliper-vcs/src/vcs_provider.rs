@@ -5,6 +5,10 @@ use er::{Er, ErResult};
 pub trait VcsProvider: Send + Sync {
     fn default_branch_ref(&self) -> ErResult<String, DefaultBranchRefError>;
 
+    fn branch_name(&self, revision: &str) -> ErResult<Option<String>, BranchNameError>;
+
+    fn stack_parent(&self, branch: &str) -> ErResult<Option<StackParent>, StackParentError>;
+
     fn resolve_revision(&self, revision: &str) -> ErResult<RevisionId, ResolveRevisionError>;
 
     fn resolve_merge_base(
@@ -29,6 +33,28 @@ pub trait VcsProvider: Send + Sync {
 #[derive(Er)]
 pub struct DefaultBranchRefError {
     pub candidates: &'static [&'static str],
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StackParent {
+    pub branch: String,
+    pub source: StackParentSource,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StackParentSource {
+    GhStackMetadata,
+    GhMergeBaseConfig,
+}
+
+#[derive(Er)]
+pub struct BranchNameError {
+    pub revision: String,
+}
+
+#[derive(Er)]
+pub struct StackParentError {
+    pub branch: String,
 }
 
 #[derive(Er)]

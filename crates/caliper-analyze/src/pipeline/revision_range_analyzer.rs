@@ -83,7 +83,11 @@ impl RevisionRangeAnalyzer {
         &self,
         vcs: &impl VcsProvider,
         cargo_crate_areas: &mut CargoCrateAreas,
-        RevisionRange { merge_base, head }: &RevisionRange,
+        RevisionRange {
+            base_source: _,
+            merge_base,
+            head,
+        }: &RevisionRange,
         FileDiff { change, content }: FileDiff,
     ) -> ErResult<FileAnalysis, AnalyzeFileError> {
         let path = change.current_path();
