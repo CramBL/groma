@@ -1,0 +1,17 @@
+---
+source: crates/groma/tests/summary_comment.rs
+expression: "rendered_comment(&repository, &[\"dry-run\", \"--forge-dialect\", \"gitlab\"])"
+---
+<!-- groma:summary -->
+
+**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:widget`
+
+> **Warning:** **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
+> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.
+
+| Area | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `crate:widget` | +4 / -0 | 0 | 0 | +1 / -0 |
+| **Total** | **+4 / -0** | **0** | **0** | **+1 / -0** |
+
+_Excluded from size calculation: `Cargo.lock`_

@@ -76,6 +76,7 @@ exit code: 0
       "label": "size/XS"
     },
     "findings": []
-  }
+  },
+  "comment": "<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:beta`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:beta` | +3 / -0 | 0 | 0 | 0 |\n| **Total** | **+3 / -0** | **0** | **0** | **0** |\n"
 }
 --- stderr

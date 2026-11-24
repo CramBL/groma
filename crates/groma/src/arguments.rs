@@ -1,4 +1,4 @@
-use groma_model::{InvalidLabelNameError, LabelName};
+use groma_model::{ForgeDialect, InvalidLabelNameError, LabelName};
 use camino::Utf8PathBuf;
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
@@ -49,8 +49,28 @@ pub(crate) struct DryRunArguments {
     pub(crate) existing_labels: Vec<LabelName>,
     #[command(flatten)]
     pub(crate) pull_request_body: PullRequestBodyArguments,
+    /// Markdown dialect used to preview the summary comment
+    #[arg(long, value_enum, default_value_t = ForgeDialectArgument::Github)]
+    pub(crate) forge_dialect: ForgeDialectArgument,
     #[arg(long, value_enum, default_value_t = DryRunFormat::Json)]
     pub(crate) format: DryRunFormat,
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+pub(crate) enum ForgeDialectArgument {
+    Github,
+    Gitlab,
+    Forgejo,
+}
+
+impl From<ForgeDialectArgument> for ForgeDialect {
+    fn from(forge_dialect: ForgeDialectArgument) -> Self {
+        match forge_dialect {
+            ForgeDialectArgument::Github => Self::GitHub,
+            ForgeDialectArgument::Gitlab => Self::GitLab,
+            ForgeDialectArgument::Forgejo => Self::Forgejo,
+        }
+    }
 }
 
 #[derive(Debug, Args)]

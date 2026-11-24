@@ -2,10 +2,12 @@ use std::fs;
 
 use groma_analyze::RevisionRangeAnalyzer;
 use groma_model::{
-    AnalysisReport, EvaluationPlan, ResolvedRevision, ReviewMetadata, RevisionRange,
+    AnalysisReport, EvaluationPlan, ForgeDialect, ResolvedRevision, ReviewMetadata, ReviewStack,
+    RevisionRange,
 };
+use groma_render::render_summary_comment;
 use groma_rules::evaluate;
-use groma_vcs::{BaseRef, GitVcs, VcsProvider, resolve_base_ref};
+use groma_vcs::{BaseRef, GitVcs, StackPlacement, VcsProvider, resolve_base_ref};
 use camino::Utf8PathBuf;
 use er::{Er, ErContextExt as _, ErResult};
 use jiff::Timestamp;
@@ -21,6 +23,7 @@ use crate::working_directory::current_directory;
 struct DryRunOutput {
     report: AnalysisReport,
     evaluation: EvaluationPlan,
+    comment: String,
 }
 
 #[derive(Er)]
@@ -33,22 +36,36 @@ pub(crate) fn dry_run(
         head,
         existing_labels,
         pull_request_body,
+        forge_dialect,
         format,
     }: DryRunArguments,
 ) -> ErResult<(), DryRunError> {
     let working_directory = current_directory().er(())?;
     let config_path = resolve_config_path(config_path, &working_directory).er(())?;
     let config = read_config(&config_path).er(())?;
-    let review_metadata = ReviewMetadata {
-        body: read_pull_request_body(pull_request_body).er(())?,
-        labels: existing_labels,
-    };
 
     let vcs = GitVcs::discover(&working_directory).er(())?;
     let BaseRef {
         reference: base,
         source: base_source,
+        stack_placement,
     } = resolve_base_ref(&vcs, base, &head).er(())?;
+    let review_metadata = ReviewMetadata {
+        body: read_pull_request_body(pull_request_body).er(())?,
+        labels: existing_labels,
+        stack: stack_placement.map(
+            |StackPlacement {
+                 position,
+                 size,
+                 trunk_branch,
+             }| ReviewStack {
+                position,
+                size,
+                parent_reference: base.clone(),
+                trunk_reference: trunk_branch,
+            },
+        ),
+    };
     let range = RevisionRange {
         base_source,
         merge_base: ResolvedRevision {
@@ -66,10 +83,22 @@ pub(crate) fn dry_run(
         .analyze(&vcs, range, Timestamp::now())
         .er(())?;
     let evaluation = evaluate(&report, &config, &review_metadata).er(())?;
+    let comment = render_summary_comment()
+        .report(&report)
+        .evaluation(&evaluation)
+        .review_metadata(&review_metadata)
+        .config(&config)
+        .capabilities(ForgeDialect::from(forge_dialect).render_capabilities())
+        .call();
 
     match format {
         DryRunFormat::Json => {
-            let json = serde_json::to_string_pretty(&DryRunOutput { report, evaluation }).er(())?;
+            let json = serde_json::to_string_pretty(&DryRunOutput {
+                report,
+                evaluation,
+                comment,
+            })
+            .er(())?;
             println!("{json}");
         }
     }

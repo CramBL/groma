@@ -1,3 +1,5 @@
+use std::ops::Add;
+
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -21,4 +23,45 @@ pub struct LineCounts {
     pub test: LineDelta,
     pub documentation: LineDelta,
     pub comment_or_blank: LineDelta,
+}
+
+impl Add for LineDelta {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
+        let Self { added, deleted } = self;
+        let Self {
+            added: other_added,
+            deleted: other_deleted,
+        } = other;
+        Self {
+            added: added.saturating_add(other_added),
+            deleted: deleted.saturating_add(other_deleted),
+        }
+    }
+}
+
+impl Add for LineCounts {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
+        let Self {
+            production,
+            test,
+            documentation,
+            comment_or_blank,
+        } = self;
+        let Self {
+            production: other_production,
+            test: other_test,
+            documentation: other_documentation,
+            comment_or_blank: other_comment_or_blank,
+        } = other;
+        Self {
+            production: production + other_production,
+            test: test + other_test,
+            documentation: documentation + other_documentation,
+            comment_or_blank: comment_or_blank + other_comment_or_blank,
+        }
+    }
 }

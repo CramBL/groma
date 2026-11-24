@@ -1310,6 +1310,7 @@ dependencies = [
  "er",
  "groma-analyze",
  "groma-model",
+ "groma-render",
  "groma-rules",
  "groma-test-util",
  "groma-vcs",
@@ -1357,6 +1358,10 @@ dependencies = [
 [[package]]
 name = "groma-render"
 version = "0.1.0"
+dependencies = [
+ "bon",
+ "groma-model",
+]
 
 [[package]]
 name = "groma-rules"
@@ -1372,6 +1377,7 @@ name = "groma-test-util"
 version = "0.1.0"
 dependencies = [
  "regex",
+ "serde_json",
  "tempfile",
 ]
 

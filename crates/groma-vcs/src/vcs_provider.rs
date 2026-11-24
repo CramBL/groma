@@ -1,3 +1,5 @@
+use std::num::NonZeroU32;
+
 use groma_model::{FileDiff, RevisionId};
 use camino::{Utf8Path, Utf8PathBuf};
 use er::{Er, ErResult};
@@ -39,6 +41,14 @@ pub struct DefaultBranchRefError {
 pub struct StackParent {
     pub branch: String,
     pub source: StackParentSource,
+    pub placement: Option<StackPlacement>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StackPlacement {
+    pub position: NonZeroU32,
+    pub size: NonZeroU32,
+    pub trunk_branch: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

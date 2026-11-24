@@ -16,6 +16,7 @@ workspace = true
 [dependencies]
 groma-analyze.workspace = true
 groma-model.workspace = true
+groma-render.workspace = true
 groma-rules.workspace = true
 groma-vcs.workspace = true
 camino.workspace = true
