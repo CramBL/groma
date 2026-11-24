@@ -1,6 +1,6 @@
 ---
 source: crates/groma/tests/stacked_branches.rs
-expression: "repository.groma([\"dry-run\", \"--base\", \"main\"])"
+expression: "repository.groma([\"dry-run\", \"--format\", \"json\", \"--base\", \"main\"])"
 ---
 exit code: 0
 --- stdout

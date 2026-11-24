@@ -1305,6 +1305,7 @@ dependencies = [
 name = "groma"
 version = "0.1.0"
 dependencies = [
+ "anstream",
  "camino",
  "clap",
  "er",
@@ -1359,6 +1360,7 @@ dependencies = [
 name = "groma-render"
 version = "0.1.0"
 dependencies = [
+ "anstyle",
  "bon",
  "groma-model",
 ]

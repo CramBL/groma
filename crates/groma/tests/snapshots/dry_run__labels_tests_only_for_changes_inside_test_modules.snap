@@ -1,6 +1,6 @@
 ---
 source: crates/groma/tests/dry_run.rs
-expression: "repository.groma([\"dry-run\"])"
+expression: "repository.groma([\"dry-run\", \"--format\", \"json\"])"
 ---
 exit code: 0
 --- stdout

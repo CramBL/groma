@@ -31,7 +31,7 @@ fn uses_blockquote_callouts_for_forges_without_alert_syntax() {
 
     insta::assert_snapshot!(rendered_comment(
         &repository,
-        &["dry-run", "--forge-dialect", "gitlab"]
+        &["dry-run", "--format", "json", "--forge-dialect", "gitlab"]
     ));
 }
 
@@ -41,7 +41,7 @@ fn keeps_overview_and_warnings_when_trimming_to_the_byte_budget() {
         "schema_version = 1\n\n[rules.missing_tests]\nmin_prod_lines = 1\n\n[publish]\nmax_comment_bytes = 400\n",
     );
 
-    let comment = rendered_comment(&repository, &["dry-run"]);
+    let comment = rendered_comment(&repository, &["dry-run", "--format", "json"]);
 
     assert!(comment.len() <= 400, "comment has {} bytes", comment.len());
     insta::assert_snapshot!(comment);

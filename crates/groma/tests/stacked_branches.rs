@@ -43,7 +43,7 @@ fn measures_stacked_branch_against_its_parent_from_gh_stack_metadata() {
         .gh_stack_metadata(&gh_stack_metadata(&[]))
         .checkout("feature-b");
 
-    insta::assert_snapshot!(repository.groma(["dry-run"]));
+    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
 }
 
 #[test]
@@ -53,7 +53,7 @@ fn measures_stacked_branch_against_its_parent_from_gh_merge_base_config() {
         .git_config("branch.feature-c.gh-merge-base", "feature-b")
         .checkout("feature-c");
 
-    insta::assert_snapshot!(repository.groma(["dry-run"]));
+    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
 }
 
 #[test]
@@ -73,7 +73,7 @@ fn measures_against_trunk_once_the_parent_is_squash_merged_and_restacked() {
         ])
         .gh_stack_metadata(&gh_stack_metadata(&["feature-a"]));
 
-    insta::assert_snapshot!(repository.groma(["dry-run"]));
+    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
 }
 
 #[test]
@@ -83,5 +83,5 @@ fn explicit_base_overrides_stack_metadata() {
         .gh_stack_metadata(&gh_stack_metadata(&[]))
         .checkout("feature-b");
 
-    insta::assert_snapshot!(repository.groma(["dry-run", "--base", "main"]));
+    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json", "--base", "main"]));
 }

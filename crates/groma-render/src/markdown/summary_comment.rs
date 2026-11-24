@@ -1,6 +1,6 @@
 use groma_model::{
-    AnalysisReport, AnalyzedContent, Config, EvaluationPlan, LineCounts, PublishConfig,
-    RenderCapabilities, ReviewMetadata, WorkspaceConfig,
+    AnalysisReport, Config, EvaluationPlan, PublishConfig, RenderCapabilities, ReviewMetadata,
+    WorkspaceConfig,
 };
 
 use super::sections;
@@ -56,20 +56,7 @@ pub fn render_summary_comment(
             },
     } = config;
 
-    let totals = files
-        .iter()
-        .filter(|file| !file.excluded_from_size)
-        .filter_map(|file| match &file.content {
-            AnalyzedContent::Binary => None,
-            AnalyzedContent::Text {
-                analyzer: _,
-                line_counts,
-                parse_notices: _,
-            } => Some(*line_counts),
-        })
-        .fold(LineCounts::default(), |total, line_counts| {
-            total + line_counts
-        });
+    let totals = report.line_totals_counted_for_size();
 
     let mut sections: Vec<(Importance, String)> = vec![(
         Importance::Essential,

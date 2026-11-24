@@ -14,7 +14,7 @@ pub(crate) fn init_logging(log_format: LogFormat) {
         .from_env_lossy();
     let subscriber = tracing_subscriber::fmt()
         .with_env_filter(env_filter)
-        .with_writer(std::io::stderr);
+        .with_writer(anstream::stderr);
     match log_format {
         LogFormat::Pretty => subscriber.pretty().init(),
         LogFormat::Json => subscriber.json().init(),

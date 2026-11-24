@@ -1,6 +1,6 @@
 ---
 source: crates/groma/tests/dry_run.rs
-expression: "repository.groma([\"dry-run\", \"--existing-label\", \"no-tests-needed\",\n\"--pr-body\", \"Refactoring only\",])"
+expression: "repository.groma([\"dry-run\", \"--format\", \"json\", \"--existing-label\",\n\"no-tests-needed\", \"--pr-body\", \"Refactoring only\",])"
 ---
 exit code: 0
 --- stdout
