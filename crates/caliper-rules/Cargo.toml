@@ -10,6 +10,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+bon.workspace = true
 caliper-model.workspace = true
 er.workspace = true
 tracing.workspace = true

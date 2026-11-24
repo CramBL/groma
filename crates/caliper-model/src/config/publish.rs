@@ -9,7 +9,7 @@ const DEFAULT_MAX_COMMENT_BYTES: NonZeroUsize = NonZeroUsize::new(60_000).unwrap
 #[serde(default, deny_unknown_fields)]
 pub struct PublishConfig {
     pub comment_marker: CommentMarker,
-    pub bootstrap_missing_labels: bool,
+    pub create_missing_labels: bool,
     pub max_comment_bytes: NonZeroUsize,
 }
 
@@ -17,7 +17,7 @@ impl Default for PublishConfig {
     fn default() -> Self {
         Self {
             comment_marker: CommentMarker::built_in("<!-- caliper:summary -->"),
-            bootstrap_missing_labels: true,
+            create_missing_labels: true,
             max_comment_bytes: DEFAULT_MAX_COMMENT_BYTES,
         }
     }

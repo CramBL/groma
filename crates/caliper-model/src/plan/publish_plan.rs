@@ -10,7 +10,7 @@ pub struct PublishPlan {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LabelPlan {
-    pub to_bootstrap: Vec<LabelDefinition>,
+    pub to_create: Vec<LabelDefinition>,
     pub to_add: Vec<LabelName>,
     pub to_remove: Vec<LabelName>,
     pub kept_managed: Vec<LabelName>,

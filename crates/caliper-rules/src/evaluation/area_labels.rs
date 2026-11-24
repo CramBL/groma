@@ -1,7 +1,9 @@
 use std::collections::BTreeSet;
 
-use caliper_model::{Area, FileAnalysis, LabelDefinition, LabelName, WorkspaceConfig};
+use caliper_model::{Area, FileAnalysis, LabelDefinition, WorkspaceConfig};
 use er::{Er, ErContextExt as _, ErResult};
+
+use crate::crate_labels::crate_label_definition;
 
 #[derive(Er)]
 pub(super) struct AreaLabelError {
@@ -21,14 +23,8 @@ pub(super) fn area_labels(
         .into_iter()
         .map(|area| match area {
             Area::Crate { crate_name } => {
-                let name =
-                    LabelName::try_from(format!("{}{crate_name}", crate_label_prefix.as_str()))
-                        .er(|()| area.clone())?;
-                Ok(LabelDefinition {
-                    name,
-                    color: crate_label_color.clone(),
-                    description: Some(format!("Touches {crate_name}")),
-                })
+                crate_label_definition(crate_label_prefix, crate_label_color.as_ref(), crate_name)
+                    .er(|()| area.clone())
             }
         })
         .collect()

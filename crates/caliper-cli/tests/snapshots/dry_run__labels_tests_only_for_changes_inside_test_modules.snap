@@ -82,6 +82,44 @@ exit code: 0
     },
     "findings": []
   },
-  "comment": "<!-- caliper:summary -->\n\n**Size:** `size/XS` | **Nature:** Tests | **Areas:** `crate:alpha`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | 0 | +5 / -0 | 0 | 0 |\n| **Total** | **0** | **+5 / -0** | **0** | **0** |\n"
+  "publish_decision": {
+    "kind": "apply",
+    "plan": {
+      "labels": {
+        "to_create": [
+          {
+            "name": "crate:alpha",
+            "color": "1d76db",
+            "description": "Touches alpha"
+          },
+          {
+            "name": "size/XS",
+            "color": "009900",
+            "description": "Up to 25 code lines"
+          },
+          {
+            "name": "tests-only",
+            "color": null,
+            "description": null
+          }
+        ],
+        "to_add": [
+          "crate:alpha",
+          "size/XS",
+          "tests-only"
+        ],
+        "to_remove": [],
+        "kept_managed": [],
+        "untouched_manual": [],
+        "rejected_by_allowlist": []
+      },
+      "comment": {
+        "action": {
+          "kind": "create"
+        },
+        "body": "<!-- caliper:summary -->\n\n**Size:** `size/XS` | **Nature:** Tests | **Areas:** `crate:alpha`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | 0 | +5 / -0 | 0 | 0 |\n| **Total** | **0** | **+5 / -0** | **0** | **0** |\n"
+      }
+    }
+  }
 }
 --- stderr

@@ -1,0 +1,27 @@
+---
+source: crates/caliper-cli/tests/label_plan.rs
+expression: "repository.caliper([\"dry-run\", \"--existing-label\", \"crate:alpha\",\n\"--existing-label\", \"crate:removed-crate\", \"--existing-label\", \"size/L\",\n\"--existing-label\", \"bug\",]).json_pretty(\"/publish_decision/plan/labels\")"
+---
+{
+  "kept_managed": [
+    "crate:alpha"
+  ],
+  "rejected_by_allowlist": [],
+  "to_add": [
+    "size/XS"
+  ],
+  "to_create": [
+    {
+      "color": "009900",
+      "description": "Up to 25 code lines",
+      "name": "size/XS"
+    }
+  ],
+  "to_remove": [
+    "crate:removed-crate",
+    "size/L"
+  ],
+  "untouched_manual": [
+    "bug"
+  ]
+}

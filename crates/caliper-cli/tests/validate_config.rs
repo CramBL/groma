@@ -44,7 +44,7 @@ severity = "warn" # "warn" | "info"
 
 [publish]
 comment_marker = "<!-- caliper:summary -->"
-bootstrap_missing_labels = true
+create_missing_labels = true
 max_comment_bytes = 60000
 "#;
 

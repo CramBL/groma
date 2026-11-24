@@ -209,6 +209,7 @@ dependencies = [
 name = "caliper-rules"
 version = "0.1.0"
 dependencies = [
+ "bon",
  "caliper-model",
  "er",
  "tracing",
