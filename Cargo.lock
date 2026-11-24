@@ -1383,6 +1383,8 @@ dependencies = [
  "er",
  "gix",
  "groma-model",
+ "serde",
+ "serde_json",
  "tracing",
 ]
 

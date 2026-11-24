@@ -5,7 +5,7 @@ use groma_model::{
     AnalysisReport, EvaluationPlan, ResolvedRevision, ReviewMetadata, RevisionRange,
 };
 use groma_rules::evaluate;
-use groma_vcs::{GitVcs, VcsProvider};
+use groma_vcs::{BaseRef, GitVcs, VcsProvider, resolve_base_ref};
 use camino::Utf8PathBuf;
 use er::{Er, ErContextExt as _, ErResult};
 use jiff::Timestamp;
@@ -45,11 +45,12 @@ pub(crate) fn dry_run(
     };
 
     let vcs = GitVcs::discover(&working_directory).er(())?;
-    let base = match base {
-        Some(base) => base,
-        None => vcs.default_branch_ref().er(())?,
-    };
+    let BaseRef {
+        reference: base,
+        source: base_source,
+    } = resolve_base_ref(&vcs, base, &head).er(())?;
     let range = RevisionRange {
+        base_source,
         merge_base: ResolvedRevision {
             id: vcs.resolve_merge_base(&base, &head).er(())?,
             reference: base,

@@ -33,5 +33,6 @@ pub use plan::{
 };
 pub use review::ReviewMetadata;
 pub use revision::{
-    InvalidRevisionIdError, ResolvedRevision, RevisionId, RevisionRange, RevisionSide,
+    BaseRefSource, InvalidRevisionIdError, ResolvedRevision, RevisionId, RevisionRange,
+    RevisionSide,
 };

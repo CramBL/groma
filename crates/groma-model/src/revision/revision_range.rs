@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::RevisionId;
+use super::{BaseRefSource, RevisionId};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResolvedRevision {
@@ -10,6 +10,7 @@ pub struct ResolvedRevision {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RevisionRange {
+    pub base_source: BaseRefSource,
     pub merge_base: ResolvedRevision,
     pub head: ResolvedRevision,
 }

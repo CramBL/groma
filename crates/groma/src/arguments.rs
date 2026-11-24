@@ -38,7 +38,7 @@ pub(crate) struct ConfigSourceArguments {
 pub(crate) struct DryRunArguments {
     #[command(flatten)]
     pub(crate) config_source: ConfigSourceArguments,
-    /// Base revision; defaults to origin/HEAD, main or master
+    /// Base revision; defaults to the stack parent from gh-stack or gh, then origin/HEAD, main or master
     #[arg(long)]
     pub(crate) base: Option<String>,
     /// Head revision
