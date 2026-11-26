@@ -1,16 +1,15 @@
 ---
 source: crates/caliper-cli/tests/validate_config.rs
-expression: "run_caliper(&repository, \"\", &[\"validate-config\"])"
+expression: "repository.caliper([\"validate-config\"])"
 ---
 exit code: 1
 --- stdout
 --- stderr
-Error: MainError @ [source location]
-`- ValidateConfigError @ [source location]
-   `- ReadConfigError { path: "[REPOSITORY]/.caliper.toml" } @ [source location]
-      `- ParseConfigError @ [source location]
-         `- TOML parse error at line 4, column 21
-              |
-            4 | crate_label_color = "#1d76db"
-              |                     ^^^^^^^^^
-            InvalidHexColorError { color: "#1d76db", msg: "omit the leading '#', for example \"1d76db\"" }
+Error: ValidateConfigError @ [source location]
+`- ReadConfigError { path: "[REPOSITORY]/.caliper.toml" } @ [source location]
+   `- ParseConfigError @ [source location]
+      `- TOML parse error at line 4, column 21
+           |
+         4 | crate_label_color = "#1d76db"
+           |                     ^^^^^^^^^
+         InvalidHexColorError { color: "#1d76db", msg: "omit the leading '#', for example \"1d76db\"" }

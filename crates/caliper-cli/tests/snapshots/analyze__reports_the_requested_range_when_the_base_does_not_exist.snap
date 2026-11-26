@@ -1,0 +1,14 @@
+---
+source: crates/caliper-cli/tests/analyze.rs
+expression: "repository.caliper([\"analyze\", \"--base\", \"missing-branch\"])"
+---
+exit code: 1
+--- stdout
+--- stderr
+Error: AnalyzeError { requested_base: Some("missing-branch"), head: "HEAD", output: "caliper-analysis.json" } @ [source location]
+`- AnalyzeRevisionsError { head: "HEAD" } @ [source location]
+   `- ResolveMergeBaseError::Lookup { base: "missing-branch", head: "HEAD" } @ [source location]
+      `- FindCommitError { revision: "missing-branch" } @ [source location]
+         `- couldn't parse revision, input="missing-branch"
+            `- Reference "missing-branch" could not be found
+               `- NotFound

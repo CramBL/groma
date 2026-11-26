@@ -5,12 +5,14 @@ mod logging;
 mod revision_analysis;
 mod working_directory;
 
+use std::process::ExitCode;
+
 use clap::Parser as _;
-use er::{ErContextExt as _, ErMain};
+use er::ErPresentationExt as _;
 
 use crate::arguments::{Cli, Command};
 
-fn main() -> ErMain {
+fn main() -> ExitCode {
     let Cli {
         log_format,
         color,
@@ -18,10 +20,16 @@ fn main() -> ErMain {
     } = Cli::parse();
     anstream::ColorChoice::from(color).write_global();
     logging::init_logging(log_format);
-    match command {
-        Command::ValidateConfig(arguments) => commands::validate_config(arguments).er(())?,
-        Command::DryRun(arguments) => commands::dry_run(arguments).er(())?,
-        Command::Analyze(arguments) => commands::analyze(arguments).er(())?,
+    let outcome = match command {
+        Command::ValidateConfig(arguments) => commands::validate_config(arguments).er_report(),
+        Command::DryRun(arguments) => commands::dry_run(arguments).er_report(),
+        Command::Analyze(arguments) => commands::analyze(arguments).er_report(),
+    };
+    match outcome {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(report) => {
+            anstream::eprintln!("Error: {report}");
+            ExitCode::FAILURE
+        }
     }
-    Ok(())
 }
