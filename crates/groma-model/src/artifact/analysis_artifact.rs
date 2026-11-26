@@ -1,14 +1,13 @@
 use er::Er;
 use serde::{Deserialize, Serialize};
 
-use crate::{AnalysisReport, EvaluationPlan};
+use crate::{AnalysisReport, ReviewNumber};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AnalysisArtifact {
     pub schema_version: ArtifactSchemaVersion,
+    pub review_number: Option<ReviewNumber>,
     pub report: AnalysisReport,
-    pub evaluation: EvaluationPlan,
-    pub comment_body: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

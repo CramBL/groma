@@ -10,6 +10,15 @@ static SOURCE_LOCATION: LazyLock<Regex> =
 static GENERATED_AT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#""generated_at": "[^"]+""#).expect("valid regex"));
 
+pub(crate) fn normalize(text: &str, repository_root: &Path) -> String {
+    let repository_root = repository_root.to_str().expect("temporary paths are UTF-8");
+    let text = text.replace(repository_root, "[REPOSITORY]");
+    let text = SOURCE_LOCATION.replace_all(&text, " @ [source location]");
+    GENERATED_AT
+        .replace_all(&text, r#""generated_at": "[timestamp]""#)
+        .into_owned()
+}
+
 #[derive(Debug)]
 pub struct GromaOutput {
     pub exit_code: i32,
@@ -26,14 +35,8 @@ impl GromaOutput {
         }: Output,
         repository_root: &Path,
     ) -> Self {
-        let repository_root = repository_root.to_str().expect("temporary paths are UTF-8");
-        let normalize = |bytes: Vec<u8>| {
-            let text = String::from_utf8_lossy(&bytes).replace(repository_root, "[REPOSITORY]");
-            let text = SOURCE_LOCATION.replace_all(&text, " @ [source location]");
-            GENERATED_AT
-                .replace_all(&text, r#""generated_at": "[timestamp]""#)
-                .into_owned()
-        };
+        let normalize =
+            |bytes: Vec<u8>| normalize(&String::from_utf8_lossy(&bytes), repository_root);
         Self {
             exit_code: status.code().expect("groma exits with a code"),
             stdout: normalize(stdout),

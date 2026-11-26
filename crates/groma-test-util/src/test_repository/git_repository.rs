@@ -6,6 +6,7 @@ use std::process::Command;
 use tempfile::TempDir;
 
 use crate::GromaOutput;
+use crate::groma_output::normalize;
 
 const FIXED_GIT_DATE: &str = "2026-01-01T00:00:00Z";
 
@@ -71,6 +72,11 @@ impl TestRepository {
         fs::write(self.path().join(".git").join("gh-stack"), metadata_json)
             .expect("write gh-stack metadata");
         self
+    }
+
+    pub fn read_normalized_file(&self, relative_path: &str) -> String {
+        let content = fs::read_to_string(self.path().join(relative_path)).expect("read file");
+        normalize(&content, self.path())
     }
 
     pub fn groma<I, S>(&self, arguments: I) -> GromaOutput

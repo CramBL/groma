@@ -2,6 +2,7 @@ mod arguments;
 mod commands;
 mod config_file;
 mod logging;
+mod revision_analysis;
 mod working_directory;
 
 use clap::Parser as _;
@@ -20,6 +21,7 @@ fn main() -> ErMain {
     match command {
         Command::ValidateConfig(arguments) => commands::validate_config(arguments).er(())?,
         Command::DryRun(arguments) => commands::dry_run(arguments).er(())?,
+        Command::Analyze(arguments) => commands::analyze(arguments).er(())?,
     }
     Ok(())
 }

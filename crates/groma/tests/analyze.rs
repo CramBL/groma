@@ -1,0 +1,30 @@
+use groma_test_util::TestRepository;
+
+#[test]
+fn writes_analysis_artifact_for_a_stacked_pull_request() {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository
+        .file(".groma.toml", "schema_version = 1\n")
+        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file("src/lib.rs", "pub fn widget() {}\n")
+        .commit("base")
+        .checkout_new_branch("feature-a")
+        .file("src/a.rs", "pub fn a() {}\n")
+        .commit("add a")
+        .checkout_new_branch("feature-b")
+        .file("src/b.rs", "/// Docs for b.\npub fn b() {}\n")
+        .commit("add b");
+
+    let output = repository.groma([
+        "analyze",
+        "--base",
+        "feature-a",
+        "--review-number",
+        "42",
+        "--output",
+        "out/analysis.json",
+    ]);
+
+    insta::assert_snapshot!(output);
+    insta::assert_snapshot!(repository.read_normalized_file("out/analysis.json"));
+}
