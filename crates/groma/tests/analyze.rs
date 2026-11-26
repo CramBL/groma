@@ -28,3 +28,14 @@ fn writes_analysis_artifact_for_a_stacked_pull_request() {
     insta::assert_snapshot!(output);
     insta::assert_snapshot!(repository.read_normalized_file("out/analysis.json"));
 }
+
+#[test]
+fn reports_the_requested_range_when_the_base_does_not_exist() {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository
+        .file(".groma.toml", "schema_version = 1\n")
+        .file("src/lib.rs", "pub fn widget() {}\n")
+        .commit("base");
+
+    insta::assert_snapshot!(repository.groma(["analyze", "--base", "missing-branch"]));
+}

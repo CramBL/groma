@@ -26,7 +26,10 @@ struct DryRunOutput {
 }
 
 #[derive(Er)]
-pub(crate) struct DryRunError;
+pub(crate) struct DryRunError {
+    pub(crate) requested_base: Option<String>,
+    pub(crate) head: String,
+}
 
 pub(crate) fn dry_run(
     DryRunArguments {
@@ -39,18 +42,20 @@ pub(crate) fn dry_run(
         format,
     }: DryRunArguments,
 ) -> ErResult<(), DryRunError> {
-    let working_directory = current_directory().er(())?;
-    let config_path = resolve_config_path(config_path, &working_directory).er(())?;
-    let config = read_config(&config_path).er(())?;
+    let requested = (base.clone(), head.clone());
+    let error_context = |()| requested.clone();
+    let working_directory = current_directory().er(error_context)?;
+    let config_path = resolve_config_path(config_path, &working_directory).er(error_context)?;
+    let config = read_config(&config_path).er(error_context)?;
     let forge_dialect = ForgeDialect::from(forge_dialect);
 
-    let vcs = GitVcs::discover(&working_directory).er(())?;
+    let vcs = GitVcs::discover(&working_directory).er(error_context)?;
     let AnalyzedRevisions {
         report,
         stack_placement,
-    } = analyze_revisions(&vcs, &config, base, &head).er(())?;
+    } = analyze_revisions(&vcs, &config, base, &head).er(error_context)?;
     let review_metadata = ReviewMetadata {
-        body: read_pull_request_body(pull_request_body).er(())?,
+        body: read_pull_request_body(pull_request_body).er(error_context)?,
         labels: existing_labels,
         stack: stack_placement.map(
             |StackPlacement {
@@ -65,7 +70,7 @@ pub(crate) fn dry_run(
             },
         ),
     };
-    let evaluation = evaluate(&report, &config, &review_metadata).er(())?;
+    let evaluation = evaluate(&report, &config, &review_metadata).er(error_context)?;
     let comment = render_summary_comment()
         .report(&report)
         .evaluation(&evaluation)
@@ -110,7 +115,7 @@ pub(crate) fn dry_run(
                 evaluation,
                 publish_decision,
             })
-            .er(())?;
+            .er(error_context)?;
             println!("{json}");
         }
     }

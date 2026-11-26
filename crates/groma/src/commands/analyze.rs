@@ -14,7 +14,11 @@ use crate::revision_analysis::{AnalyzedRevisions, analyze_revisions};
 use crate::working_directory::current_directory;
 
 #[derive(Er)]
-pub(crate) struct AnalyzeError;
+pub(crate) struct AnalyzeError {
+    pub(crate) requested_base: Option<String>,
+    pub(crate) head: String,
+    pub(crate) output: Utf8PathBuf,
+}
 
 pub(crate) fn analyze(
     AnalyzeArguments {
@@ -25,14 +29,16 @@ pub(crate) fn analyze(
         output,
     }: AnalyzeArguments,
 ) -> ErResult<(), AnalyzeError> {
-    let working_directory = current_directory().er(())?;
-    let config_path = resolve_config_path(config_path, &working_directory).er(())?;
-    let config = read_config(&config_path).er(())?;
-    let vcs = GitVcs::discover(&working_directory).er(())?;
+    let requested = (base.clone(), head.clone(), output.clone());
+    let error_context = |()| requested.clone();
+    let working_directory = current_directory().er(error_context)?;
+    let config_path = resolve_config_path(config_path, &working_directory).er(error_context)?;
+    let config = read_config(&config_path).er(error_context)?;
+    let vcs = GitVcs::discover(&working_directory).er(error_context)?;
     let AnalyzedRevisions {
         report,
         stack_placement: _,
-    } = analyze_revisions(&vcs, &config, base, &head).er(())?;
+    } = analyze_revisions(&vcs, &config, base, &head).er(error_context)?;
 
     let summary = summary_line(&report, &output);
     write_artifact(
@@ -43,7 +49,7 @@ pub(crate) fn analyze(
         },
         &output,
     )
-    .er(())?;
+    .er(error_context)?;
     println!("{summary}");
     Ok(())
 }
