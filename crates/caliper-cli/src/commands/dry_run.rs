@@ -1,22 +1,21 @@
 use std::fs;
 
-use caliper_analyze::RevisionRangeAnalyzer;
 use caliper_model::{
-    AnalysisReport, EvaluationPlan, ForgeDialect, ForgeState, PublishDecision, ResolvedRevision,
-    ReviewMetadata, ReviewStack, RevisionRange,
+    AnalysisReport, EvaluationPlan, ForgeDialect, ForgeState, PublishDecision, ReviewMetadata,
+    ReviewStack,
 };
 use caliper_render::{render_dry_run_report, render_summary_comment};
 use caliper_rules::{build_publish_plan, evaluate};
-use caliper_vcs::{BaseRef, GitVcs, StackPlacement, VcsProvider, resolve_base_ref};
+use caliper_vcs::{GitVcs, StackPlacement};
 use camino::Utf8PathBuf;
 use er::{Er, ErContextExt as _, ErResult};
-use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::arguments::{
     ConfigSourceArguments, DryRunArguments, DryRunFormat, PullRequestBodyArguments,
 };
 use crate::config_file::{read_config, resolve_config_path};
+use crate::revision_analysis::{AnalyzedRevisions, analyze_revisions};
 use crate::working_directory::current_directory;
 
 #[derive(Serialize)]
@@ -46,11 +45,10 @@ pub(crate) fn dry_run(
     let forge_dialect = ForgeDialect::from(forge_dialect);
 
     let vcs = GitVcs::discover(&working_directory).er(())?;
-    let BaseRef {
-        reference: base,
-        source: base_source,
+    let AnalyzedRevisions {
+        report,
         stack_placement,
-    } = resolve_base_ref(&vcs, base, &head).er(())?;
+    } = analyze_revisions(&vcs, &config, base, &head).er(())?;
     let review_metadata = ReviewMetadata {
         body: read_pull_request_body(pull_request_body).er(())?,
         labels: existing_labels,
@@ -62,27 +60,11 @@ pub(crate) fn dry_run(
              }| ReviewStack {
                 position,
                 size,
-                parent_reference: base.clone(),
+                parent_reference: report.range.merge_base.reference.clone(),
                 trunk_reference: trunk_branch,
             },
         ),
     };
-    let range = RevisionRange {
-        base_source,
-        merge_base: ResolvedRevision {
-            id: vcs.resolve_merge_base(&base, &head).er(())?,
-            reference: base,
-        },
-        head: ResolvedRevision {
-            id: vcs.resolve_revision(&head).er(())?,
-            reference: head,
-        },
-    };
-
-    let report = RevisionRangeAnalyzer::new(&config)
-        .er(())?
-        .analyze(&vcs, range, Timestamp::now())
-        .er(())?;
     let evaluation = evaluate(&report, &config, &review_metadata).er(())?;
     let comment = render_summary_comment()
         .report(&report)

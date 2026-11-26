@@ -1,3 +1,5 @@
+use std::num::NonZeroU64;
+
 use caliper_model::{ForgeDialect, InvalidLabelNameError, LabelName};
 use camino::Utf8PathBuf;
 use clap::{Args, Parser, Subcommand, ValueEnum};
@@ -22,6 +24,26 @@ pub(crate) enum Command {
     ValidateConfig(ValidateConfigArguments),
     /// Analyze a local revision range and print the planned labels and findings without contacting a forge
     DryRun(DryRunArguments),
+    /// Analyze a pull request's changes without write access and save them for `caliper publish`
+    Analyze(AnalyzeArguments),
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct AnalyzeArguments {
+    #[command(flatten)]
+    pub(crate) config_source: ConfigSourceArguments,
+    /// Base revision, normally the pull request's base branch; defaults like `dry-run`
+    #[arg(long)]
+    pub(crate) base: Option<String>,
+    /// Head revision, normally the pull request's head commit
+    #[arg(long, default_value = "HEAD")]
+    pub(crate) head: String,
+    /// Pull request number, checked against the forge before publishing
+    #[arg(long)]
+    pub(crate) review_number: Option<NonZeroU64>,
+    /// Where to write the analysis artifact
+    #[arg(long, default_value = "caliper-analysis.json")]
+    pub(crate) output: Utf8PathBuf,
 }
 
 #[derive(Debug, Args)]

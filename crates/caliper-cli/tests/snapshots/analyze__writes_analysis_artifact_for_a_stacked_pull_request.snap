@@ -1,0 +1,8 @@
+---
+source: crates/caliper-cli/tests/analyze.rs
+expression: output
+---
+exit code: 0
+--- stdout
+Analyzed 1 changed file in feature-a..HEAD and wrote out/analysis.json
+--- stderr
