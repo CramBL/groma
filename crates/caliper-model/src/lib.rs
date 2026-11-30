@@ -33,7 +33,10 @@ pub use plan::{
     PublishPlan, SizeAssessment, StaleAnalysis,
 };
 pub use render::{CalloutSyntax, ForgeDialect, RenderCapabilities};
-pub use review::{ExistingComment, ForgeState, ReviewMetadata, ReviewNumber, ReviewStack};
+pub use review::{
+    ExistingComment, ForgeReview, ForgeState, InvalidRepositoryPathError, RepositoryPath,
+    ReviewMetadata, ReviewNumber, ReviewStack, ReviewTarget,
+};
 pub use revision::{
     BaseRefSource, InvalidRevisionIdError, ResolvedRevision, RevisionId, RevisionRange,
     RevisionSide,
