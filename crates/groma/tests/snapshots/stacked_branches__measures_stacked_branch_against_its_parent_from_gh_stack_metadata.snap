@@ -83,8 +83,7 @@ exit code: 0
         ],
         "to_remove": [],
         "kept_managed": [],
-        "untouched_manual": [],
-        "rejected_by_allowlist": []
+        "untouched_manual": []
       },
       "comment": {
         "action": {

@@ -1,10 +1,9 @@
 ---
 source: crates/groma/tests/label_plan.rs
-expression: "repository.groma([\"dry-run\"]).json_pretty(\"/publish_decision/plan/labels\")"
+expression: "repository.groma([\"dry-run\", \"--format\",\n\"json\"]).json_pretty(\"/publish_decision/plan/labels\")"
 ---
 {
   "kept_managed": [],
-  "rejected_by_allowlist": [],
   "to_add": [
     "crate:alpha",
     "size/XS"

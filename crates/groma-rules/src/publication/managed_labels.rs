@@ -1,15 +1,10 @@
-use groma_model::{Config, HexColor, LabelDefinition, LabelName, LabelPrefix, WorkspaceConfig};
+use groma_model::{Config, LabelDefinition, LabelName, LabelPrefix, WorkspaceConfig};
 
-use crate::crate_labels::{crate_label_definition, crate_name_of_label};
+use crate::crate_labels::crate_name_of_label;
 
 pub(super) struct ManagedLabels {
-    static_labels: Vec<LabelDefinition>,
-    crate_labels: Option<CrateLabels>,
-}
-
-struct CrateLabels {
-    prefix: LabelPrefix,
-    color: Option<HexColor>,
+    static_label_names: Vec<LabelName>,
+    crate_label_prefix: Option<LabelPrefix>,
 }
 
 impl ManagedLabels {
@@ -20,7 +15,7 @@ impl ManagedLabels {
                 WorkspaceConfig {
                     auto_discover_cargo,
                     crate_label_prefix,
-                    crate_label_color,
+                    crate_label_color: _,
                 },
             paths: _,
             rust: _,
@@ -28,30 +23,26 @@ impl ManagedLabels {
             publish: _,
         } = trusted_config;
         Self {
-            static_labels: trusted_config.static_managed_labels(),
-            crate_labels: auto_discover_cargo.then(|| CrateLabels {
-                prefix: crate_label_prefix.clone(),
-                color: crate_label_color.clone(),
-            }),
+            static_label_names: trusted_config
+                .static_managed_labels()
+                .into_iter()
+                .map(
+                    |LabelDefinition {
+                         name,
+                         color: _,
+                         description: _,
+                     }| name,
+                )
+                .collect(),
+            crate_label_prefix: auto_discover_cargo.then(|| crate_label_prefix.clone()),
         }
     }
 
     pub(super) fn is_managed(&self, label: &LabelName) -> bool {
-        self.trusted_definition(label).is_some()
-    }
-
-    pub(super) fn trusted_definition(&self, label: &LabelName) -> Option<LabelDefinition> {
-        if let Some(static_label) = self.static_labels.iter().find(
-            |LabelDefinition {
-                 name,
-                 color: _,
-                 description: _,
-             }| name == label,
-        ) {
-            return Some(static_label.clone());
-        }
-        let CrateLabels { prefix, color } = self.crate_labels.as_ref()?;
-        let crate_name = crate_name_of_label(prefix, label)?;
-        crate_label_definition(prefix, color.as_ref(), crate_name).ok()
+        self.static_label_names.contains(label)
+            || self
+                .crate_label_prefix
+                .as_ref()
+                .is_some_and(|prefix| crate_name_of_label(prefix, label).is_some())
     }
 }

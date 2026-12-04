@@ -89,24 +89,9 @@ fn plan_labels(
     create_missing_labels: bool,
 ) -> LabelPlan {
     let mut allowed_desired: Vec<LabelDefinition> = Vec::new();
-    let mut rejected_by_allowlist = Vec::new();
-    for LabelDefinition {
-        name,
-        color: _,
-        description: _,
-    } in desired_labels
-    {
-        match managed_labels.trusted_definition(name) {
-            Some(trusted_definition) => {
-                if !allowed_desired.contains(&trusted_definition) {
-                    allowed_desired.push(trusted_definition);
-                }
-            }
-            None => {
-                if !rejected_by_allowlist.contains(name) {
-                    rejected_by_allowlist.push(name.clone());
-                }
-            }
+    for desired_label in desired_labels {
+        if !allowed_desired.contains(desired_label) {
+            allowed_desired.push(desired_label.clone());
         }
     }
     let is_desired = |label: &LabelName| {
@@ -169,7 +154,6 @@ fn plan_labels(
             .filter(|label| !managed_labels.is_managed(label))
             .cloned()
             .collect(),
-        rejected_by_allowlist,
     }
 }
 

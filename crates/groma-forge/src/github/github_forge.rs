@@ -167,7 +167,6 @@ impl ForgeClient for GitHubForge {
             to_remove,
             kept_managed: _,
             untouched_manual: _,
-            rejected_by_allowlist: _,
         } = plan;
         let ReviewTarget { repository, number } = target;
         let number = number.0.to_string();

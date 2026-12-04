@@ -101,8 +101,7 @@ exit code: 0
         "kept_managed": [],
         "untouched_manual": [
           "no-tests-needed"
-        ],
-        "rejected_by_allowlist": []
+        ]
       },
       "comment": {
         "action": {
