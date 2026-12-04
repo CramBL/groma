@@ -1,0 +1,26 @@
+---
+source: crates/caliper-cli/tests/publish.rs
+expression: output
+---
+exit code: 0
+--- stdout
+caliper publish (SKIPPED, NO CHANGES APPLIED)
+Range:   feature-a (38bd53b) .. HEAD (68fc5f2)
+Base:    from --base
+Stack:   PR 2 of 2, based on main, lands in main
+Config:  .caliper.toml (schema v1)
+Dialect: github
+
+[Analysis Summary]
+Files changed: 1
+Areas touched: crate:widget
+Lines changed: +2 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments/blank
+Effective size: 2 code lines -> size/XS
+
+[Warnings & Notices]
+  (none)
+
+[Publish Skipped]
+  ! The analysis is stale: base feature-a -> main
+  A run for the newer state will publish instead.
+--- stderr

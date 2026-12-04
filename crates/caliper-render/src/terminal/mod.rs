@@ -1,4 +1,4 @@
-mod dry_run_report;
 mod styles;
+mod terminal_report;
 
-pub use dry_run_report::render_dry_run_report;
+pub use terminal_report::render_terminal_report;

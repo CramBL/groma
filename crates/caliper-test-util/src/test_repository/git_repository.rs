@@ -92,15 +92,59 @@ impl TestRepository {
         I: IntoIterator<Item = S>,
         S: AsRef<OsStr>,
     {
+        self.run_caliper(relative_working_directory, arguments, &[])
+    }
+
+    pub fn caliper_with_environment<I, S>(
+        &self,
+        arguments: I,
+        environment: &[(&str, &str)],
+    ) -> CaliperOutput
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<OsStr>,
+    {
+        self.run_caliper("", arguments, environment)
+    }
+
+    pub fn rev_parse(&self, revision: &str) -> String {
+        let output = Command::new("git")
+            .args(["rev-parse", revision])
+            .current_dir(self.path())
+            .output()
+            .expect("run git rev-parse");
+        assert!(output.status.success(), "git rev-parse {revision} failed");
+        String::from_utf8(output.stdout)
+            .expect("revision ids are UTF-8")
+            .trim()
+            .to_owned()
+    }
+
+    fn run_caliper<I, S>(
+        &self,
+        relative_working_directory: &str,
+        arguments: I,
+        environment: &[(&str, &str)],
+    ) -> CaliperOutput
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<OsStr>,
+    {
         let working_directory = self.path().join(relative_working_directory);
         fs::create_dir_all(&working_directory).expect("create working directory");
-        let output = Command::new(&self.caliper_binary)
-            .args(arguments)
-            .current_dir(working_directory)
-            .env_remove("CALIPER_CONFIG")
-            .env_remove("RUST_LOG")
-            .output()
-            .expect("run caliper");
+        let mut command = Command::new(&self.caliper_binary);
+        command.args(arguments).current_dir(working_directory);
+        for variable in [
+            "CALIPER_CONFIG",
+            "RUST_LOG",
+            "GITHUB_TOKEN",
+            "GITHUB_REPOSITORY",
+            "GITHUB_API_URL",
+        ] {
+            command.env_remove(variable);
+        }
+        command.envs(environment.iter().copied());
+        let output = command.output().expect("run caliper");
         CaliperOutput::normalized(output, self.path())
     }
 

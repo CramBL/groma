@@ -4,7 +4,7 @@ use caliper_model::{
     AnalysisReport, EvaluationPlan, ForgeDialect, ForgeState, PublishDecision, ReviewMetadata,
     ReviewStack,
 };
-use caliper_render::{render_dry_run_report, render_summary_comment};
+use caliper_render::{render_summary_comment, render_terminal_report};
 use caliper_rules::{build_publish_plan, evaluate};
 use caliper_vcs::{GitVcs, StackPlacement};
 use camino::Utf8PathBuf;
@@ -12,7 +12,7 @@ use er::{Er, ErContextExt as _, ErResult};
 use serde::Serialize;
 
 use crate::arguments::{
-    ConfigSourceArguments, DryRunArguments, DryRunFormat, PullRequestBodyArguments,
+    ConfigSourceArguments, DryRunArguments, OutputFormat, PullRequestBodyArguments,
 };
 use crate::config_file::{read_config, resolve_config_path};
 use crate::revision_analysis::{AnalyzedRevisions, analyze_revisions};
@@ -94,11 +94,12 @@ pub(crate) fn dry_run(
         .call();
 
     match format {
-        DryRunFormat::Pretty => {
+        OutputFormat::Pretty => {
             let display_path = config_path
                 .strip_prefix(&working_directory)
                 .unwrap_or(&config_path);
-            let report_text = render_dry_run_report()
+            let report_text = render_terminal_report()
+                .heading("caliper dry-run (NO CHANGES APPLIED)")
                 .report(&report)
                 .evaluation(&evaluation)
                 .review_metadata(&review_metadata)
@@ -109,7 +110,7 @@ pub(crate) fn dry_run(
                 .call();
             anstream::print!("{report_text}");
         }
-        DryRunFormat::Json => {
+        OutputFormat::Json => {
             let json = serde_json::to_string_pretty(&DryRunOutput {
                 report,
                 evaluation,

@@ -15,7 +15,9 @@ workspace = true
 
 [dependencies]
 anstream.workspace = true
+bon.workspace = true
 caliper-analyze.workspace = true
+caliper-forge.workspace = true
 caliper-model.workspace = true
 caliper-render.workspace = true
 caliper-rules.workspace = true
@@ -26,9 +28,13 @@ er.workspace = true
 jiff.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+tokio = { workspace = true, features = ["rt"] }
 tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [dev-dependencies]
 caliper-test-util.workspace = true
 insta.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+wiremock.workspace = true

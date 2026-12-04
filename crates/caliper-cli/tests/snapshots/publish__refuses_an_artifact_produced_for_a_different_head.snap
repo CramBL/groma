@@ -1,0 +1,9 @@
+---
+source: crates/caliper-cli/tests/publish.rs
+expression: output
+---
+exit code: 1
+--- stdout
+--- stderr
+Error: PublishError { artifact: "caliper-analysis.json", expected_head: RevisionId("38bd53bbfe782e54416fa22ada7a8f81e41a29eb") } @ [source location]
+`- ArtifactHeadMismatchError { expected_head: RevisionId("38bd53bbfe782e54416fa22ada7a8f81e41a29eb"), artifact_head: RevisionId("68fc5f2c170321100259a799605b9a559005742a"), msg: "the artifact was not produced for the expected head commit" }
