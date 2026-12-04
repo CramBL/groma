@@ -1,0 +1,307 @@
+---
+source: crates/caliper-cli/tests/rust_classification.rs
+expression: "repository.caliper([\"dry-run\", \"--format\",\n\"json\"]).json_pretty(\"/report/files\")"
+---
+[
+  {
+    "areas": [
+      {
+        "crate_name": "widget",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "head_path": "src/broken_syntax.rs",
+      "kind": "added"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 0,
+          "deleted": 0
+        },
+        "production": {
+          "added": 4,
+          "deleted": 0
+        },
+        "test": {
+          "added": 0,
+          "deleted": 0
+        }
+      },
+      "parse_notices": [
+        {
+          "message": "syntax error near line 2, lines around it may be misclassified",
+          "side": "head"
+        }
+      ]
+    },
+    "excluded_from_size": false,
+    "path_category": "source"
+  },
+  {
+    "areas": [
+      {
+        "crate_name": "widget",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "head_path": "src/cfg_all_test.rs",
+      "kind": "added"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 1,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 0,
+          "deleted": 0
+        },
+        "production": {
+          "added": 1,
+          "deleted": 0
+        },
+        "test": {
+          "added": 5,
+          "deleted": 0
+        }
+      },
+      "parse_notices": []
+    },
+    "excluded_from_size": false,
+    "path_category": "source"
+  },
+  {
+    "areas": [
+      {
+        "crate_name": "widget",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "head_path": "src/cfg_any_test.rs",
+      "kind": "added"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 0,
+          "deleted": 0
+        },
+        "production": {
+          "added": 0,
+          "deleted": 0
+        },
+        "test": {
+          "added": 2,
+          "deleted": 0
+        }
+      },
+      "parse_notices": []
+    },
+    "excluded_from_size": false,
+    "path_category": "source"
+  },
+  {
+    "areas": [
+      {
+        "crate_name": "widget",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "head_path": "src/cfg_not_test.rs",
+      "kind": "added"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 0,
+          "deleted": 0
+        },
+        "production": {
+          "added": 2,
+          "deleted": 0
+        },
+        "test": {
+          "added": 0,
+          "deleted": 0
+        }
+      },
+      "parse_notices": []
+    },
+    "excluded_from_size": false,
+    "path_category": "source"
+  },
+  {
+    "areas": [
+      {
+        "crate_name": "widget",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "head_path": "src/configured_test_attribute.rs",
+      "kind": "added"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 0,
+          "deleted": 0
+        },
+        "production": {
+          "added": 0,
+          "deleted": 0
+        },
+        "test": {
+          "added": 2,
+          "deleted": 0
+        }
+      },
+      "parse_notices": []
+    },
+    "excluded_from_size": false,
+    "path_category": "source"
+  },
+  {
+    "areas": [
+      {
+        "crate_name": "widget",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "head_path": "src/doc_comments.rs",
+      "kind": "added"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 1,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 3,
+          "deleted": 0
+        },
+        "production": {
+          "added": 1,
+          "deleted": 0
+        },
+        "test": {
+          "added": 0,
+          "deleted": 0
+        }
+      },
+      "parse_notices": []
+    },
+    "excluded_from_size": false,
+    "path_category": "source"
+  },
+  {
+    "areas": [
+      {
+        "crate_name": "widget",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "head_path": "src/inner_cfg_test.rs",
+      "kind": "added"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 0,
+          "deleted": 0
+        },
+        "production": {
+          "added": 0,
+          "deleted": 0
+        },
+        "test": {
+          "added": 3,
+          "deleted": 0
+        }
+      },
+      "parse_notices": []
+    },
+    "excluded_from_size": false,
+    "path_category": "source"
+  },
+  {
+    "areas": [
+      {
+        "crate_name": "widget",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "head_path": "src/stacked_attributes.rs",
+      "kind": "added"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 0,
+          "deleted": 0
+        },
+        "production": {
+          "added": 0,
+          "deleted": 0
+        },
+        "test": {
+          "added": 3,
+          "deleted": 0
+        }
+      },
+      "parse_notices": []
+    },
+    "excluded_from_size": false,
+    "path_category": "source"
+  }
+]

@@ -33,7 +33,7 @@ impl MockGitHub {
     }
 
     pub async fn comments(&self, number: u64, comments: &[MockComment]) {
-        let comments: Vec<Value> = comments.iter().map(|comment| comment.to_json()).collect();
+        let comments: Vec<Value> = comments.iter().map(MockComment::to_json).collect();
         self.respond_to_get(&format!("issues/{number}/comments"), Value::Array(comments))
             .await;
     }

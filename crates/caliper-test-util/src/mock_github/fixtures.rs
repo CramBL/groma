@@ -20,10 +20,10 @@ pub struct MockStack {
     pub trunk_reference: &'static str,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct MockComment {
     pub id: u64,
-    pub body: &'static str,
+    pub body: String,
     pub author: MockCommentAuthor,
 }
 
@@ -57,7 +57,7 @@ impl MockPullRequest {
 }
 
 impl MockComment {
-    pub(super) fn to_json(self) -> Value {
+    pub(super) fn to_json(&self) -> Value {
         let Self { id, body, author } = self;
         let account_type = match author {
             MockCommentAuthor::Bot => "Bot",

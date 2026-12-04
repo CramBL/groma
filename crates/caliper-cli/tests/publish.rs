@@ -16,9 +16,13 @@ struct AnalyzedPullRequest {
 }
 
 fn analyzed_stacked_pull_request() -> AnalyzedPullRequest {
+    analyzed_stacked_pull_request_with_config("schema_version = 1\n")
+}
+
+fn analyzed_stacked_pull_request_with_config(config: &str) -> AnalyzedPullRequest {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_caliper"));
     repository
-        .file(".caliper.toml", "schema_version = 1\n")
+        .file(".caliper.toml", config)
         .file("Cargo.toml", "[package]\nname = \"widget\"\n")
         .file("src/lib.rs", "pub fn widget() {}\n")
         .commit("base")
@@ -113,12 +117,12 @@ async fn updates_the_bot_comment_and_tolerates_existing_or_missing_labels() {
             &[
                 MockComment {
                     id: 11,
-                    body: "<!-- caliper:summary --> pasted by a person",
+                    body: "<!-- caliper:summary --> pasted by a person".to_owned(),
                     author: MockCommentAuthor::Person,
                 },
                 MockComment {
                     id: 99,
-                    body: "<!-- caliper:summary -->\n\nOld summary\n",
+                    body: "<!-- caliper:summary -->\n\nOld summary\n".to_owned(),
                     author: MockCommentAuthor::Bot,
                 },
             ],
@@ -160,4 +164,74 @@ async fn refuses_an_artifact_produced_for_a_different_head() {
 
     assert_eq!(github.request_count().await, 0);
     insta::assert_snapshot!(output);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn leaves_an_up_to_date_pull_request_untouched_when_run_again() {
+    let pull_request = analyzed_stacked_pull_request();
+    let first_run = github_with_stacked_pull_request(&pull_request.head, "feature-a", vec![]).await;
+    first_run.repository_labels(&[]).await;
+    first_run.comments(7, &[]).await;
+    let rendered_comment = publish(
+        &pull_request,
+        &first_run,
+        &["--dry-run", "--format", "json"],
+    )
+    .json_string("/publish_decision/plan/comment/body");
+
+    let rerun = github_with_stacked_pull_request(
+        &pull_request.head,
+        "feature-a",
+        vec!["crate:widget", "size/XS"],
+    )
+    .await;
+    rerun.repository_labels(&["crate:widget", "size/XS"]).await;
+    rerun
+        .comments(
+            7,
+            &[MockComment {
+                id: 99,
+                body: rendered_comment,
+                author: MockCommentAuthor::Bot,
+            }],
+        )
+        .await;
+    rerun.respond_to_writes(500).await;
+
+    let output = publish(&pull_request, &rerun, &["--format", "json"]);
+
+    assert_eq!(rerun.write_requests().await, "");
+    assert_eq!(
+        output.json_string("/publish_decision/plan/comment/action/kind"),
+        "no_op"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn skips_missing_tests_when_the_description_contains_the_opt_out_marker() {
+    let pull_request = analyzed_stacked_pull_request_with_config(
+        "schema_version = 1\n\n[rules.missing_tests]\nmin_prod_lines = 1\n",
+    );
+    let planned_labels = |body: &'static str| {
+        let pull_request = &pull_request;
+        async move {
+            let github = MockGitHub::start(REPOSITORY).await;
+            let mock_pull_request = MockPullRequest::builder()
+                .head(pull_request.head.as_str())
+                .base_reference("feature-a")
+                .body(body)
+                .build();
+            github.pull_request(7, &mock_pull_request).await;
+            github.repository_labels(&[]).await;
+            github.comments(7, &[]).await;
+            publish(pull_request, &github, &["--dry-run", "--format", "json"])
+                .json_pretty("/publish_decision/plan/labels/to_add")
+        }
+    };
+
+    let without_marker = planned_labels("Adds b.").await;
+    let with_marker = planned_labels("Adds b. [skip-tests]").await;
+
+    assert!(without_marker.contains("needs-tests"), "{without_marker}");
+    assert!(!with_marker.contains("needs-tests"), "{with_marker}");
 }
