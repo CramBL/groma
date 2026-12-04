@@ -15,7 +15,6 @@ pub struct LabelPlan {
     pub to_remove: Vec<LabelName>,
     pub kept_managed: Vec<LabelName>,
     pub untouched_manual: Vec<LabelName>,
-    pub rejected_by_allowlist: Vec<LabelName>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -1,6 +1,6 @@
 ---
 source: crates/caliper-cli/tests/stacked_branches.rs
-expression: "repository.caliper([\"dry-run\", \"--base\", \"main\"])"
+expression: "repository.caliper([\"dry-run\", \"--format\", \"json\", \"--base\", \"main\"])"
 ---
 exit code: 0
 --- stdout
@@ -115,8 +115,7 @@ exit code: 0
         ],
         "to_remove": [],
         "kept_managed": [],
-        "untouched_manual": [],
-        "rejected_by_allowlist": []
+        "untouched_manual": []
       },
       "comment": {
         "action": {

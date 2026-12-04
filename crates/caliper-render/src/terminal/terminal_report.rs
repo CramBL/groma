@@ -223,7 +223,6 @@ fn label_actions(
         to_remove,
         kept_managed,
         untouched_manual,
-        rejected_by_allowlist,
     }: &LabelPlan,
 ) -> Vec<String> {
     let mut rows: Vec<(char, &str, anstyle::Style, String, Option<String>)> = Vec::new();
@@ -274,15 +273,6 @@ fn label_actions(
             styles::KEEP,
             name,
             Some("(manual label - untouched)".to_owned()),
-        )
-    }));
-    rows.extend(named(rejected_by_allowlist).into_iter().map(|name| {
-        (
-            '!',
-            "REJECT",
-            styles::REJECT,
-            name,
-            Some("(not allowed by the trusted config)".to_owned()),
         )
     }));
 

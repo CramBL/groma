@@ -1,6 +1,6 @@
 ---
 source: crates/caliper-cli/tests/dry_run.rs
-expression: "repository.caliper([\"dry-run\"])"
+expression: "repository.caliper([\"dry-run\", \"--format\", \"json\"])"
 ---
 exit code: 0
 --- stdout
@@ -186,8 +186,7 @@ exit code: 0
         ],
         "to_remove": [],
         "kept_managed": [],
-        "untouched_manual": [],
-        "rejected_by_allowlist": []
+        "untouched_manual": []
       },
       "comment": {
         "action": {

@@ -1,6 +1,6 @@
 ---
 source: crates/caliper-cli/tests/dry_run.rs
-expression: "repository.caliper([\"dry-run\", \"--existing-label\", \"no-tests-needed\",\n\"--pr-body\", \"Refactoring only\",])"
+expression: "repository.caliper([\"dry-run\", \"--format\", \"json\", \"--existing-label\",\n\"no-tests-needed\", \"--pr-body\", \"Refactoring only\",])"
 ---
 exit code: 0
 --- stdout
@@ -101,8 +101,7 @@ exit code: 0
         "kept_managed": [],
         "untouched_manual": [
           "no-tests-needed"
-        ],
-        "rejected_by_allowlist": []
+        ]
       },
       "comment": {
         "action": {
