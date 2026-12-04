@@ -1,12 +1,14 @@
-use groma_test_util::{GromaOutput, TestRepository};
-use serde_json::{Value, json};
-use wiremock::matchers::{method, path};
-use wiremock::{Mock, MockServer, ResponseTemplate};
+use groma_test_util::{
+    GromaOutput, MockComment, MockCommentAuthor, MockGitHub, MockPullRequest, MockStack,
+    TestRepository,
+};
 
 const REPOSITORY: &str = "example/project";
-const PULL_REQUEST_PATH: &str = "/repos/example/project/pulls/7";
-const REPOSITORY_LABELS_PATH: &str = "/repos/example/project/labels";
-const COMMENTS_PATH: &str = "/repos/example/project/issues/7/comments";
+const STACK: MockStack = MockStack {
+    position: 2,
+    size: 2,
+    trunk_reference: "main",
+};
 
 struct AnalyzedPullRequest {
     repository: TestRepository,
@@ -32,58 +34,12 @@ fn analyzed_stacked_pull_request() -> AnalyzedPullRequest {
     AnalyzedPullRequest { repository, head }
 }
 
-fn pull_request(head: &str, base_reference: &str, labels: &[&str]) -> Value {
-    json!({
-        "body": "Adds b on top of a.",
-        "labels": labels.iter().map(|name| json!({ "name": name })).collect::<Vec<_>>(),
-        "base": { "ref": base_reference },
-        "head": { "sha": head },
-        "stack": { "position": 2, "size": 2, "base": { "ref": "main" } },
-    })
-}
-
-async fn mock_get(server: &MockServer, request_path: &str, body: Value) {
-    Mock::given(method("GET"))
-        .and(path(request_path))
-        .respond_with(ResponseTemplate::new(200).set_body_json(body))
-        .mount(server)
-        .await;
-}
-
-async fn mock_writes(server: &MockServer, status: u16) {
-    for write_method in ["POST", "PATCH", "DELETE"] {
-        Mock::given(method(write_method))
-            .respond_with(ResponseTemplate::new(status).set_body_json(json!({})))
-            .mount(server)
-            .await;
-    }
-}
-
-async fn write_requests(server: &MockServer) -> String {
-    let requests: Vec<String> = server
-        .received_requests()
-        .await
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|request| request.method.as_str() != "GET")
-        .map(|request| {
-            format!(
-                "{} {}\n{}\n",
-                request.method,
-                request.url.path(),
-                String::from_utf8_lossy(&request.body)
-            )
-        })
-        .collect();
-    requests.concat()
-}
-
 fn publish(
     AnalyzedPullRequest { repository, head }: &AnalyzedPullRequest,
-    server: &MockServer,
+    github: &MockGitHub,
     extra_arguments: &[&str],
 ) -> GromaOutput {
-    let api_url = server.uri();
+    let api_url = github.api_url();
     let mut arguments = vec![
         "publish",
         "--expected-head",
@@ -97,152 +53,111 @@ fn publish(
     repository.groma_with_environment(arguments, &[("GITHUB_TOKEN", "test-token")])
 }
 
+async fn github_with_stacked_pull_request(
+    head: &str,
+    base_reference: &str,
+    labels: Vec<&'static str>,
+) -> MockGitHub {
+    let github = MockGitHub::start(REPOSITORY).await;
+    let pull_request = MockPullRequest::builder()
+        .head(head)
+        .base_reference(base_reference)
+        .labels(labels)
+        .stack(STACK)
+        .build();
+    github.pull_request(7, &pull_request).await;
+    github
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn dry_run_reads_the_pull_request_without_writing() {
-    let pull_request_under_test = analyzed_stacked_pull_request();
-    let server = MockServer::start().await;
-    mock_get(
-        &server,
-        PULL_REQUEST_PATH,
-        pull_request(
-            &pull_request_under_test.head,
-            "feature-a",
-            &["bug", "size/L"],
-        ),
-    )
-    .await;
-    mock_get(
-        &server,
-        REPOSITORY_LABELS_PATH,
-        json!([{ "name": "bug" }, { "name": "size/L" }]),
-    )
-    .await;
-    mock_get(&server, COMMENTS_PATH, json!([])).await;
-    mock_writes(&server, 500).await;
+    let pull_request = analyzed_stacked_pull_request();
+    let github =
+        github_with_stacked_pull_request(&pull_request.head, "feature-a", vec!["bug", "size/L"])
+            .await;
+    github.repository_labels(&["bug", "size/L"]).await;
+    github.comments(7, &[]).await;
+    github.respond_to_writes(500).await;
 
-    let output = publish(&pull_request_under_test, &server, &["--dry-run"]);
+    let output = publish(&pull_request, &github, &["--dry-run"]);
 
-    assert_eq!(write_requests(&server).await, "");
+    assert_eq!(github.write_requests().await, "");
     insta::assert_snapshot!(output);
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn creates_labels_and_the_sticky_comment_for_a_stacked_pull_request() {
-    let pull_request_under_test = analyzed_stacked_pull_request();
-    let server = MockServer::start().await;
-    mock_get(
-        &server,
-        PULL_REQUEST_PATH,
-        pull_request(
-            &pull_request_under_test.head,
-            "feature-a",
-            &["bug", "size/L"],
-        ),
-    )
-    .await;
-    mock_get(
-        &server,
-        REPOSITORY_LABELS_PATH,
-        json!([{ "name": "bug" }, { "name": "size/L" }]),
-    )
-    .await;
-    mock_get(&server, COMMENTS_PATH, json!([])).await;
-    mock_writes(&server, 201).await;
+    let pull_request = analyzed_stacked_pull_request();
+    let github =
+        github_with_stacked_pull_request(&pull_request.head, "feature-a", vec!["bug", "size/L"])
+            .await;
+    github.repository_labels(&["bug", "size/L"]).await;
+    github.comments(7, &[]).await;
+    github.respond_to_writes(201).await;
 
-    let output = publish(&pull_request_under_test, &server, &[]);
+    let output = publish(&pull_request, &github, &[]);
 
     assert_eq!(output.exit_code, 0, "{output}");
-    insta::assert_snapshot!(write_requests(&server).await);
+    insta::assert_snapshot!(github.write_requests().await);
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn updates_the_bot_comment_and_tolerates_existing_or_missing_labels() {
-    let pull_request_under_test = analyzed_stacked_pull_request();
-    let server = MockServer::start().await;
-    mock_get(
-        &server,
-        PULL_REQUEST_PATH,
-        pull_request(&pull_request_under_test.head, "feature-a", &["size/L"]),
-    )
-    .await;
-    mock_get(
-        &server,
-        REPOSITORY_LABELS_PATH,
-        json!([{ "name": "size/L" }]),
-    )
-    .await;
-    mock_get(
-        &server,
-        COMMENTS_PATH,
-        json!([
-            { "id": 11, "body": "<!-- groma:summary --> pasted by a person", "user": { "type": "User" } },
-            { "id": 99, "body": "<!-- groma:summary -->\n\nOld summary\n", "user": { "type": "Bot" } },
-        ]),
-    )
-    .await;
-    Mock::given(method("POST"))
-        .and(path(REPOSITORY_LABELS_PATH))
-        .respond_with(
-            ResponseTemplate::new(422).set_body_json(json!({ "message": "Validation Failed" })),
+    let pull_request = analyzed_stacked_pull_request();
+    let github =
+        github_with_stacked_pull_request(&pull_request.head, "feature-a", vec!["size/L"]).await;
+    github.repository_labels(&["size/L"]).await;
+    github
+        .comments(
+            7,
+            &[
+                MockComment {
+                    id: 11,
+                    body: "<!-- groma:summary --> pasted by a person",
+                    author: MockCommentAuthor::Person,
+                },
+                MockComment {
+                    id: 99,
+                    body: "<!-- groma:summary -->\n\nOld summary\n",
+                    author: MockCommentAuthor::Bot,
+                },
+            ],
         )
-        .mount(&server)
         .await;
-    Mock::given(method("DELETE"))
-        .respond_with(
-            ResponseTemplate::new(404).set_body_json(json!({ "message": "Label does not exist" })),
-        )
-        .mount(&server)
+    github.respond_to_path("POST", "labels", 422).await;
+    github
+        .respond_to_path("DELETE", "issues/7/labels/size%2FL", 404)
         .await;
-    mock_writes(&server, 200).await;
+    github.respond_to_writes(200).await;
 
-    let output = publish(&pull_request_under_test, &server, &[]);
+    let output = publish(&pull_request, &github, &[]);
 
     assert_eq!(output.exit_code, 0, "{output}");
-    insta::assert_snapshot!(write_requests(&server).await);
+    insta::assert_snapshot!(github.write_requests().await);
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn skips_stale_analysis_after_the_pull_request_was_retargeted() {
-    let pull_request_under_test = analyzed_stacked_pull_request();
-    let server = MockServer::start().await;
-    mock_get(
-        &server,
-        PULL_REQUEST_PATH,
-        pull_request(&pull_request_under_test.head, "main", &[]),
-    )
-    .await;
-    mock_get(&server, REPOSITORY_LABELS_PATH, json!([])).await;
-    mock_get(&server, COMMENTS_PATH, json!([])).await;
-    mock_writes(&server, 500).await;
+    let pull_request = analyzed_stacked_pull_request();
+    let github = github_with_stacked_pull_request(&pull_request.head, "main", vec![]).await;
+    github.repository_labels(&[]).await;
+    github.comments(7, &[]).await;
+    github.respond_to_writes(500).await;
 
-    let output = publish(&pull_request_under_test, &server, &[]);
+    let output = publish(&pull_request, &github, &[]);
 
-    assert_eq!(write_requests(&server).await, "");
+    assert_eq!(github.write_requests().await, "");
     insta::assert_snapshot!(output);
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn refuses_an_artifact_produced_for_a_different_head() {
-    let pull_request_under_test = analyzed_stacked_pull_request();
-    let server = MockServer::start().await;
-    let other_head = pull_request_under_test.repository.rev_parse("feature-a");
+    let mut pull_request = analyzed_stacked_pull_request();
+    let github = MockGitHub::start(REPOSITORY).await;
+    pull_request.head = pull_request.repository.rev_parse("feature-a");
 
-    let output = pull_request_under_test.repository.groma_with_environment(
-        [
-            "publish",
-            "--expected-head",
-            other_head.as_str(),
-            "--repository",
-            REPOSITORY,
-            "--api-url",
-            server.uri().as_str(),
-        ],
-        &[("GITHUB_TOKEN", "test-token")],
-    );
+    let output = publish(&pull_request, &github, &[]);
 
-    assert_eq!(
-        server.received_requests().await.unwrap_or_default().len(),
-        0
-    );
+    assert_eq!(github.request_count().await, 0);
     insta::assert_snapshot!(output);
 }

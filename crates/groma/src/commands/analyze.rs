@@ -10,7 +10,7 @@ use er::{Er, ErContextExt as _, ErResult};
 
 use crate::arguments::{AnalyzeArguments, ConfigSourceArguments};
 use crate::config_file::{read_config, resolve_config_path};
-use crate::revision_analysis::{AnalyzedRevisions, analyze_revisions};
+use crate::revision_analysis::{AnalyzedRevisions, BaseSelection, analyze_revisions};
 use crate::working_directory::current_directory;
 
 #[derive(Er)]
@@ -38,7 +38,15 @@ pub(crate) fn analyze(
     let AnalyzedRevisions {
         report,
         stack_placement: _,
-    } = analyze_revisions(&vcs, &config, base, &head).er(error_context)?;
+    } = analyze_revisions(
+        &vcs,
+        &config,
+        BaseSelection::Resolve {
+            explicit_base: base,
+        },
+        &head,
+    )
+    .er(error_context)?;
 
     let summary = summary_line(&report, &output);
     write_artifact(

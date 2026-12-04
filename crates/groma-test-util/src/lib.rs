@@ -12,7 +12,9 @@
 )]
 
 mod groma_output;
+mod mock_github;
 mod test_repository;
 
 pub use groma_output::GromaOutput;
+pub use mock_github::{MockComment, MockCommentAuthor, MockGitHub, MockPullRequest, MockStack};
 pub use test_repository::TestRepository;

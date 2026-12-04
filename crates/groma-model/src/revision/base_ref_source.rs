@@ -7,4 +7,5 @@ pub enum BaseRefSource {
     GhStackMetadata,
     GhMergeBaseConfig,
     DefaultBranch,
+    PullRequest,
 }

@@ -94,6 +94,7 @@ fn context_lines(
         BaseRefSource::GhStackMetadata => "gh-stack metadata",
         BaseRefSource::GhMergeBaseConfig => "gh merge-base config",
         BaseRefSource::DefaultBranch => "default branch",
+        BaseRefSource::PullRequest => "pull request",
     };
     let schema_version = match schema_version {
         SchemaVersion::V1 => 1,

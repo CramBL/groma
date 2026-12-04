@@ -1,8 +1,13 @@
 use groma_analyze::RevisionRangeAnalyzer;
-use groma_model::{AnalysisReport, Config, ResolvedRevision, RevisionRange};
+use groma_model::{AnalysisReport, BaseRefSource, Config, ResolvedRevision, RevisionRange};
 use groma_vcs::{BaseRef, GitVcs, StackPlacement, VcsProvider, resolve_base_ref};
 use er::{Er, ErContextExt as _, ErResult};
 use jiff::Timestamp;
+
+pub(crate) enum BaseSelection {
+    Resolve { explicit_base: Option<String> },
+    PullRequest { base_reference: String },
+}
 
 pub(crate) struct AnalyzedRevisions {
     pub(crate) report: AnalysisReport,
@@ -17,14 +22,23 @@ pub(crate) struct AnalyzeRevisionsError {
 pub(crate) fn analyze_revisions(
     vcs: &GitVcs,
     config: &Config,
-    explicit_base: Option<String>,
+    base_selection: BaseSelection,
     head: &str,
 ) -> ErResult<AnalyzedRevisions, AnalyzeRevisionsError> {
     let BaseRef {
         reference: base,
         source: base_source,
         stack_placement,
-    } = resolve_base_ref(vcs, explicit_base, head).er(head)?;
+    } = match base_selection {
+        BaseSelection::Resolve { explicit_base } => {
+            resolve_base_ref(vcs, explicit_base, head).er(head)?
+        }
+        BaseSelection::PullRequest { base_reference } => BaseRef {
+            reference: base_reference,
+            source: BaseRefSource::PullRequest,
+            stack_placement: None,
+        },
+    };
     let range = RevisionRange {
         base_source,
         merge_base: ResolvedRevision {
