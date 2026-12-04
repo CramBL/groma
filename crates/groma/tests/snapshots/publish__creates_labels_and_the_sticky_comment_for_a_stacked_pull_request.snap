@@ -1,0 +1,14 @@
+---
+source: crates/groma/tests/publish.rs
+expression: write_requests(&server).await
+---
+POST /repos/example/project/labels
+{"color":"1d76db","description":"Touches widget","name":"crate:widget"}
+POST /repos/example/project/labels
+{"color":"009900","description":"Up to 25 code lines","name":"size/XS"}
+POST /repos/example/project/issues/7/labels
+{"labels":["crate:widget","size/XS"]}
+DELETE /repos/example/project/issues/7/labels/size%2FL
+
+POST /repos/example/project/issues/7/comments
+{"body":"<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:widget`\n\n**Stack:** 2 of 2 · based on `feature-a` · lands in `main`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:widget` | +2 / -0 | 0 | 0 | 0 |\n| **Total** | **+2 / -0** | **0** | **0** | **0** |\n"}

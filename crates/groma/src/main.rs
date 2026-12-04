@@ -1,6 +1,7 @@
 mod arguments;
 mod commands;
 mod config_file;
+mod forge_publication;
 mod logging;
 mod revision_analysis;
 mod working_directory;
@@ -24,6 +25,7 @@ fn main() -> ExitCode {
         Command::ValidateConfig(arguments) => commands::validate_config(arguments).er_report(),
         Command::DryRun(arguments) => commands::dry_run(arguments).er_report(),
         Command::Analyze(arguments) => commands::analyze(arguments).er_report(),
+        Command::Publish(arguments) => commands::publish(arguments).er_report(),
     };
     match outcome {
         Ok(()) => ExitCode::SUCCESS,

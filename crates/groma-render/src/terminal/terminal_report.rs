@@ -12,7 +12,8 @@ const LABEL_ACTION_WIDTH: usize = 10;
 const SHORT_REVISION_LENGTH: usize = 7;
 
 #[bon::builder]
-pub fn render_dry_run_report(
+pub fn render_terminal_report(
+    heading: &str,
     report: &AnalysisReport,
     evaluation: &EvaluationPlan,
     review_metadata: &ReviewMetadata,
@@ -34,10 +35,7 @@ pub fn render_dry_run_report(
         rules: _,
         publish,
     } = config;
-    let mut lines = vec![styled(
-        styles::HEADING,
-        "groma dry-run (NO CHANGES APPLIED)",
-    )];
+    let mut lines = vec![styled(styles::HEADING, heading)];
     lines.extend(context_lines(
         report,
         review_metadata,

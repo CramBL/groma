@@ -36,9 +36,17 @@ impl GitVcs {
         repository: &gix::Repository,
         revision: &str,
     ) -> ErResult<gix::ObjectId, FindCommitError> {
-        let commit = repository
-            .rev_parse_single(revision)
-            .er(revision)?
+        let revision_id = match repository.rev_parse_single(revision) {
+            Ok(revision_id) => revision_id,
+            Err(error) => {
+                let remote_tracking = format!("refs/remotes/origin/{revision}");
+                match repository.rev_parse_single(remote_tracking.as_str()) {
+                    Ok(revision_id) => revision_id,
+                    Err(_remote_tracking_error) => return Err(error).er(revision),
+                }
+            }
+        };
+        let commit = revision_id
             .object()
             .er(revision)?
             .peel_to_commit()

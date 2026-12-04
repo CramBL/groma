@@ -1,0 +1,9 @@
+---
+source: crates/groma/tests/publish.rs
+expression: output
+---
+exit code: 1
+--- stdout
+--- stderr
+Error: PublishError { artifact: "groma-analysis.json", expected_head: RevisionId("04fc36eaa63ed094763f78665f98de3bfc22e2a3") } @ [source location]
+`- ArtifactHeadMismatchError { expected_head: RevisionId("04fc36eaa63ed094763f78665f98de3bfc22e2a3"), artifact_head: RevisionId("4eb505628f7ad8790fce6057984f3f706891a6c1"), msg: "the artifact was not produced for the expected head commit" }

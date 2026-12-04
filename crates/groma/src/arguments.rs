@@ -1,6 +1,9 @@
 use std::num::NonZeroU64;
 
-use groma_model::{ForgeDialect, InvalidLabelNameError, LabelName};
+use groma_model::{
+    ForgeDialect, InvalidLabelNameError, InvalidRepositoryPathError, InvalidRevisionIdError,
+    LabelName, RepositoryPath, RevisionId,
+};
 use camino::Utf8PathBuf;
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
@@ -26,6 +29,43 @@ pub(crate) enum Command {
     DryRun(DryRunArguments),
     /// Analyze a pull request's changes without write access and save them for `groma publish`
     Analyze(AnalyzeArguments),
+    /// Apply labels and the summary comment from an analysis artifact using the trusted config
+    Publish(PublishArguments),
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct PublishArguments {
+    #[command(flatten)]
+    pub(crate) config_source: ConfigSourceArguments,
+    /// Analysis artifact written by `groma analyze`
+    #[arg(long, default_value = "groma-analysis.json")]
+    pub(crate) artifact: Utf8PathBuf,
+    /// Head commit of the run that wrote the artifact, e.g. `github.event.workflow_run.head_sha`
+    #[arg(long, value_parser = parse_revision_id)]
+    pub(crate) expected_head: RevisionId,
+    /// Pull request number; defaults to the number recorded in the artifact
+    #[arg(long)]
+    pub(crate) review_number: Option<NonZeroU64>,
+    #[command(flatten)]
+    pub(crate) forge_connection: ForgeConnectionArguments,
+    /// Read the forge and print the planned changes without applying them
+    #[arg(long)]
+    pub(crate) dry_run: bool,
+    #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
+    pub(crate) format: OutputFormat,
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct ForgeConnectionArguments {
+    /// Repository as `owner/name`
+    #[arg(long, env = "GITHUB_REPOSITORY", value_parser = parse_repository_path)]
+    pub(crate) repository: RepositoryPath,
+    /// Base URL of the GitHub REST API
+    #[arg(long, env = "GITHUB_API_URL", default_value = "https://api.github.com")]
+    pub(crate) api_url: String,
+    /// Name of the environment variable holding the API token
+    #[arg(long, default_value = "GITHUB_TOKEN")]
+    pub(crate) token_env: String,
 }
 
 #[derive(Debug, Args)]
@@ -77,8 +117,8 @@ pub(crate) struct DryRunArguments {
     /// Markdown dialect used to preview the summary comment
     #[arg(long, value_enum, default_value_t = ForgeDialectArgument::Github)]
     pub(crate) forge_dialect: ForgeDialectArgument,
-    #[arg(long, value_enum, default_value_t = DryRunFormat::Pretty)]
-    pub(crate) format: DryRunFormat,
+    #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
+    pub(crate) format: OutputFormat,
 }
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
@@ -110,7 +150,7 @@ pub(crate) struct PullRequestBodyArguments {
 }
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
-pub(crate) enum DryRunFormat {
+pub(crate) enum OutputFormat {
     Pretty,
     Json,
 }
@@ -130,6 +170,16 @@ impl From<ColorArgument> for anstream::ColorChoice {
             ColorArgument::Never => Self::Never,
         }
     }
+}
+
+fn parse_revision_id(revision_id: &str) -> Result<RevisionId, InvalidRevisionIdError> {
+    RevisionId::try_from(revision_id.to_owned())
+}
+
+fn parse_repository_path(
+    repository_path: &str,
+) -> Result<RepositoryPath, InvalidRepositoryPathError> {
+    RepositoryPath::try_from(repository_path.to_owned())
 }
 
 fn parse_label_name(label_name: &str) -> Result<LabelName, InvalidLabelNameError> {
