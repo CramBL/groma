@@ -31,6 +31,24 @@ pub(crate) enum Command {
     Analyze(AnalyzeArguments),
     /// Apply labels and the summary comment from an analysis artifact using the trusted config
     Publish(PublishArguments),
+    /// Analyze a pull request against its base on the forge and publish in one step
+    Run(RunArguments),
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct RunArguments {
+    #[command(flatten)]
+    pub(crate) config_source: ConfigSourceArguments,
+    /// Pull request number
+    #[arg(long)]
+    pub(crate) review_number: NonZeroU64,
+    #[command(flatten)]
+    pub(crate) forge_connection: ForgeConnectionArguments,
+    /// Read the forge and print the planned changes without applying them
+    #[arg(long)]
+    pub(crate) dry_run: bool,
+    #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
+    pub(crate) format: OutputFormat,
 }
 
 #[derive(Debug, Args)]

@@ -15,8 +15,8 @@ use crate::arguments::{
     ConfigSourceArguments, DryRunArguments, OutputFormat, PullRequestBodyArguments,
 };
 use crate::config_file::{read_config, resolve_config_path};
-use crate::revision_analysis::{AnalyzedRevisions, analyze_revisions};
-use crate::working_directory::current_directory;
+use crate::revision_analysis::{AnalyzedRevisions, BaseSelection, analyze_revisions};
+use crate::working_directory::{current_directory, relative_to};
 
 #[derive(Serialize)]
 struct DryRunOutput {
@@ -53,7 +53,15 @@ pub(crate) fn dry_run(
     let AnalyzedRevisions {
         report,
         stack_placement,
-    } = analyze_revisions(&vcs, &config, base, &head).er(error_context)?;
+    } = analyze_revisions(
+        &vcs,
+        &config,
+        BaseSelection::Resolve {
+            explicit_base: base,
+        },
+        &head,
+    )
+    .er(error_context)?;
     let review_metadata = ReviewMetadata {
         body: read_pull_request_body(pull_request_body).er(error_context)?,
         labels: existing_labels,
@@ -95,9 +103,7 @@ pub(crate) fn dry_run(
 
     match format {
         OutputFormat::Pretty => {
-            let display_path = config_path
-                .strip_prefix(&working_directory)
-                .unwrap_or(&config_path);
+            let display_path = relative_to(&config_path, &working_directory);
             let report_text = render_terminal_report()
                 .heading("caliper dry-run (NO CHANGES APPLIED)")
                 .report(&report)

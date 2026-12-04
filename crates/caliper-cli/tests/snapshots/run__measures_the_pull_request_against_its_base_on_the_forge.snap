@@ -1,0 +1,44 @@
+---
+source: crates/caliper-cli/tests/run.rs
+expression: output
+---
+exit code: 0
+--- stdout
+caliper run --dry-run (NO CHANGES APPLIED)
+Range:   feature-a (38bd53b) .. 68fc5f2c170321100259a799605b9a559005742a (68fc5f2)
+Base:    from pull request
+Stack:   PR 2 of 2, based on feature-a, lands in main
+Config:  .caliper.toml (schema v1)
+Dialect: github
+
+[Analysis Summary]
+Files changed: 1
+Areas touched: crate:widget
+Lines changed: +2 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments/blank
+Effective size: 2 code lines -> size/XS
+
+[Planned Label Actions]
+  ~ CREATE     crate:widget         (#1d76db - "Touches widget")
+  ~ CREATE     size/XS              (#009900 - "Up to 25 code lines")
+  + ADD        crate:widget
+  + ADD        size/XS
+
+[Warnings & Notices]
+  (none)
+
+[Planned Comment Action]
+  Action: CREATE sticky comment (marker: <!-- caliper:summary -->, 320 / 60,000 bytes)
+
+--- Rendered Comment Preview ---
+<!-- caliper:summary -->
+
+**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:widget`
+
+**Stack:** 2 of 2 · based on `feature-a` · lands in `main`
+
+| Area | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `crate:widget` | +2 / -0 | 0 | 0 | 0 |
+| **Total** | **+2 / -0** | **0** | **0** | **0** |
+--- End Comment Preview ---
+--- stderr

@@ -12,7 +12,9 @@
 )]
 
 mod caliper_output;
+mod mock_github;
 mod test_repository;
 
 pub use caliper_output::CaliperOutput;
+pub use mock_github::{MockComment, MockCommentAuthor, MockGitHub, MockPullRequest, MockStack};
 pub use test_repository::TestRepository;
