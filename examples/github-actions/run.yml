@@ -1,0 +1,45 @@
+# Single-workflow setup for repositories that only receive pull requests from
+# branches in the same repository. It does NOT work for pull requests from forks:
+# GitHub gives those a read-only token, so labels and comments cannot be written.
+# Use analyze.yml together with publish.yml if you accept pull requests from forks.
+# The .caliper.toml used here comes from the pull request itself.
+name: caliper
+
+on:
+  pull_request:
+    # `edited` re-runs when a pull request is retargeted, for example after the
+    # parent of a stacked pull request merges. `stacked` fires when a pull
+    # request joins a GitHub stack; drop it if your GitHub version rejects it.
+    types: [opened, synchronize, reopened, edited, stacked]
+
+permissions: {}
+
+concurrency:
+  group: caliper-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  run:
+    name: Label and summarize pull request
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write # create missing labels in the repository
+      pull-requests: write # set labels and the summary comment on the pull request
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+        with:
+          tool: caliper-cli@0.1.0
+
+      - name: Run caliper
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+        run: caliper run --review-number "$PULL_REQUEST_NUMBER"

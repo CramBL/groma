@@ -1,0 +1,52 @@
+# Step 1 of 2: analyze pull requests, including those from forks.
+# Runs with a read-only token and uploads the analysis for publish.yml.
+# Pair it with publish.yml; caliper never executes code from the pull request.
+name: caliper analyze
+
+on:
+  pull_request:
+    # `edited` re-runs when a pull request is retargeted, for example after the
+    # parent of a stacked pull request merges. `stacked` fires when a pull
+    # request joins a GitHub stack; drop it if your GitHub version rejects it.
+    types: [opened, synchronize, reopened, edited, stacked]
+
+permissions: {}
+
+concurrency:
+  group: caliper-analyze-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+        with:
+          tool: caliper-cli@0.1.0
+
+      - name: Analyze
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+        run: >-
+          caliper analyze
+          --base "$BASE_REF"
+          --head "$HEAD_SHA"
+          --review-number "$PULL_REQUEST_NUMBER"
+          --output caliper-analysis.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: caliper-analysis
+          path: caliper-analysis.json
+          retention-days: 1
