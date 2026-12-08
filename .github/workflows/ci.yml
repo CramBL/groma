@@ -4,6 +4,8 @@ on:
   push:
     branches: [trunk]
   pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
 
 permissions: {}
 
@@ -18,6 +20,7 @@ jobs:
   lint:
     name: Format, clippy, docs, typos and unused dependencies
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -36,6 +39,7 @@ jobs:
   test:
     name: Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -50,6 +54,7 @@ jobs:
   msrv:
     name: Minimum supported Rust version
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -64,6 +69,7 @@ jobs:
   audit-workflows:
     name: Audit GitHub Actions workflows
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -74,3 +80,32 @@ jobs:
         with:
           tool: just,zizmor
       - run: just audit-workflows
+
+  osv-scanner:
+    name: Known vulnerabilities in dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --recursive
+            ./
+
+  ci-ci-guard:
+    name: ci-ci-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [lint, test, msrv, audit-workflows, osv-scanner]
+    permissions:
+      contents: none
+    if: always()
+    steps:
+      - name: Fail if any dependency failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
