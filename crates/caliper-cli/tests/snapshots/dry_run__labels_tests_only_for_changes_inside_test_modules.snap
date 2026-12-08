@@ -116,7 +116,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- caliper:summary -->\n\n**Size:** `size/XS` | **Nature:** Tests | **Areas:** `crate:alpha`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | 0 | +5 / -0 | 0 | 0 |\n| **Total** | **0** | **+5 / -0** | **0** | **0** |\n"
+        "body": "<!-- caliper:summary -->\n\n`size/XS`, `crate:alpha`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | 0 | +5 / -0 | 0 | 0 |\n| **Total** | **0** | **+5 / -0** | **0** | **0** |\n"
       }
     }
   }

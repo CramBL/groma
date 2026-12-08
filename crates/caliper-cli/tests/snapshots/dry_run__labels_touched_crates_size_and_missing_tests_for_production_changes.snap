@@ -219,7 +219,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- caliper:summary -->\n\n**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:alpha`, `crate:beta`\n\n> [!WARNING]\n> **Missing tests:** `+6 / -1` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | +3 / -0 | 0 | 0 | +1 / -0 |\n| `crate:beta` | +3 / -1 | 0 | 0 | 0 |\n| **Total** | **+6 / -1** | **0** | **0** | **+1 / -0** |\n"
+        "body": "<!-- caliper:summary -->\n\n`size/XS`, `crate:alpha`, `crate:beta`\n\n> [!WARNING]\n> **Missing tests:** `+6 / -1` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | +3 / -0 | 0 | 0 | +1 / -0 |\n| `crate:beta` | +3 / -1 | 0 | 0 | 0 |\n| **Total** | **+6 / -1** | **0** | **0** | **+1 / -0** |\n"
       }
     }
   }

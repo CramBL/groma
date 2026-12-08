@@ -29,14 +29,14 @@ Effective size: 2 code lines -> size/XS
   (none)
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- caliper:summary -->, 320 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- caliper:summary -->, 272 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- caliper:summary -->
 
-**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:widget`
+`size/XS`, `crate:widget`
 
-**Stack:** 2 of 2 · based on `feature-a` · lands in `main`
+**Stack:** PR 2 of 2, based on `feature-a`, lands in `main`
 
 | Area | Prod | Tests | Docs | Other |
 |---|---:|---:|---:|---:|

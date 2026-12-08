@@ -1,10 +1,10 @@
 ---
 source: crates/caliper-cli/tests/summary_comment.rs
-expression: "rendered_comment(&repository, &[\"dry-run\", \"--forge-dialect\", \"gitlab\"])"
+expression: "rendered_comment(&repository,\n&[\"dry-run\", \"--format\", \"json\", \"--forge-dialect\", \"gitlab\"])"
 ---
 <!-- caliper:summary -->
 
-**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:widget`
+`size/XS`, `crate:widget`
 
 > **Warning:** **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
 > Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.

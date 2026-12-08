@@ -7,7 +7,7 @@ exit code: 0
 caliper publish (SKIPPED, NO CHANGES APPLIED)
 Range:   feature-a (38bd53b) .. HEAD (68fc5f2)
 Base:    from --base
-Stack:   PR 2 of 2, based on main, lands in main
+Stack:   PR 2 of 2, based on main
 Config:  .caliper.toml (schema v1)
 Dialect: github
 

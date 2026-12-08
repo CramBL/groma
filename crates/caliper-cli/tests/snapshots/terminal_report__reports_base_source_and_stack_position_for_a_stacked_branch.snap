@@ -25,18 +25,18 @@ Effective size: 1 code line -> size/XS
   (none)
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- caliper:summary -->, 289 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- caliper:summary -->, 243 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- caliper:summary -->
 
-**Size:** `size/XS` | **Nature:** Production
+`size/XS`
 
-**Stack:** 2 of 2 · based on `feature-a` · lands in `main`
+**Stack:** PR 2 of 2, based on `feature-a`, lands in `main`
 
 | Area | Prod | Tests | Docs | Other |
 |---|---:|---:|---:|---:|
-| `(no area)` | +1 / -0 | 0 | 0 | 0 |
+| - | +1 / -0 | 0 | 0 | 0 |
 | **Total** | **+1 / -0** | **0** | **0** | **0** |
 --- End Comment Preview ---
 --- stderr

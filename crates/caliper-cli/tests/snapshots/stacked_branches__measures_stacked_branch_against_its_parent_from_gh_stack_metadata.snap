@@ -89,7 +89,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- caliper:summary -->\n\n**Size:** `size/XS` | **Nature:** Production\n\n**Stack:** 2 of 3 · based on `feature-a` · lands in `main`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `(no area)` | +2 / -0 | 0 | 0 | 0 |\n| **Total** | **+2 / -0** | **0** | **0** | **0** |\n"
+        "body": "<!-- caliper:summary -->\n\n`size/XS`\n\n**Stack:** PR 2 of 3, based on `feature-a`, lands in `main`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| - | +2 / -0 | 0 | 0 | 0 |\n| **Total** | **+2 / -0** | **0** | **0** | **0** |\n"
       }
     }
   }

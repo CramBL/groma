@@ -4,7 +4,7 @@ expression: comment
 ---
 <!-- caliper:summary -->
 
-**Size:** `size/XS` | **Nature:** Production | **Areas:** `crate:widget`
+`size/XS`, `crate:widget`
 
 > [!WARNING]
 > **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
