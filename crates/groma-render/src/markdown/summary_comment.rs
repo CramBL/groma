@@ -56,12 +56,11 @@ pub fn render_summary_comment(
             },
     } = config;
 
-    let totals = report.line_totals_counted_for_size();
-
-    let mut sections: Vec<(Importance, String)> = vec![(
-        Importance::Essential,
-        sections::overview(size.as_ref(), totals, desired_labels, crate_label_prefix),
-    )];
+    let mut sections: Vec<(Importance, String)> =
+        sections::overview(size.as_ref(), desired_labels, crate_label_prefix)
+            .map(|overview| (Importance::Essential, overview))
+            .into_iter()
+            .collect();
     sections.extend(
         stack
             .as_ref()

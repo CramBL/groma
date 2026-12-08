@@ -2,72 +2,39 @@ use std::collections::BTreeMap;
 
 use groma_model::{
     AnalyzedContent, Area, BodyMarker, CalloutSyntax, FileAnalysis, Finding, LabelDefinition,
-    LabelName, LabelPrefix, LineCounts, LineDelta, ParseNotice, RenderCapabilities, ReviewStack,
-    RevisionSide, Severity, SizeAssessment,
+    LabelName, LabelPrefix, LineCounts, ParseNotice, RenderCapabilities, ReviewStack, RevisionSide,
+    Severity, SizeAssessment,
 };
 
 use super::formatting::{code_span, either_or, line_delta};
 
 pub(super) fn overview(
     size: Option<&SizeAssessment>,
-    totals: LineCounts,
     desired_labels: &[LabelDefinition],
     crate_label_prefix: &LabelPrefix,
-) -> String {
-    let mut parts = Vec::new();
-    if let Some(SizeAssessment {
-        counted_lines: _,
-        label,
-    }) = size
-    {
-        parts.push(format!("**Size:** {}", code_span(label.as_str())));
-    }
-    parts.push(format!("**Nature:** {}", nature(totals)));
-    let area_labels: Vec<String> = desired_labels
+) -> Option<String> {
+    let size_label = size.map(
+        |SizeAssessment {
+             counted_lines: _,
+             label,
+         }| label,
+    );
+    let crate_labels = desired_labels
         .iter()
-        .filter(
-            |LabelDefinition {
-                 name,
-                 color: _,
-                 description: _,
-             }| { name.as_str().starts_with(crate_label_prefix.as_str()) },
-        )
         .map(
             |LabelDefinition {
                  name,
                  color: _,
                  description: _,
-             }| code_span(name.as_str()),
+             }| name,
         )
+        .filter(|name| name.as_str().starts_with(crate_label_prefix.as_str()));
+    let labels: Vec<String> = size_label
+        .into_iter()
+        .chain(crate_labels)
+        .map(|label| code_span(label.as_str()))
         .collect();
-    if !area_labels.is_empty() {
-        parts.push(format!("**Areas:** {}", area_labels.join(", ")));
-    }
-    parts.join(" | ")
-}
-
-fn nature(
-    LineCounts {
-        production,
-        test,
-        documentation,
-        comment_or_blank,
-    }: LineCounts,
-) -> String {
-    let changed = |LineDelta { added, deleted }: LineDelta| added > 0 || deleted > 0;
-    let kinds: Vec<&str> = [
-        (changed(production), "Production"),
-        (changed(test), "Tests"),
-        (changed(documentation), "Docs"),
-    ]
-    .into_iter()
-    .filter_map(|(is_changed, kind)| is_changed.then_some(kind))
-    .collect();
-    match (kinds.is_empty(), changed(comment_or_blank)) {
-        (false, _) => kinds.join(" + "),
-        (true, true) => "Comments and formatting".to_owned(),
-        (true, false) => "No line changes".to_owned(),
-    }
+    (!labels.is_empty()).then(|| labels.join(", "))
 }
 
 pub(super) fn stack(
@@ -78,11 +45,15 @@ pub(super) fn stack(
         trunk_reference,
     }: &ReviewStack,
 ) -> String {
-    format!(
-        "**Stack:** {position} of {size} · based on {} · lands in {}",
-        code_span(parent_reference),
-        code_span(trunk_reference)
-    )
+    let stack_line = format!(
+        "**Stack:** PR {position} of {size}, based on {}",
+        code_span(parent_reference)
+    );
+    if parent_reference == trunk_reference {
+        stack_line
+    } else {
+        format!("{stack_line}, lands in {}", code_span(trunk_reference))
+    }
 }
 
 pub(super) fn finding(
@@ -169,7 +140,7 @@ pub(super) fn area_table(
     files: &[FileAnalysis],
     crate_label_prefix: &LabelPrefix,
 ) -> Option<String> {
-    let mut rows: BTreeMap<String, LineCounts> = BTreeMap::new();
+    let mut rows: BTreeMap<Option<String>, LineCounts> = BTreeMap::new();
     for file in files.iter().filter(|file| !file.excluded_from_size) {
         let AnalyzedContent::Text {
             analyzer: _,
@@ -179,14 +150,14 @@ pub(super) fn area_table(
         else {
             continue;
         };
-        let row_names: Vec<String> = if file.areas.is_empty() {
-            vec!["(no area)".to_owned()]
+        let row_names: Vec<Option<String>> = if file.areas.is_empty() {
+            vec![None]
         } else {
             file.areas
                 .iter()
                 .map(|area| match area {
                     Area::Crate { crate_name } => {
-                        format!("{}{crate_name}", crate_label_prefix.as_str())
+                        Some(format!("{}{crate_name}", crate_label_prefix.as_str()))
                     }
                 })
                 .collect()
@@ -222,10 +193,12 @@ pub(super) fn area_table(
         "| Area | Prod | Tests | Docs | Other |".to_owned(),
         "|---|---:|---:|---:|---:|".to_owned(),
     ];
-    lines.extend(
-        rows.into_iter()
-            .map(|(name, counts)| format_row(code_span(&name), counts)),
-    );
+    lines.extend(rows.into_iter().map(|(name, counts)| {
+        format_row(
+            name.map_or_else(|| "-".to_owned(), |name| code_span(&name)),
+            counts,
+        )
+    }));
     let LineCounts {
         production,
         test,

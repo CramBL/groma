@@ -31,12 +31,12 @@ Effective size: 4 code lines -> size/XS
     (threshold: >3). Add tests or apply `no-tests-needed` / `[skip-tests]`.
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 581 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 517 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- groma:summary -->
 
-**Size:** `size/XS` | **Nature:** Production + Docs | **Areas:** `crate:chunk-cache`
+`size/XS`, `crate:chunk-cache`
 
 > [!WARNING]
 > **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
@@ -44,7 +44,7 @@ Effective size: 4 code lines -> size/XS
 
 | Area | Prod | Tests | Docs | Other |
 |---|---:|---:|---:|---:|
-| `(no area)` | 0 | 0 | +2 / -0 | 0 |
+| - | 0 | 0 | +2 / -0 | 0 |
 | `crate:chunk-cache` | +4 / -0 | 0 | +1 / -0 | +2 / -0 |
 | **Total** | **+4 / -0** | **0** | **+3 / -0** | **+2 / -0** |
 

@@ -192,7 +192,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n**Size:** `size/XS` | **Nature:** Docs | **Areas:** `crate:alpha`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `(no area)` | 0 | 0 | +2 / -0 | 0 |\n| `crate:alpha` | 0 | 0 | +3 / -1 | 0 |\n| **Total** | **0** | **0** | **+5 / -1** | **0** |\n\n_Excluded from size calculation: `Cargo.lock`, `fixtures/sample.h5`_\n"
+        "body": "<!-- groma:summary -->\n\n`size/XS`, `crate:alpha`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| - | 0 | 0 | +2 / -0 | 0 |\n| `crate:alpha` | 0 | 0 | +3 / -1 | 0 |\n| **Total** | **0** | **0** | **+5 / -1** | **0** |\n\n_Excluded from size calculation: `Cargo.lock`, `fixtures/sample.h5`_\n"
       }
     }
   }

@@ -115,9 +115,12 @@ fn context_lines(
         trunk_reference,
     }) = stack
     {
-        lines.push(format!(
-            "Stack:   PR {position} of {size}, based on {parent_reference}, lands in {trunk_reference}"
-        ));
+        let stack_line = format!("Stack:   PR {position} of {size}, based on {parent_reference}");
+        lines.push(if parent_reference == trunk_reference {
+            stack_line
+        } else {
+            format!("{stack_line}, lands in {trunk_reference}")
+        });
     }
     lines.push(format!("Config:  {config_path} (schema v{schema_version})"));
     lines.push(format!("Dialect: {dialect}"));
