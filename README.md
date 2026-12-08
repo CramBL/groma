@@ -197,14 +197,14 @@ When a pull request targets another pull request's branch, `caliper` scopes the 
 
 Tasks are defined in the `justfile` for [just](https://github.com/casey/just):
 
-| Recipe                            | Runs                                                                            |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `just check` (`c`)                | `cargo check`                                                                   |
-| `just clippy` (`l`)               | `cargo clippy` with warnings denied                                             |
-| `just test` (`t`)                 | test suite via `cargo-nextest`                                                  |
-| `just doc` (`d`)                  | `cargo doc` with warnings denied                                                |
-| `just ci`                         | format, clippy, `typos`, `cargo-shear`, docs, tests, `cargo-msrv`, and `zizmor` |
-| `just bump <major\|minor\|patch>` | bump workspace version (requires `cargo-edit`)                                  |
+| Recipe                            | Runs                                                                                           |
+| --------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `just check` (`c`)                | `cargo check`                                                                                  |
+| `just clippy` (`l`)               | `cargo clippy` with warnings denied                                                            |
+| `just test` (`t`)                 | test suite via `cargo-nextest`                                                                 |
+| `just doc` (`d`)                  | `cargo doc` with warnings denied                                                               |
+| `just ci`                         | format, clippy, `typos`, `cargo-shear`, docs, tests, `cargo-msrv`, `osv-scanner`, and `zizmor` |
+| `just bump <major\|minor\|patch>` | bump workspace version (requires `cargo-edit`)                                                 |
 
 Integration tests run the compiled `caliper` binary against temporary git repositories and a local mock GitHub API.
 

@@ -30,10 +30,13 @@ shear:
 msrv:
     cargo msrv verify
 
+osv:
+    osv-scanner scan source --recursive .
+
 audit-workflows:
     zizmor --offline --persona=auditor .github/workflows/*.yml examples/github-actions/*.yml
 
-ci: fmt clippy typos shear doc test msrv audit-workflows
+ci: fmt clippy typos shear doc test msrv osv audit-workflows
 
 bump level:
     cargo set-version --workspace --bump {{ level }}
