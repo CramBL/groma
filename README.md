@@ -1,0 +1,213 @@
+# caliper
+
+**AST-aware PR summaries and smart labels for Rust repositories.**
+
+A CLI tool that analyzes Rust pull request diffs using tree-sitter and maintains PR labels and a single summary comment on GitHub.
+
+`caliper` reads the diff directly from git, classifies every added and deleted line of Rust code into production, test, documentation, or comment/blank lines, and derives:
+
+- **Labels:** touched workspace crates (`crate:<name>`), code-only size tiers (`size/XS`–`size/XXL`), single-category labels (`docs-only`, `tests-only`, `ci-only`), and `needs-tests` when production code changes without test changes.
+- **Summary comment:** a single comment updated in place on each push.
+
+Example summary comment rendered on a pull request:
+
+> `size/XS`, `crate:chunk-cache`
+>
+> > [!WARNING]
+> > **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
+> > Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.
+>
+> | Area                |        Prod | Tests |        Docs |       Other |
+> | ------------------- | ----------: | ----: | ----------: | ----------: |
+> | -                   |           0 |     0 |     +2 / -0 |           0 |
+> | `crate:chunk-cache` |     +4 / -0 |     0 |     +1 / -0 |     +2 / -0 |
+> | **Total**           | **+4 / -0** | **0** | **+3 / -0** | **+2 / -0** |
+>
+> _Excluded from size calculation: `Cargo.lock`_
+
+## Design
+
+- **Dual-revision AST parsing:** Both the base and head revisions of modified Rust files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
+- **Fork-safe two-phase execution:** Analysis runs with read-only permissions and emits only measured facts (`caliper-analysis.json`). Publishing runs from the default branch with write permissions, verifies the commit SHA against GitHub, and recomputes labels and comment text from the trusted config.
+- **Stacked PR support:** Each PR in a stack is diffed against its parent branch rather than the default branch. Stale analysis runs from an older base or commit are skipped during publish.
+- **Idempotent updates:** Labels and the summary comment are only modified when their computed state changes. Labels outside `caliper`'s configured set are never modified or removed.
+
+## Usage
+
+Install the binary (published on crates.io as `caliper-cli`):
+
+```sh
+cargo install caliper-cli
+```
+
+Add `.caliper.toml` at the repository root (or `.github/caliper.toml`). All fields have defaults; the minimal valid configuration is:
+
+```toml
+schema_version = 1
+```
+
+Validate the configuration and print the resolved set of managed labels:
+
+```sh
+caliper validate-config
+```
+
+Preview planned label changes, warnings, and the rendered comment against the current local branch without contacting GitHub:
+
+```sh
+caliper dry-run
+caliper dry-run --existing-label bug --pr-body "Refactoring only [skip-tests]"
+```
+
+<details>
+<summary>Example <code>caliper dry-run</code> output</summary>
+
+```text
+caliper dry-run (NO CHANGES APPLIED)
+Range:   main (faf124b) .. HEAD (3432c2e)
+Base:    from default branch
+Config:  .caliper.toml (schema v1)
+Dialect: github
+
+[Analysis Summary]
+Files changed: 3 (1 excluded from size: Cargo.lock)
+Areas touched: crate:chunk-cache
+Lines changed: +4 / -0 prod | +0 / -0 tests | +3 / -0 docs | +2 / -0 comments/blank
+Effective size: 4 code lines -> size/XS
+
+[Planned Label Actions]
+  ~ CREATE     crate:chunk-cache    (#1d76db - "Touches chunk-cache")
+  ~ CREATE     size/XS              (#009900 - "Up to 25 code lines")
+  ~ CREATE     needs-tests          (default color)
+  + ADD        crate:chunk-cache
+  + ADD        size/XS
+  + ADD        needs-tests
+  - REMOVE     size/L               (stale managed label)
+  = KEEP       bug                  (manual label - untouched)
+
+[Warnings & Notices]
+  ! WARN [missing-tests]: 4 production lines changed with 0 test lines changed
+    (threshold: >3). Add tests or apply `no-tests-needed` / `[skip-tests]`.
+
+[Planned Comment Action]
+  Action: CREATE sticky comment (marker: <!-- caliper:summary -->, 519 / 60,000 bytes)
+```
+
+</details>
+
+## GitHub Actions
+
+Reference workflows are provided in [`examples/github-actions`](examples/github-actions):
+
+| Workflows                     | Behavior                                                                                                                                                                                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `analyze.yml` + `publish.yml` | Two-workflow setup for repositories that accept pull requests from forks. `analyze` runs read-only and uploads `caliper-analysis.json`; `publish` runs on the default branch with write access, verifies the commit against GitHub, recomputes outputs from the trusted config, and applies them. |
+| `run.yml`                     | Single-workflow setup for repositories where all pull requests originate from repository branches.                                                                                                                                                                                                |
+
+`publish` and `run` read `GITHUB_TOKEN` and `GITHUB_REPOSITORY` from the environment automatically.
+
+## Commands
+
+| Command                   | Description                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `caliper validate-config` | Validate the configuration file and list managed labels.                                                                        |
+| `caliper dry-run`         | Analyze a local branch and print planned label actions and comment output without network access.                               |
+| `caliper analyze`         | Analyze a pull request read-only and write `caliper-analysis.json`.                                                             |
+| `caliper publish`         | Apply labels and the summary comment from an analysis file using the trusted config (`--dry-run` performs read-only API calls). |
+| `caliper run`             | Analyze and publish in a single step.                                                                                           |
+
+Common options and environment variables:
+
+- `--format json` — emit machine-readable JSON from `dry-run`, `publish`, and `run`.
+- `--color auto|always|never` — control ANSI color output.
+- `--log-format pretty|json` — set log formatting.
+- `RUST_LOG=caliper=debug` — enable diagnostic tracing.
+
+## Configuration
+
+Only keys that differ from defaults need to be specified in `.caliper.toml`.
+
+- Size labels count changed production and test lines only, excluding blank lines, comments, and paths matching `paths.ignore_for_size`.
+- Unknown keys and invalid values are rejected during config parsing, with line and column diagnostics where applicable.
+
+<details>
+<summary>Default <code>.caliper.toml</code></summary>
+
+```toml
+schema_version = 1
+
+[workspace]
+auto_discover_cargo = true      # one crate:<name> label per Cargo package
+crate_label_prefix = "crate:"
+crate_label_color = "1d76db"
+
+[paths]
+ignore_for_size = ["**/Cargo.lock"]
+tests = ["**/tests/**", "**/tests.rs"]
+docs = ["docs/**", "**/*.md"]
+ci = [".github/**", ".gitlab-ci.yml", ".forgejo/**"]
+examples = ["examples/**"]
+benches = ["benches/**"]
+
+[rust]
+test_attributes = ["proptest", "rstest", "tokio::test"]
+
+[rules.size]
+enabled = true
+thresholds = [
+  { label = "size/XS",  max_lines = 25,   color = "009900", description = "Up to 25 code lines" },
+  { label = "size/S",   max_lines = 100,  color = "77bb00", description = "26-100 code lines" },
+  { label = "size/M",   max_lines = 300,  color = "eebb00", description = "101-300 code lines" },
+  { label = "size/L",   max_lines = 600,  color = "ee9900", description = "301-600 code lines" },
+  { label = "size/XL",  max_lines = 1200, color = "ee5500", description = "601-1200 code lines" },
+  { label = "size/XXL",                   color = "ee0000", description = "Over 1200 code lines" },
+]
+
+[rules.composition]
+enabled = true
+docs_only_label = "docs-only"
+tests_only_label = "tests-only"
+ci_only_label = "ci-only"
+
+[rules.missing_tests]
+enabled = true
+min_prod_lines = 15
+label = "needs-tests"
+opt_out_labels = ["no-tests-needed"]
+opt_out_body_markers = ["[skip-tests]"]
+severity = "warn"               # "warn" or "info"
+
+[publish]
+comment_marker = "<!-- caliper:summary -->"
+create_missing_labels = true
+max_comment_bytes = 60000
+```
+
+</details>
+
+## Stacked pull requests
+
+When a pull request targets another pull request's branch, `caliper` scopes the diff to that PR's own commits:
+
+- Locally, `dry-run` and `analyze` resolve the parent branch from `gh-stack` metadata or `branch.<name>.gh-merge-base`, falling back to the default branch.
+- On GitHub, `publish` and `run` use the PR's base branch and include its position in the stack in the summary comment.
+- If a PR is retargeted or updated after an analysis run begins, `publish` skips the outdated artifact rather than overwriting newer state.
+
+## Development
+
+Tasks are defined in the `justfile` for [just](https://github.com/casey/just):
+
+| Recipe                            | Runs                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| `just check` (`c`)                | `cargo check`                                                                   |
+| `just clippy` (`l`)               | `cargo clippy` with warnings denied                                             |
+| `just test` (`t`)                 | test suite via `cargo-nextest`                                                  |
+| `just doc` (`d`)                  | `cargo doc` with warnings denied                                                |
+| `just ci`                         | format, clippy, `typos`, `cargo-shear`, docs, tests, `cargo-msrv`, and `zizmor` |
+| `just bump <major\|minor\|patch>` | bump workspace version (requires `cargo-edit`)                                  |
+
+Integration tests run the compiled `caliper` binary against temporary git repositories and a local mock GitHub API.
+
+## License
+
+Licensed under either of MIT or Apache-2.0, at your option.
