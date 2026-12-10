@@ -1,7 +1,7 @@
-use groma_model::{AnalysisReport, Config, EvaluationPlan, ForgeDialect, PublishDecision};
-use groma_render::render_terminal_report;
 use camino::Utf8Path;
 use er::{Er, ErContextExt as _, ErResult};
+use groma_model::{AnalysisReport, Config, EvaluationPlan, ForgeDialect, PublishDecision};
+use groma_render::render_terminal_report;
 use serde::Serialize;
 
 use crate::arguments::OutputFormat;

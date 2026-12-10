@@ -1,7 +1,7 @@
-use groma_model::{GlobPattern, PathCategory, PathPatterns};
 use camino::Utf8Path;
 use er::{Er, ErContextExt as _, ErResult};
 use globset::{Glob, GlobSet, GlobSetBuilder};
+use groma_model::{GlobPattern, PathCategory, PathPatterns};
 
 #[derive(Debug)]
 pub struct PathClassifier {

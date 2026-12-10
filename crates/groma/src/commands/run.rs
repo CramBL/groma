@@ -1,7 +1,7 @@
+use er::{Er, ErContextExt as _, ErResult};
 use groma_forge::ForgeClient as _;
 use groma_model::{ForgeReview, ReviewNumber, ReviewTarget};
 use groma_vcs::GitVcs;
-use er::{Er, ErContextExt as _, ErResult};
 
 use crate::arguments::{ConfigSourceArguments, RunArguments};
 use crate::config_file::{read_config, resolve_config_path};

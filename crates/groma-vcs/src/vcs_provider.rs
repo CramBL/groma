@@ -1,8 +1,8 @@
 use std::num::NonZeroU32;
 
-use groma_model::{FileDiff, RevisionId};
 use camino::{Utf8Path, Utf8PathBuf};
 use er::{Er, ErResult};
+use groma_model::{FileDiff, RevisionId};
 
 pub trait VcsProvider: Send + Sync {
     fn default_branch_ref(&self) -> ErResult<String, DefaultBranchRefError>;

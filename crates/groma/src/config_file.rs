@@ -1,8 +1,8 @@
 use std::fs;
 
-use groma_model::Config;
 use camino::{Utf8Path, Utf8PathBuf};
 use er::{Er, ErContextExt as _, ErResult, er_bail};
+use groma_model::Config;
 
 const CANDIDATE_RELATIVE_PATHS: [&str; 2] = [".github/groma.toml", ".groma.toml"];
 

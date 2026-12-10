@@ -1,7 +1,7 @@
-use groma_model::{FileDiff, InvalidRevisionIdError, RevisionId};
 use camino::{Utf8Path, Utf8PathBuf};
 use er::{Er, ErContextExt as _, ErResult, er_bail};
 use gix::ThreadSafeRepository;
+use groma_model::{FileDiff, InvalidRevisionIdError, RevisionId};
 
 use gix::bstr::ByteSlice as _;
 

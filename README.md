@@ -1,12 +1,11 @@
+<div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo-light.svg">
   <img alt="groma" src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo.svg">
 </picture>
-
-# groma
-
-**AST-aware PR summaries and smart labels for Rust repositories.**
+<p><strong>groma: AST-aware PR summaries and smart labels for Rust repositories.</strong></p>
+</div>
 
 A CLI tool that analyzes Rust pull request diffs using tree-sitter and maintains PR labels and a single summary comment on GitHub.
 
@@ -105,20 +104,20 @@ Effective size: 4 code lines -> size/XS
 
 Reference workflows are provided in [`examples/github-actions`](examples/github-actions):
 
-| Workflows                     | Behavior                                                                                                                                                                                                                                                                                          |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workflows                     | Behavior                                                                                                                                                                                                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `analyze.yml` + `publish.yml` | Two-workflow setup for repositories that accept pull requests from forks. `analyze` runs read-only and uploads `groma-analysis.json`; `publish` runs on the default branch with write access, verifies the commit against GitHub, recomputes outputs from the trusted config, and applies them. |
-| `run.yml`                     | Single-workflow setup for repositories where all pull requests originate from repository branches.                                                                                                                                                                                                |
+| `run.yml`                     | Single-workflow setup for repositories where all pull requests originate from repository branches.                                                                                                                                                                                              |
 
 `publish` and `run` read `GITHUB_TOKEN` and `GITHUB_REPOSITORY` from the environment automatically.
 
 ## Commands
 
-| Command                   | Description                                                                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Command                 | Description                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `groma validate-config` | Validate the configuration file and list managed labels.                                                                        |
 | `groma dry-run`         | Analyze a local branch and print planned label actions and comment output without network access.                               |
-| `groma analyze`         | Analyze a pull request read-only and write `groma-analysis.json`.                                                             |
+| `groma analyze`         | Analyze a pull request read-only and write `groma-analysis.json`.                                                               |
 | `groma publish`         | Apply labels and the summary comment from an analysis file using the trusted config (`--dry-run` performs read-only API calls). |
 | `groma run`             | Analyze and publish in a single step.                                                                                           |
 

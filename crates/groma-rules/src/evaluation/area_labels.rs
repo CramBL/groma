@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
-use groma_model::{Area, FileAnalysis, LabelDefinition, WorkspaceConfig};
 use er::{Er, ErContextExt as _, ErResult};
+use groma_model::{Area, FileAnalysis, LabelDefinition, WorkspaceConfig};
 
 use crate::crate_labels::crate_label_definition;
 

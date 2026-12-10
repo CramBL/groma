@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
-use groma_model::{Area, RevisionId};
-use groma_vcs::VcsProvider;
 use camino::{Utf8Path, Utf8PathBuf};
 use er::{Er, ErContextExt as _, ErResult};
+use groma_model::{Area, RevisionId};
+use groma_vcs::VcsProvider;
 use serde::Deserialize;
 
 #[derive(Debug, Default)]

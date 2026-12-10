@@ -1,6 +1,6 @@
-use groma_model::{Config, HexColor, LabelDefinition, SchemaVersion, WorkspaceConfig};
 use camino::Utf8Path;
 use er::{Er, ErContextExt as _, ErResult};
+use groma_model::{Config, HexColor, LabelDefinition, SchemaVersion, WorkspaceConfig};
 
 use crate::arguments::{ConfigSourceArguments, ValidateConfigArguments};
 use crate::config_file::{read_config, resolve_config_path};

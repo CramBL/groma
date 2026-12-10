@@ -1,9 +1,9 @@
+use er::{Er, ErContextExt as _, ErResult};
 use groma_model::{
     AnalysisReport, AnalyzedContent, Config, DiffContent, FileAnalysis, FileChange, FileDiff,
     RevisionRange, WorkspaceConfig,
 };
 use groma_vcs::VcsProvider;
-use er::{Er, ErContextExt as _, ErResult};
 use jiff::Timestamp;
 
 use crate::{

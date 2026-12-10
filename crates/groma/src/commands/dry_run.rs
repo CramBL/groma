@@ -1,5 +1,7 @@
 use std::fs;
 
+use camino::Utf8PathBuf;
+use er::{Er, ErContextExt as _, ErResult};
 use groma_model::{
     AnalysisReport, EvaluationPlan, ForgeDialect, ForgeState, PublishDecision, ReviewMetadata,
     ReviewStack,
@@ -7,8 +9,6 @@ use groma_model::{
 use groma_render::{render_summary_comment, render_terminal_report};
 use groma_rules::{build_publish_plan, evaluate};
 use groma_vcs::{GitVcs, StackPlacement};
-use camino::Utf8PathBuf;
-use er::{Er, ErContextExt as _, ErResult};
 use serde::Serialize;
 
 use crate::arguments::{

@@ -1,5 +1,5 @@
-use groma_model::{AnalysisReport, Config, EvaluationPlan, ReviewMetadata, RulesConfig};
 use er::{Er, ErContextExt as _, ErResult};
+use groma_model::{AnalysisReport, Config, EvaluationPlan, ReviewMetadata, RulesConfig};
 
 use super::area_labels::area_labels;
 use super::composition::composition_label;

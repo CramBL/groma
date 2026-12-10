@@ -1,8 +1,8 @@
+use er::{Er, ErResult};
 use groma_model::{
     CommentMarker, CommentPlan, ExistingComment, ForgeDialect, ForgeReview, LabelName, LabelPlan,
     RepositoryPath, ReviewTarget,
 };
-use er::{Er, ErResult};
 
 pub trait ForgeClient: Send + Sync {
     fn forge_dialect(&self) -> ForgeDialect;

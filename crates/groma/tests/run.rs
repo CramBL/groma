@@ -19,11 +19,7 @@ fn stacked_repository() -> TestRepository {
     repository
 }
 
-fn run(
-    repository: &TestRepository,
-    github: &MockGitHub,
-    extra_arguments: &[&str],
-) -> GromaOutput {
+fn run(repository: &TestRepository, github: &MockGitHub, extra_arguments: &[&str]) -> GromaOutput {
     let api_url = github.api_url();
     let mut arguments = vec![
         "run",

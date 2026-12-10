@@ -1,12 +1,12 @@
 use std::fs;
 
+use camino::Utf8PathBuf;
+use er::{Er, ErContextExt as _, ErResult};
 use groma_model::{
     AnalysisArtifact, AnalysisReport, ArtifactSchemaVersion, ResolvedRevision, ReviewNumber,
     RevisionRange,
 };
 use groma_vcs::GitVcs;
-use camino::Utf8PathBuf;
-use er::{Er, ErContextExt as _, ErResult};
 
 use crate::arguments::{AnalyzeArguments, ConfigSourceArguments};
 use crate::config_file::{read_config, resolve_config_path};

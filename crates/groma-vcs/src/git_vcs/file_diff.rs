@@ -1,6 +1,5 @@
 use std::num::NonZeroU32;
 
-use groma_model::{DiffContent, FileChange, FileDiff, LineNumber};
 use camino::Utf8PathBuf;
 use er::{Er, ErContextExt as _, ErResult};
 use gix::bstr::{BString, ByteSlice as _};
@@ -8,6 +7,7 @@ use gix::diff::blob::platform::prepare_diff::Operation;
 use gix::diff::blob::{Algorithm, Diff, Hunk, InternedInput, ResourceKind};
 use gix::diff::tree_with_rewrites::Change;
 use gix::object::tree::{EntryKind, EntryMode};
+use groma_model::{DiffContent, FileChange, FileDiff, LineNumber};
 
 #[derive(Er)]
 pub(super) struct FileDiffsBetweenError;

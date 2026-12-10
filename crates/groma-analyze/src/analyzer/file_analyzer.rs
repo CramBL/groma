@@ -1,5 +1,5 @@
-use groma_model::{LineCounts, LineDelta, LineKind, LineNumber, ParseNotice, PathCategory};
 use camino::Utf8Path;
+use groma_model::{LineCounts, LineDelta, LineKind, LineNumber, ParseNotice, PathCategory};
 
 use super::SourceLines;
 

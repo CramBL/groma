@@ -1,7 +1,7 @@
+use er::{Er, ErContextExt as _, ErResult};
 use groma_analyze::RevisionRangeAnalyzer;
 use groma_model::{AnalysisReport, BaseRefSource, Config, ResolvedRevision, RevisionRange};
 use groma_vcs::{BaseRef, GitVcs, StackPlacement, VcsProvider, resolve_base_ref};
-use er::{Er, ErContextExt as _, ErResult};
 use jiff::Timestamp;
 
 pub(crate) enum BaseSelection {

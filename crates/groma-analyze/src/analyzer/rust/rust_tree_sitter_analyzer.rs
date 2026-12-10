@@ -1,5 +1,5 @@
-use groma_model::{AttributePath, ParseNotice, PathCategory, RevisionSide, RustConfig};
 use camino::Utf8Path;
+use groma_model::{AttributePath, ParseNotice, PathCategory, RevisionSide, RustConfig};
 
 use super::source_classification::{ClassifiedSource, classify_rust_source};
 use crate::{

@@ -1,11 +1,11 @@
 use std::num::NonZeroU32;
 
+use er::{ErContextExt as _, ErResult};
 use groma_model::{
     CommentAction, CommentId, CommentMarker, CommentPlan, ExistingComment, ForgeDialect,
     ForgeReview, HexColor, LabelDefinition, LabelName, LabelPlan, RepositoryPath, ReviewMetadata,
     ReviewStack, ReviewTarget, RevisionId,
 };
-use er::{ErContextExt as _, ErResult};
 use reqwest::{Method, StatusCode, Url};
 use serde_json::json;
 

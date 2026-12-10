@@ -1,5 +1,5 @@
-use groma_model::{LineKind, LineNumber, PathCategory};
 use camino::Utf8Path;
+use groma_model::{LineKind, LineNumber, PathCategory};
 
 use super::{FileAnalyzer, LineClassification, LineClassificationInput, SourceLines};
 

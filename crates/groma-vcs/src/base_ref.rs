@@ -1,5 +1,5 @@
-use groma_model::BaseRefSource;
 use er::{Er, ErContextExt as _, ErResult};
+use groma_model::BaseRefSource;
 
 use crate::{StackParent, StackParentSource, StackPlacement, VcsProvider};
 

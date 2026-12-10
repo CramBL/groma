@@ -1,3 +1,4 @@
+use er::{Er, ErContextExt as _, ErResult};
 use groma_forge::ForgeClient;
 use groma_model::{
     AnalysisReport, Config, EvaluationPlan, ForgeReview, ForgeState, PublishConfig,
@@ -5,7 +6,6 @@ use groma_model::{
 };
 use groma_render::render_summary_comment;
 use groma_rules::{build_publish_plan, evaluate};
-use er::{Er, ErContextExt as _, ErResult};
 
 pub(crate) struct ForgePublication {
     pub(crate) review_metadata: ReviewMetadata,
