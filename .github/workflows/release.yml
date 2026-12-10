@@ -64,7 +64,7 @@ jobs:
       attestations: write # attest the release archives
       contents: write # upload archives to the release
       id-token: write # sign the attestations
-    uses: ./.github/workflows/release-binaries.yml
+    uses: $/.github/workflows/release-binaries.yml
     with:
       release-tag: ${{ needs.plan.outputs.release-tag }}
 
@@ -74,7 +74,7 @@ jobs:
     permissions:
       contents: read
       id-token: write # crates.io Trusted Publishing
-    uses: ./.github/workflows/release-crates.yml
+    uses: $/.github/workflows/release-crates.yml
 
   publish-release:
     name: Publish release
