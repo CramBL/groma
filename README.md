@@ -1,4 +1,8 @@
-![groma](https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma_banner.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo-light.svg">
+  <img alt="groma" src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo.svg">
+</picture>
 
 # groma
 
