@@ -1,3 +1,5 @@
+![groma](https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma_banner.svg)
+
 # groma
 
 **AST-aware PR summaries and smart labels for Rust repositories.**
