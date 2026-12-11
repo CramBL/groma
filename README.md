@@ -155,7 +155,7 @@ examples = ["examples/**"]
 benches = ["benches/**"]
 
 [rust]
-test_attributes = ["proptest", "rstest", "tokio::test"]
+test_attributes = ["proptest", "rstest", "tokio::test", "test_case", "wasm_bindgen_test", "serial_test::serial", "test_log::test"]
 
 [rules.size]
 enabled = true
