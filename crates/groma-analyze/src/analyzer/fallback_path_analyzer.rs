@@ -43,6 +43,7 @@ impl FileAnalyzer for FallbackPathAnalyzer {
         &self,
         LineClassificationInput {
             path_category,
+            module_gates: _,
             deleted_base_lines,
             added_head_lines,
             base_source,

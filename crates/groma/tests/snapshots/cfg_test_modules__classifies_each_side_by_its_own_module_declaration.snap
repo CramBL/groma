@@ -1,0 +1,80 @@
+---
+source: crates/groma/tests/cfg_test_modules.rs
+expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty(\"/report/files\")"
+---
+[
+  {
+    "areas": [
+      {
+        "crate_name": "widget",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "kind": "modified",
+      "path": "src/helper.rs"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 0,
+          "deleted": 0
+        },
+        "production": {
+          "added": 0,
+          "deleted": 1
+        },
+        "test": {
+          "added": 5,
+          "deleted": 0
+        }
+      },
+      "parse_notices": []
+    },
+    "excluded_from_size": false,
+    "path_category": "test"
+  },
+  {
+    "areas": [
+      {
+        "crate_name": "widget",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "kind": "modified",
+      "path": "src/lib.rs"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 0,
+          "deleted": 0
+        },
+        "production": {
+          "added": 0,
+          "deleted": 0
+        },
+        "test": {
+          "added": 1,
+          "deleted": 0
+        }
+      },
+      "parse_notices": []
+    },
+    "excluded_from_size": false,
+    "path_category": "source"
+  }
+]

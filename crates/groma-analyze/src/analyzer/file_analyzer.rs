@@ -11,9 +11,18 @@ pub trait FileAnalyzer: Send + Sync + std::fmt::Debug {
     fn classify_lines(&self, input: LineClassificationInput<'_>) -> LineClassification;
 }
 
+/// Whether each side of a file is included through a `cfg(test)` `mod` declaration, in which
+/// case its lines count as test lines regardless of their content.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ModuleGates {
+    pub base_test_only: bool,
+    pub head_test_only: bool,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct LineClassificationInput<'input> {
     pub path_category: PathCategory,
+    pub module_gates: ModuleGates,
     pub deleted_base_lines: &'input [LineNumber],
     pub added_head_lines: &'input [LineNumber],
     pub base_source: SourceLines<'input>,
