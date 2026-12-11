@@ -1,5 +1,6 @@
-# Releases groma when a `v*` tag is pushed: creates a draft release, attaches
-# binaries, publishes the crates and only then makes the release public.
+# Releases groma when a `v*` tag is pushed: creates a draft release from the
+# CHANGELOG section, attaches binaries, publishes the crates and only then
+# makes the release public.
 name: Release
 
 on:
@@ -36,6 +37,10 @@ jobs:
             exit 1
           fi
           echo "release-tag=${RELEASE_TAG}" >> "${GITHUB_OUTPUT}"
+      - name: Check changelog section
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: scripts/changelog-section.sh "${RELEASE_TAG#v}" > /dev/null
 
   create-draft:
     name: Create draft release
@@ -45,6 +50,9 @@ jobs:
     permissions:
       contents: write # create the draft release
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,11 +65,13 @@ jobs:
             echo "Release ${RELEASE_TAG} already exists (draft=${existing}); keeping it"
             exit 0
           fi
+          notes="${RUNNER_TEMP}/release-notes.md"
+          scripts/changelog-section.sh "${RELEASE_TAG#v}" > "${notes}"
           gh release create "${RELEASE_TAG}" \
             --repo "${GITHUB_REPOSITORY}" \
             --draft \
             --verify-tag \
-            --generate-notes \
+            --notes-file "${notes}" \
             --title "${RELEASE_TAG}"
 
   binaries:
