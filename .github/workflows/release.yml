@@ -49,13 +49,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.plan.outputs.release-tag }}
-        run: >-
-          gh release create "${RELEASE_TAG}"
-          --repo "${GITHUB_REPOSITORY}"
-          --draft
-          --verify-tag
-          --generate-notes
-          --title "${RELEASE_TAG}"
+        run: |
+          # A re-run must not fail because an earlier attempt already created
+          # the release, so keep whatever exists for this tag.
+          existing="$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate --jq '.[] | select(.tag_name == env.RELEASE_TAG) | .draft')"
+          if [ -n "${existing}" ]; then
+            echo "Release ${RELEASE_TAG} already exists (draft=${existing}); keeping it"
+            exit 0
+          fi
+          gh release create "${RELEASE_TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --draft \
+            --verify-tag \
+            --generate-notes \
+            --title "${RELEASE_TAG}"
 
   binaries:
     name: Binaries
