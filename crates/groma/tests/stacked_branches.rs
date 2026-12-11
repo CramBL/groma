@@ -1,4 +1,5 @@
 use groma_test_util::TestRepository;
+use indoc::indoc;
 
 fn three_level_stack() -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
@@ -10,12 +11,22 @@ fn three_level_stack() -> TestRepository {
         .file("src/a.rs", "pub fn a() {}\n")
         .commit("add a")
         .checkout_new_branch("feature-b")
-        .file("src/b.rs", "pub fn b() {}\npub fn b2() {}\n")
+        .file(
+            "src/b.rs",
+            indoc! {r"
+                pub fn b() {}
+                pub fn b2() {}
+                "},
+        )
         .commit("add b")
         .checkout_new_branch("feature-c")
         .file(
             "src/c.rs",
-            "pub fn c() {}\npub fn c2() {}\npub fn c3() {}\n",
+            indoc! {r"
+                pub fn c() {}
+                pub fn c2() {}
+                pub fn c3() {}
+                "},
         )
         .commit("add c");
     repository

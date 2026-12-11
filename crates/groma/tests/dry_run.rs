@@ -1,4 +1,5 @@
 use groma_test_util::TestRepository;
+use indoc::indoc;
 
 const CONFIG: &str = r#"schema_version = 1
 
@@ -13,14 +14,45 @@ fn workspace_repository() -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", CONFIG)
-        .file("Cargo.toml", "[workspace]\nmembers = [\"crates/*\"]\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [workspace]
+                members = ["crates/*"]
+                "#},
+        )
         .file("Cargo.lock", "# lock v1\n")
-        .file("crates/alpha/Cargo.toml", "[package]\nname = \"alpha\"\n")
+        .file(
+            "crates/alpha/Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "alpha"
+                "#},
+        )
         .file(
             "crates/alpha/src/lib.rs",
-            "/// Adds one.\npub fn add_one(value: u32) -> u32 {\n    value + 1\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn adds_one() {\n        assert_eq!(super::add_one(1), 2);\n    }\n}\n",
+            indoc! {r"
+                /// Adds one.
+                pub fn add_one(value: u32) -> u32 {
+                    value + 1
+                }
+
+                #[cfg(test)]
+                mod tests {
+                    #[test]
+                    fn adds_one() {
+                        assert_eq!(super::add_one(1), 2);
+                    }
+                }
+                "},
         )
-        .file("crates/beta/Cargo.toml", "[package]\nname = \"beta\"\n")
+        .file(
+            "crates/beta/Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "beta"
+                "#},
+        )
         .file("crates/beta/src/lib.rs", "pub fn beta() {}\n")
         .file("docs/guide.md", "# Guide\n")
         .commit("base")
@@ -34,10 +66,33 @@ fn labels_touched_crates_size_and_missing_tests_for_production_changes() {
     repository
         .file(
             "crates/alpha/src/lib.rs",
-            "/// Adds one.\npub fn add_one(value: u32) -> u32 {\n    value + 1\n}\n\npub fn add_two(value: u32) -> u32 {\n    add_one(add_one(value))\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn adds_one() {\n        assert_eq!(super::add_one(1), 2);\n    }\n}\n",
+            indoc! {r"
+                /// Adds one.
+                pub fn add_one(value: u32) -> u32 {
+                    value + 1
+                }
+
+                pub fn add_two(value: u32) -> u32 {
+                    add_one(add_one(value))
+                }
+
+                #[cfg(test)]
+                mod tests {
+                    #[test]
+                    fn adds_one() {
+                        assert_eq!(super::add_one(1), 2);
+                    }
+                }
+                "},
         )
         .rename("crates/beta/src/lib.rs", "crates/beta/src/beta.rs")
-        .file("crates/beta/src/lib.rs", "mod beta;\npub use beta::beta;\n")
+        .file(
+            "crates/beta/src/lib.rs",
+            indoc! {r"
+                mod beta;
+                pub use beta::beta;
+                "},
+        )
         .commit("add add_two and split beta");
 
     insta::assert_snapshot!(repository.groma([
@@ -55,7 +110,12 @@ fn skips_missing_tests_when_pull_request_opts_out() {
     repository
         .file(
             "crates/beta/src/lib.rs",
-            "pub fn beta() {}\npub fn gamma() {}\npub fn delta() {}\npub fn epsilon() {}\n",
+            indoc! {r"
+                pub fn beta() {}
+                pub fn gamma() {}
+                pub fn delta() {}
+                pub fn epsilon() {}
+                "},
         )
         .commit("add functions");
 
@@ -76,9 +136,31 @@ fn labels_docs_only_for_doc_comments_markdown_and_ignored_files() {
     repository
         .file(
             "crates/alpha/src/lib.rs",
-            "/// Adds one to the given value.\n///\n/// Saturates never.\npub fn add_one(value: u32) -> u32 {\n    value + 1\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn adds_one() {\n        assert_eq!(super::add_one(1), 2);\n    }\n}\n",
+            indoc! {r"
+                /// Adds one to the given value.
+                ///
+                /// Saturates never.
+                pub fn add_one(value: u32) -> u32 {
+                    value + 1
+                }
+
+                #[cfg(test)]
+                mod tests {
+                    #[test]
+                    fn adds_one() {
+                        assert_eq!(super::add_one(1), 2);
+                    }
+                }
+                "},
         )
-        .file("docs/guide.md", "# Guide\n\nHow to add one.\n")
+        .file(
+            "docs/guide.md",
+            indoc! {r"
+                # Guide
+
+                How to add one.
+                "},
+        )
         .file("Cargo.lock", "# lock v2\n")
         .file("fixtures/sample.h5", [0_u8, 1, 2, 3])
         .commit("document add_one");
@@ -92,7 +174,25 @@ fn labels_tests_only_for_changes_inside_test_modules() {
     repository
         .file(
             "crates/alpha/src/lib.rs",
-            "/// Adds one.\npub fn add_one(value: u32) -> u32 {\n    value + 1\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn adds_one() {\n        assert_eq!(super::add_one(1), 2);\n    }\n\n    #[test]\n    fn adds_one_to_zero() {\n        assert_eq!(super::add_one(0), 1);\n    }\n}\n",
+            indoc! {r"
+                /// Adds one.
+                pub fn add_one(value: u32) -> u32 {
+                    value + 1
+                }
+
+                #[cfg(test)]
+                mod tests {
+                    #[test]
+                    fn adds_one() {
+                        assert_eq!(super::add_one(1), 2);
+                    }
+
+                    #[test]
+                    fn adds_one_to_zero() {
+                        assert_eq!(super::add_one(0), 1);
+                    }
+                }
+                "},
         )
         .commit("test zero");
 
@@ -105,7 +205,15 @@ fn skips_missing_tests_for_ci_only_changes() {
     repository
         .file(
             ".github/workflows/ci.yml",
-            "name: CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: cargo test\n",
+            indoc! {r"
+                name: CI
+                on: [push]
+                jobs:
+                  test:
+                    runs-on: ubuntu-24.04
+                    steps:
+                      - run: cargo test
+                "},
         )
         .commit("add ci workflow");
 
@@ -118,11 +226,19 @@ fn skips_missing_tests_for_example_and_bench_changes() {
     repository
         .file(
             "examples/demo.rs",
-            "fn main() {\n    println!(\"demo\");\n}\n",
+            indoc! {r#"
+                fn main() {
+                    println!("demo");
+                }
+                "#},
         )
         .file(
             "benches/throughput.rs",
-            "fn main() {\n    println!(\"bench\");\n}\n",
+            indoc! {r#"
+                fn main() {
+                    println!("bench");
+                }
+                "#},
         )
         .commit("add example and bench");
 
@@ -135,11 +251,25 @@ fn counts_only_source_production_lines_toward_missing_tests() {
     repository
         .file(
             "crates/beta/src/lib.rs",
-            "pub fn beta() {}\npub fn gamma() {}\npub fn delta() {}\npub fn epsilon() {}\npub fn zeta() {}\n",
+            indoc! {r"
+                pub fn beta() {}
+                pub fn gamma() {}
+                pub fn delta() {}
+                pub fn epsilon() {}
+                pub fn zeta() {}
+                "},
         )
         .file(
             ".github/workflows/ci.yml",
-            "name: CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: cargo test\n",
+            indoc! {r"
+                name: CI
+                on: [push]
+                jobs:
+                  test:
+                    runs-on: ubuntu-24.04
+                    steps:
+                      - run: cargo test
+                "},
         )
         .commit("add functions and ci workflow");
 
@@ -152,11 +282,22 @@ fn skips_missing_tests_when_tests_are_added_alongside_production_changes() {
     repository
         .file(
             "crates/beta/src/lib.rs",
-            "pub fn beta() {}\npub fn gamma() {}\npub fn delta() {}\npub fn epsilon() {}\npub fn zeta() {}\n",
+            indoc! {r"
+                pub fn beta() {}
+                pub fn gamma() {}
+                pub fn delta() {}
+                pub fn epsilon() {}
+                pub fn zeta() {}
+                "},
         )
         .file(
             "crates/beta/tests/beta.rs",
-            "#[test]\nfn beta_runs() {\n    beta::beta();\n}\n",
+            indoc! {r"
+                #[test]
+                fn beta_runs() {
+                    beta::beta();
+                }
+                "},
         )
         .commit("add functions and integration test");
 
