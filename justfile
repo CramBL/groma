@@ -120,6 +120,10 @@ tag:
         echo "error: tag ${tag} already exists" >&2
         exit 1
     fi
+    scripts/changelog-section.sh "${version}" > /dev/null || {
+        echo "error: CHANGELOG.md needs a section for ${tag} before tagging" >&2
+        exit 1
+    }
 
     sha="$(git rev-parse HEAD)"
     conclusion="$(gh run list --commit "${sha}" --workflow ci.yml --limit 1 --json conclusion --jq '.[0].conclusion // ""')"
