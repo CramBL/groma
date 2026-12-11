@@ -8,6 +8,21 @@ use groma_model::{
 
 use super::formatting::{code_span, either_or, line_delta};
 
+const LOGO_LIGHT_URL: &str =
+    "https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-light.svg";
+const LOGO_DARK_URL: &str =
+    "https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-dark.svg";
+const LOGO_LINK: &str = "https://github.com/CramBL/groma";
+const LOGO_ALT: &str = "groma";
+const LOGO_HEIGHT_PIXELS: u32 = 24;
+
+/// A small logo that links to its project, so a reader who likes the comment can find it.
+pub(super) fn logo() -> String {
+    format!(
+        r#"<a href="{LOGO_LINK}"><picture><source media="(prefers-color-scheme: dark)" srcset="{LOGO_DARK_URL}"><img src="{LOGO_LIGHT_URL}" alt="{LOGO_ALT}" height="{LOGO_HEIGHT_PIXELS}"></picture></a>"#
+    )
+}
+
 pub(super) fn overview(
     size: Option<&SizeAssessment>,
     desired_labels: &[LabelDefinition],

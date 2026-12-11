@@ -186,6 +186,7 @@ severity = "warn"               # "warn" or "info"
 comment_marker = "<!-- groma:summary -->"
 create_missing_labels = true
 max_comment_bytes = 60000
+show_logo = true
 ```
 
 </details>

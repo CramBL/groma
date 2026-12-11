@@ -39,6 +39,7 @@ pub(crate) async fn publish_to_forge(
                 comment_marker,
                 create_missing_labels: _,
                 max_comment_bytes: _,
+                show_logo: _,
             },
     } = trusted_config;
 

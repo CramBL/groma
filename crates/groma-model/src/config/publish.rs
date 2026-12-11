@@ -11,6 +11,7 @@ pub struct PublishConfig {
     pub comment_marker: CommentMarker,
     pub create_missing_labels: bool,
     pub max_comment_bytes: NonZeroUsize,
+    pub show_logo: bool,
 }
 
 impl Default for PublishConfig {
@@ -19,6 +20,7 @@ impl Default for PublishConfig {
             comment_marker: CommentMarker::built_in("<!-- groma:summary -->"),
             create_missing_labels: true,
             max_comment_bytes: DEFAULT_MAX_COMMENT_BYTES,
+            show_logo: true,
         }
     }
 }

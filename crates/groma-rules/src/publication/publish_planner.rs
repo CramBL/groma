@@ -60,6 +60,7 @@ pub fn build_publish_plan(
                 comment_marker: _,
                 create_missing_labels,
                 max_comment_bytes: _,
+                show_logo: _,
             },
     } = trusted_config;
 
