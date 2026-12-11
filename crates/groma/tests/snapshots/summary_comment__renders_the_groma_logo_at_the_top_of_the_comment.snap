@@ -1,0 +1,20 @@
+---
+source: crates/groma/tests/summary_comment.rs
+expression: "rendered_comment(&repository, &[\"dry-run\", \"--format\", \"json\"])"
+---
+<!-- groma:summary -->
+
+<a href="https://github.com/CramBL/groma"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-dark.svg"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-light.svg" alt="groma" height="24"></picture></a>
+
+`size/XS`, `crate:widget`
+
+> [!WARNING]
+> **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
+> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.
+
+| Area | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `crate:widget` | +4 / -0 | 0 | 0 | +1 / -0 |
+| **Total** | **+4 / -0** | **0** | **0** | **+1 / -0** |
+
+_Excluded from size calculation: `Cargo.lock`_

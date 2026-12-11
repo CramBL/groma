@@ -1,0 +1,14 @@
+---
+source: crates/groma/tests/summary_comment.rs
+expression: comment
+---
+<!-- groma:summary -->
+
+`size/XS`, `crate:widget`
+
+| Area | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `crate:widget` | +4 / -0 | 0 | 0 | +1 / -0 |
+| **Total** | **+4 / -0** | **0** | **0** | **+1 / -0** |
+
+_Excluded from size calculation: `Cargo.lock`_

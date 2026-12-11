@@ -27,10 +27,12 @@ Effective size: 2 code lines -> size/XS
   (none)
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 270 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 589 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- groma:summary -->
+
+<a href="https://github.com/CramBL/groma"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-dark.svg"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-light.svg" alt="groma" height="24"></picture></a>
 
 `size/XS`, `crate:widget`
 

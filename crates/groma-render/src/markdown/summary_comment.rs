@@ -53,14 +53,18 @@ pub fn render_summary_comment(
                 comment_marker,
                 create_missing_labels: _,
                 max_comment_bytes,
+                show_logo,
             },
     } = config;
 
-    let mut sections: Vec<(Importance, String)> =
+    let mut sections: Vec<(Importance, String)> = show_logo
+        .then(|| (Importance::Essential, sections::logo()))
+        .into_iter()
+        .collect();
+    sections.extend(
         sections::overview(size.as_ref(), desired_labels, crate_label_prefix)
-            .map(|overview| (Importance::Essential, overview))
-            .into_iter()
-            .collect();
+            .map(|overview| (Importance::Essential, overview)),
+    );
     sections.extend(
         stack
             .as_ref()

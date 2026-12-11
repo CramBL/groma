@@ -164,7 +164,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n`size/XS`, `crate:beta`\n\n> [!WARNING]\n> **Missing tests:** `+4 / -0` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| - | +7 / -0 | 0 | 0 | 0 |\n| `crate:beta` | +4 / -0 | 0 | 0 | 0 |\n| **Total** | **+11 / -0** | **0** | **0** | **0** |\n"
+        "body": "<!-- groma:summary -->\n\n<a href=\"https://github.com/CramBL/groma\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-dark.svg\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-light.svg\" alt=\"groma\" height=\"24\"></picture></a>\n\n`size/XS`, `crate:beta`\n\n> [!WARNING]\n> **Missing tests:** `+4 / -0` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| - | +7 / -0 | 0 | 0 | 0 |\n| `crate:beta` | +4 / -0 | 0 | 0 | 0 |\n| **Total** | **+11 / -0** | **0** | **0** | **0** |\n"
       }
     }
   }

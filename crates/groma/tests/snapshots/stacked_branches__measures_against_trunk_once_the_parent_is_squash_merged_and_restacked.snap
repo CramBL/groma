@@ -89,7 +89,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n`size/XS`\n\n**Stack:** PR 1 of 2, based on `main`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| - | +2 / -0 | 0 | 0 | 0 |\n| **Total** | **+2 / -0** | **0** | **0** | **0** |\n"
+        "body": "<!-- groma:summary -->\n\n<a href=\"https://github.com/CramBL/groma\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-dark.svg\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-light.svg\" alt=\"groma\" height=\"24\"></picture></a>\n\n`size/XS`\n\n**Stack:** PR 1 of 2, based on `main`\n\n| Area | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| - | +2 / -0 | 0 | 0 | 0 |\n| **Total** | **+2 / -0** | **0** | **0** | **0** |\n"
       }
     }
   }

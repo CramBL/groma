@@ -53,7 +53,37 @@ fn uses_blockquote_callouts_for_forges_without_alert_syntax() {
 }
 
 #[test]
-fn keeps_overview_and_warnings_when_trimming_to_the_byte_budget() {
+fn renders_the_groma_logo_at_the_top_of_the_comment() {
+    let repository = repository_with_untested_production_change(indoc! {r"
+        schema_version = 1
+
+        [rules.missing_tests]
+        min_prod_lines = 1
+        "});
+
+    insta::assert_snapshot!(rendered_comment(
+        &repository,
+        &["dry-run", "--format", "json"]
+    ));
+}
+
+#[test]
+fn omits_the_logo_when_show_logo_is_false() {
+    let repository = repository_with_untested_production_change(indoc! {r"
+        schema_version = 1
+
+        [publish]
+        show_logo = false
+        "});
+
+    let comment = rendered_comment(&repository, &["dry-run", "--format", "json"]);
+
+    assert!(!comment.contains("<img"), "logo was rendered: {comment}");
+    insta::assert_snapshot!(comment);
+}
+
+#[test]
+fn keeps_logo_overview_and_warnings_when_trimming_to_the_byte_budget() {
     let repository = repository_with_untested_production_change(indoc! {r"
         schema_version = 1
 
@@ -61,11 +91,12 @@ fn keeps_overview_and_warnings_when_trimming_to_the_byte_budget() {
         min_prod_lines = 1
 
         [publish]
-        max_comment_bytes = 400
+        max_comment_bytes = 600
         "});
 
     let comment = rendered_comment(&repository, &["dry-run", "--format", "json"]);
 
-    assert!(comment.len() <= 400, "comment has {} bytes", comment.len());
+    assert!(comment.len() <= 600, "comment has {} bytes", comment.len());
+    assert!(comment.contains("<img src="), "logo was dropped: {comment}");
     insta::assert_snapshot!(comment);
 }
