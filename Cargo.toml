@@ -12,7 +12,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.100.1"
 license = "MIT OR Apache-2.0"
@@ -22,13 +22,13 @@ repository = "https://github.com/CramBL/groma"
 anstream = "1.0.1"
 anstyle = "1.0.15"
 bon = "3.10.3"
-groma-analyze = { path = "crates/groma-analyze", version = "0.1.0" }
-groma-forge = { path = "crates/groma-forge", version = "0.1.0" }
-groma-model = { path = "crates/groma-model", version = "0.1.0" }
-groma-render = { path = "crates/groma-render", version = "0.1.0" }
-groma-rules = { path = "crates/groma-rules", version = "0.1.0" }
+groma-analyze = { path = "crates/groma-analyze", version = "0.2.0" }
+groma-forge = { path = "crates/groma-forge", version = "0.2.0" }
+groma-model = { path = "crates/groma-model", version = "0.2.0" }
+groma-render = { path = "crates/groma-render", version = "0.2.0" }
+groma-rules = { path = "crates/groma-rules", version = "0.2.0" }
 groma-test-util = { path = "crates/groma-test-util" }
-groma-vcs = { path = "crates/groma-vcs", version = "0.1.0" }
+groma-vcs = { path = "crates/groma-vcs", version = "0.2.0" }
 camino = { version = "1.2.6", features = ["serde1"] }
 clap = { version = "4.6.10", features = ["derive", "env"] }
 er = "0.11.0"
