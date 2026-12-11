@@ -1,14 +1,15 @@
 use er::{Er, ErContextExt as _, ErResult};
 use groma_model::{
-    AnalysisReport, AnalyzedContent, Config, DiffContent, FileAnalysis, FileChange, FileDiff,
-    RevisionRange, WorkspaceConfig,
+    AnalysisReport, AnalyzedContent, AttributePath, Config, DiffContent, FileAnalysis, FileChange,
+    FileDiff, PathCategory, RevisionRange, WorkspaceConfig,
 };
 use groma_vcs::VcsProvider;
 use jiff::Timestamp;
 
+use super::module_gate_resolver::ModuleGateResolver;
 use crate::{
-    AnalyzerRegistry, CargoCrateAreas, LineClassification, LineClassificationInput, PathClassifier,
-    RustTreeSitterAnalyzer, SourceLines,
+    AnalyzerRegistry, CargoCrateAreas, LineClassification, LineClassificationInput, ModuleGates,
+    PathClassifier, RustTreeSitterAnalyzer, SourceLines,
 };
 
 #[derive(Debug)]
@@ -16,6 +17,7 @@ pub struct RevisionRangeAnalyzer {
     discover_cargo_crate_areas: bool,
     path_classifier: PathClassifier,
     analyzer_registry: AnalyzerRegistry,
+    test_attributes: Vec<AttributePath>,
 }
 
 #[derive(Er)]
@@ -50,6 +52,7 @@ impl RevisionRangeAnalyzer {
             path_classifier: PathClassifier::new(paths).er(())?,
             analyzer_registry: AnalyzerRegistry::default()
                 .with_analyzer(RustTreeSitterAnalyzer::new(rust)),
+            test_attributes: rust.test_attributes.clone(),
         })
     }
 
@@ -64,11 +67,18 @@ impl RevisionRangeAnalyzer {
             .diff_files(&range.merge_base.id, &range.head.id)
             .er(())?;
         let mut cargo_crate_areas = CargoCrateAreas::default();
+        let mut module_gates = ModuleGateResolver::new(self.test_attributes.clone());
         let mut files = Vec::with_capacity(file_diffs.len());
         for file_diff in file_diffs {
             files.push(
-                self.analyze_file(vcs, &mut cargo_crate_areas, &range, file_diff)
-                    .er(())?,
+                self.analyze_file(
+                    vcs,
+                    &mut cargo_crate_areas,
+                    &mut module_gates,
+                    &range,
+                    file_diff,
+                )
+                .er(())?,
             );
         }
         Ok(AnalysisReport {
@@ -83,6 +93,7 @@ impl RevisionRangeAnalyzer {
         &self,
         vcs: &impl VcsProvider,
         cargo_crate_areas: &mut CargoCrateAreas,
+        module_gates: &mut ModuleGateResolver,
         RevisionRange {
             base_source: _,
             merge_base,
@@ -91,8 +102,33 @@ impl RevisionRangeAnalyzer {
         FileDiff { change, content }: FileDiff,
     ) -> ErResult<FileAnalysis, AnalyzeFileError> {
         let path = change.current_path();
-        let path_category = self.path_classifier.category(path);
+        let classified_category = self.path_classifier.category(path);
         let excluded_from_size = self.path_classifier.is_ignored_for_size(path);
+
+        let gates = if matches!(content, DiffContent::Text { .. })
+            && classified_category == PathCategory::Source
+        {
+            ModuleGates {
+                base_test_only: change.base_path().is_some_and(|base_path| {
+                    module_gates.test_only(vcs, &merge_base.id, base_path)
+                }),
+                head_test_only: change
+                    .head_path()
+                    .is_some_and(|head_path| module_gates.test_only(vcs, &head.id, head_path)),
+            }
+        } else {
+            ModuleGates::default()
+        };
+        let test_only = if change.head_path().is_some() {
+            gates.head_test_only
+        } else {
+            gates.base_test_only
+        };
+        let path_category = if test_only {
+            PathCategory::Test
+        } else {
+            classified_category
+        };
 
         let content = match content {
             DiffContent::Binary => AnalyzedContent::Binary,
@@ -117,7 +153,8 @@ impl RevisionRangeAnalyzer {
                     line_counts,
                     parse_notices,
                 } = analyzer.classify_lines(LineClassificationInput {
-                    path_category,
+                    path_category: classified_category,
+                    module_gates: gates,
                     deleted_base_lines: &deleted_base_lines,
                     added_head_lines: &added_head_lines,
                     base_source: SourceLines::new(base_source.as_deref().unwrap_or_default()),

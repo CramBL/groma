@@ -1,9 +1,10 @@
 use camino::Utf8Path;
-use groma_model::{AttributePath, ParseNotice, PathCategory, RevisionSide, RustConfig};
+use groma_model::{AttributePath, LineNumber, ParseNotice, PathCategory, RevisionSide, RustConfig};
 
 use super::source_classification::{ClassifiedSource, classify_rust_source};
 use crate::{
-    FallbackPathAnalyzer, FileAnalyzer, LineClassification, LineClassificationInput, SourceLines,
+    FallbackPathAnalyzer, FileAnalyzer, LineClassification, LineClassificationInput, ModuleGates,
+    SourceLines,
 };
 
 #[derive(Clone, Debug)]
@@ -22,11 +23,17 @@ impl RustTreeSitterAnalyzer {
     fn classify_side(
         &self,
         side: RevisionSide,
+        path_category: PathCategory,
         source: SourceLines<'_>,
         has_changed_lines: bool,
         parse_notices: &mut Vec<ParseNotice>,
     ) -> Option<ClassifiedSource> {
-        if !has_changed_lines {
+        if !has_changed_lines
+            || matches!(
+                path_category,
+                PathCategory::Test | PathCategory::Documentation
+            )
+        {
             return None;
         }
         let Some(classified) = classify_rust_source(source.as_bytes(), &self.test_attributes)
@@ -63,29 +70,44 @@ impl FileAnalyzer for RustTreeSitterAnalyzer {
     fn classify_lines(&self, input: LineClassificationInput<'_>) -> LineClassification {
         let LineClassificationInput {
             path_category,
+            module_gates:
+                ModuleGates {
+                    base_test_only,
+                    head_test_only,
+                },
             deleted_base_lines,
             added_head_lines,
             base_source,
             head_source,
         } = input;
-        if let PathCategory::Test | PathCategory::Documentation = path_category {
-            return FallbackPathAnalyzer.classify_lines(input);
-        }
-
+        let category = |test_only: bool| {
+            if test_only {
+                PathCategory::Test
+            } else {
+                path_category
+            }
+        };
+        let base_category = category(base_test_only);
+        let head_category = category(head_test_only);
         let mut parse_notices = Vec::new();
         let base = self.classify_side(
             RevisionSide::Base,
+            base_category,
             base_source,
             !deleted_base_lines.is_empty(),
             &mut parse_notices,
         );
         let head = self.classify_side(
             RevisionSide::Head,
+            head_category,
             head_source,
             !added_head_lines.is_empty(),
             &mut parse_notices,
         );
-        let line_kind = |classified: Option<&ClassifiedSource>, source, line_number| {
+        let line_kind = |path_category: PathCategory,
+                         classified: Option<&ClassifiedSource>,
+                         source: SourceLines<'_>,
+                         line_number: LineNumber| {
             classified.map_or_else(
                 || FallbackPathAnalyzer::line_kind(path_category, source, line_number),
                 |classified| classified.line_kind(line_number),
@@ -95,8 +117,12 @@ impl FileAnalyzer for RustTreeSitterAnalyzer {
             line_counts: LineClassification::count()
                 .deleted_base_lines(deleted_base_lines)
                 .added_head_lines(added_head_lines)
-                .base_line_kind(|line_number| line_kind(base.as_ref(), base_source, line_number))
-                .head_line_kind(|line_number| line_kind(head.as_ref(), head_source, line_number))
+                .base_line_kind(|line_number| {
+                    line_kind(base_category, base.as_ref(), base_source, line_number)
+                })
+                .head_line_kind(|line_number| {
+                    line_kind(head_category, head.as_ref(), head_source, line_number)
+                })
                 .call(),
             parse_notices,
         }

@@ -1,0 +1,43 @@
+---
+source: crates/groma/tests/cfg_test_modules.rs
+expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty(\"/report/files\")"
+---
+[
+  {
+    "areas": [
+      {
+        "crate_name": "beta",
+        "kind": "crate"
+      }
+    ],
+    "change": {
+      "head_path": "crates/beta/src/shared.rs",
+      "kind": "added"
+    },
+    "content": {
+      "analyzer": "rust-tree-sitter",
+      "kind": "text",
+      "line_counts": {
+        "comment_or_blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "documentation": {
+          "added": 0,
+          "deleted": 0
+        },
+        "production": {
+          "added": 1,
+          "deleted": 0
+        },
+        "test": {
+          "added": 0,
+          "deleted": 0
+        }
+      },
+      "parse_notices": []
+    },
+    "excluded_from_size": false,
+    "path_category": "source"
+  }
+]
