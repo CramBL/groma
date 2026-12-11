@@ -1,18 +1,31 @@
 use groma_test_util::TestRepository;
+use indoc::indoc;
 
 #[test]
 fn writes_analysis_artifact_for_a_stacked_pull_request() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", "schema_version = 1\n")
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+                "#},
+        )
         .file("src/lib.rs", "pub fn widget() {}\n")
         .commit("base")
         .checkout_new_branch("feature-a")
         .file("src/a.rs", "pub fn a() {}\n")
         .commit("add a")
         .checkout_new_branch("feature-b")
-        .file("src/b.rs", "/// Docs for b.\npub fn b() {}\n")
+        .file(
+            "src/b.rs",
+            indoc! {r"
+                /// Docs for b.
+                pub fn b() {}
+                "},
+        )
         .commit("add b");
 
     let output = repository.groma([

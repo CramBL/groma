@@ -1,4 +1,5 @@
 use groma_test_util::TestRepository;
+use indoc::indoc;
 
 const CONFIG: &str = r#"schema_version = 1
 
@@ -14,18 +15,46 @@ fn reports_planned_label_and_comment_actions_for_a_feature_branch() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", CONFIG)
-        .file("Cargo.toml", "[workspace]\nmembers = [\"crates/*\"]\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [workspace]
+                members = ["crates/*"]
+                "#},
+        )
         .file("Cargo.lock", "# lock v1\n")
-        .file("crates/chunk-cache/Cargo.toml", "[package]\nname = \"chunk-cache\"\n")
+        .file(
+            "crates/chunk-cache/Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "chunk-cache"
+                "#},
+        )
         .file("crates/chunk-cache/src/lib.rs", "pub fn get() {}\n")
         .file("docs/guide.md", "# Guide\n")
         .commit("base")
         .checkout_new_branch("feat/chunk-cache")
         .file(
             "crates/chunk-cache/src/lib.rs",
-            "/// Returns the cached chunk.\npub fn get() {}\n\n// Evicts least recently used chunks.\npub fn evict() {\n    let limit = 64;\n    let _ = limit;\n}\n",
+            indoc! {r"
+                /// Returns the cached chunk.
+                pub fn get() {}
+
+                // Evicts least recently used chunks.
+                pub fn evict() {
+                    let limit = 64;
+                    let _ = limit;
+                }
+                "},
         )
-        .file("docs/guide.md", "# Guide\n\nThe chunk cache evicts old chunks.\n")
+        .file(
+            "docs/guide.md",
+            indoc! {r"
+                # Guide
+
+                The chunk cache evicts old chunks.
+                "},
+        )
         .file("Cargo.lock", "# lock v2\n")
         .commit("add eviction");
 

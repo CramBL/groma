@@ -2,6 +2,7 @@ use groma_test_util::{
     GromaOutput, MockComment, MockCommentAuthor, MockGitHub, MockPullRequest, MockStack,
     TestRepository,
 };
+use indoc::indoc;
 
 const REPOSITORY: &str = "example/project";
 const STACK: MockStack = MockStack {
@@ -23,14 +24,26 @@ fn analyzed_stacked_pull_request_with_config(config: &str) -> AnalyzedPullReques
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", config)
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+                "#},
+        )
         .file("src/lib.rs", "pub fn widget() {}\n")
         .commit("base")
         .checkout_new_branch("feature-a")
         .file("src/a.rs", "pub fn a() {}\n")
         .commit("add a")
         .checkout_new_branch("feature-b")
-        .file("src/b.rs", "pub fn b() {}\npub fn b2() {}\n")
+        .file(
+            "src/b.rs",
+            indoc! {r"
+                pub fn b() {}
+                pub fn b2() {}
+                "},
+        )
         .commit("add b");
     let analysis = repository.groma(["analyze", "--base", "feature-a", "--review-number", "7"]);
     assert_eq!(analysis.exit_code, 0, "{analysis}");
@@ -122,7 +135,12 @@ async fn updates_the_bot_comment_and_tolerates_existing_or_missing_labels() {
                 },
                 MockComment {
                     id: 99,
-                    body: "<!-- groma:summary -->\n\nOld summary\n".to_owned(),
+                    body: indoc! {r"
+                        <!-- groma:summary -->
+
+                        Old summary
+                        "}
+                    .to_owned(),
                     author: MockCommentAuthor::Bot,
                 },
             ],
@@ -209,9 +227,12 @@ async fn leaves_an_up_to_date_pull_request_untouched_when_run_again() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn skips_missing_tests_when_the_description_contains_the_opt_out_marker() {
-    let pull_request = analyzed_stacked_pull_request_with_config(
-        "schema_version = 1\n\n[rules.missing_tests]\nmin_prod_lines = 1\n",
-    );
+    let pull_request = analyzed_stacked_pull_request_with_config(indoc! {r"
+        schema_version = 1
+
+        [rules.missing_tests]
+        min_prod_lines = 1
+        "});
     let planned_labels = |body: &'static str| {
         let pull_request = &pull_request;
         async move {

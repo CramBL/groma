@@ -1,4 +1,5 @@
 use groma_test_util::{GromaOutput, MockGitHub, MockPullRequest, MockStack, TestRepository};
+use indoc::indoc;
 
 const REPOSITORY: &str = "example/project";
 
@@ -6,14 +7,26 @@ fn stacked_repository() -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", "schema_version = 1\n")
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+                "#},
+        )
         .file("src/lib.rs", "pub fn widget() {}\n")
         .commit("base")
         .checkout_new_branch("feature-a")
         .file("src/a.rs", "pub fn a() {}\n")
         .commit("add a")
         .checkout_new_branch("feature-b")
-        .file("src/b.rs", "pub fn b() {}\npub fn b2() {}\n")
+        .file(
+            "src/b.rs",
+            indoc! {r"
+                pub fn b() {}
+                pub fn b2() {}
+                "},
+        )
         .commit("add b")
         .checkout("main");
     repository

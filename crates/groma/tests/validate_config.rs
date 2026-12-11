@@ -1,4 +1,5 @@
 use groma_test_util::TestRepository;
+use indoc::indoc;
 
 const SPEC_EXAMPLE_CONFIG: &str = r#"schema_version = 1
 
@@ -62,7 +63,12 @@ fn prefers_github_directory_config_over_root_config() {
     repository
         .file(
             ".github/groma.toml",
-            "schema_version = 1\n\n[rules.composition]\nenabled = false\n",
+            indoc! {r"
+                schema_version = 1
+
+                [rules.composition]
+                enabled = false
+                "},
         )
         .file(".groma.toml", "not valid toml");
 
@@ -74,7 +80,12 @@ fn reports_invalid_value_with_its_location_in_the_config() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository.file(
         ".groma.toml",
-        "schema_version = 1\n\n[workspace]\ncrate_label_color = \"#1d76db\"\n",
+        indoc! {r##"
+            schema_version = 1
+
+            [workspace]
+            crate_label_color = "#1d76db"
+            "##},
     );
 
     insta::assert_snapshot!(repository.groma(["validate-config"]));
