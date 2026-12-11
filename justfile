@@ -41,7 +41,8 @@ ci: fmt clippy typos shear doc test msrv osv audit-workflows
 bump level:
     cargo set-version --workspace --bump {{ level }}
 
-# Bump the version on a release branch and open a pull request; merge it, then run `just tag`
+# Bump the version on a release branch, roll the CHANGELOG's Unreleased section into it
+# and open a pull request; merge it, then run `just tag`
 release level="":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -77,15 +78,9 @@ release level="":
         exit 1
     fi
 
-    command -v cargo-set-version > /dev/null || {
-        echo "error: 'cargo set-version' needs cargo-edit; install it with 'cargo install cargo-edit'" >&2
-        exit 1
-    }
     command -v gh > /dev/null || { echo "error: 'gh' is not installed" >&2; exit 1; }
 
-    cargo set-version --workspace --bump "${level}"
-    cargo metadata --format-version 1 > /dev/null
-    cargo metadata --locked --format-version 1 > /dev/null
+    scripts/bump-version.sh "${level}"
     version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "groma") | .version')"
 
     release_branch="release/v${version}"
@@ -94,7 +89,7 @@ release level="":
     git push --set-upstream origin "${release_branch}"
     gh pr create --base trunk --head "${release_branch}" \
         --title "Bump version to ${version}" \
-        --body "Bumps the workspace version from ${current} to ${version} with 'just release ${level}'. Merge this pull request once CI is green, then run 'just tag' on trunk to publish the release."
+        --body ""
 
     echo
     echo "Next: wait for CI on the pull request, merge it, then run 'just tag' on trunk."
