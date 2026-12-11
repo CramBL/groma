@@ -10,7 +10,12 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ### Added
 
-- The summary comment starts with a small groma logo that links to the project. `publish.show_logo = false` leaves it out.
+- The summary comment ends with the groma icon, linked to the project. `publish.show_logo = false` leaves it out.
+
+### Changed
+
+- The summary comment no longer repeats the pull request's labels or its position in a stack, which the pull request page already shows.
+- The table in the summary comment drops its `Area` column header, since the row names are the crate labels.
 
 ## [0.2.0] - 2026-12-11
 

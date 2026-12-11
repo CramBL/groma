@@ -16,13 +16,11 @@ A CLI tool that analyzes Rust pull request diffs using tree-sitter and maintains
 
 Example summary comment rendered on a pull request:
 
-> `size/XS`, `crate:chunk-cache`
->
 > > [!WARNING]
 > > **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
 > > Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.
 >
-> | Area                |        Prod | Tests |        Docs |       Other |
+> |                     |        Prod | Tests |        Docs |       Other |
 > | ------------------- | ----------: | ----: | ----------: | ----------: |
 > | -                   |           0 |     0 |     +2 / -0 |           0 |
 > | `crate:chunk-cache` |     +4 / -0 |     0 |     +1 / -0 |     +2 / -0 |
@@ -196,7 +194,7 @@ show_logo = true
 When a pull request targets another pull request's branch, `groma` scopes the diff to that PR's own commits:
 
 - Locally, `dry-run` and `analyze` resolve the parent branch from `gh-stack` metadata or `branch.<name>.gh-merge-base`, falling back to the default branch.
-- On GitHub, `publish` and `run` use the PR's base branch and include its position in the stack in the summary comment.
+- On GitHub, `publish` and `run` use the PR's base branch as the base of the diff.
 - If a PR is retargeted or updated after an analysis run begins, `publish` skips the outdated artifact rather than overwriting newer state.
 
 ## Development
