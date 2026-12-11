@@ -1,4 +1,7 @@
-use groma_model::{Finding, LabelDefinition, LineCounts, MissingTestsRule, ReviewMetadata};
+use groma_model::{
+    AnalyzedContent, FileAnalysis, Finding, LabelDefinition, LineCounts, LineDelta,
+    MissingTestsRule, PathCategory, ReviewMetadata,
+};
 
 use super::line_totals::changed_lines;
 
@@ -11,7 +14,7 @@ pub(super) fn missing_tests_finding(
         opt_out_body_markers,
         severity,
     }: &MissingTestsRule,
-    line_totals: LineCounts,
+    files: &[FileAnalysis],
     ReviewMetadata {
         body,
         labels,
@@ -23,7 +26,7 @@ pub(super) fn missing_tests_finding(
         test,
         documentation: _,
         comment_or_blank: _,
-    } = line_totals;
+    } = line_totals_for_missing_tests(files);
     let opted_out = labels.iter().any(|label| opt_out_labels.contains(label))
         || opt_out_body_markers
             .iter()
@@ -48,4 +51,50 @@ pub(super) fn missing_tests_finding(
             },
         )
     })
+}
+
+/// Line totals that can trigger the missing-tests rule.
+///
+/// Only production lines in `Source` files count toward the trigger: CI, example and bench
+/// changes are not production code that needs tests, and documentation files never carry
+/// production lines. Test lines keep counting from every file, so a change that adds tests
+/// anywhere still satisfies the rule.
+fn line_totals_for_missing_tests(files: &[FileAnalysis]) -> LineCounts {
+    files
+        .iter()
+        .filter(|file| !file.excluded_from_size)
+        .filter_map(|file| match &file.content {
+            AnalyzedContent::Binary => None,
+            AnalyzedContent::Text {
+                analyzer: _,
+                line_counts,
+                parse_notices: _,
+            } => Some((file.path_category, *line_counts)),
+        })
+        .fold(
+            LineCounts::default(),
+            |total, (path_category, line_counts)| {
+                let LineCounts {
+                    production,
+                    test,
+                    documentation,
+                    comment_or_blank,
+                } = line_counts;
+                let production = match path_category {
+                    PathCategory::Source => production,
+                    PathCategory::Test
+                    | PathCategory::Documentation
+                    | PathCategory::Ci
+                    | PathCategory::Example
+                    | PathCategory::Bench => LineDelta::default(),
+                };
+                total
+                    + LineCounts {
+                        production,
+                        test,
+                        documentation,
+                        comment_or_blank,
+                    }
+            },
+        )
 }
