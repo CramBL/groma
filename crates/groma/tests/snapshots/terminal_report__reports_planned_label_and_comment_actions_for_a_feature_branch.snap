@@ -31,25 +31,23 @@ Effective size: 4 code lines -> size/XS
     (threshold: >3). Add tests or apply `no-tests-needed` / `[skip-tests]`.
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 836 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 639 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- groma:summary -->
-
-<a href="https://github.com/CramBL/groma"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-dark.svg"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-light.svg" alt="groma" height="24"></picture></a>
-
-`size/XS`, `crate:chunk-cache`
 
 > [!WARNING]
 > **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
 > Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.
 
-| Area | Prod | Tests | Docs | Other |
+| | Prod | Tests | Docs | Other |
 |---|---:|---:|---:|---:|
 | - | 0 | 0 | +2 / -0 | 0 |
 | `crate:chunk-cache` | +4 / -0 | 0 | +1 / -0 | +2 / -0 |
 | **Total** | **+4 / -0** | **0** | **+3 / -0** | **+2 / -0** |
 
 _Excluded from size calculation: `Cargo.lock`_
+
+<a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>
 --- End Comment Preview ---
 --- stderr

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="245 66 310 298" width="310" height="298" role="img" aria-label="groma">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="230 45 340 340" width="340" height="340" role="img" aria-label="groma">
   <title>groma</title>
+  <rect x="230" y="45" width="340" height="340" fill="#0f1218"/>
   <g id="groma-emblem">
     <!-- Outer Cross Frame -->
     <path d="M 383,103 L 417,103 L 417,184 L 431,198 L 518,198 L 518,232 L 431,232 L 417,246 L 417,327 L 383,327 L 383,246 L 369,232 L 282,232 L 282,198 L 369,198 L 383,184 Z" fill="none" stroke="#f4f6f9" stroke-width="4.5" stroke-linejoin="miter"/>

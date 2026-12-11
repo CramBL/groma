@@ -28,14 +28,14 @@ pub fn render_summary_comment(
         files,
     } = report;
     let EvaluationPlan {
-        desired_labels,
-        size,
+        desired_labels: _,
+        size: _,
         findings,
     } = evaluation;
     let ReviewMetadata {
         body: _,
         labels: _,
-        stack,
+        stack: _,
     } = review_metadata;
     let Config {
         schema_version: _,
@@ -57,25 +57,17 @@ pub fn render_summary_comment(
             },
     } = config;
 
-    let mut sections: Vec<(Importance, String)> = show_logo
-        .then(|| (Importance::Essential, sections::logo()))
-        .into_iter()
+    // The labels and the stack position are left out: GitHub already shows both on the pull
+    // request. What is left is what only groma knows, with the icon as a sign-off.
+    let mut sections: Vec<(Importance, String)> = findings
+        .iter()
+        .map(|finding| {
+            (
+                Importance::Essential,
+                sections::finding(finding, capabilities),
+            )
+        })
         .collect();
-    sections.extend(
-        sections::overview(size.as_ref(), desired_labels, crate_label_prefix)
-            .map(|overview| (Importance::Essential, overview)),
-    );
-    sections.extend(
-        stack
-            .as_ref()
-            .map(|stack| (Importance::Essential, sections::stack(stack))),
-    );
-    sections.extend(findings.iter().map(|finding| {
-        (
-            Importance::Essential,
-            sections::finding(finding, capabilities),
-        )
-    }));
     sections.extend(
         sections::area_table(files, crate_label_prefix)
             .map(|table| (Importance::Supporting, table)),
@@ -84,6 +76,9 @@ pub fn render_summary_comment(
     sections.extend(
         sections::parse_notices(files, capabilities).map(|notices| (Importance::Optional, notices)),
     );
+    if *show_logo {
+        sections.push((Importance::Essential, sections::logo()));
+    }
 
     fit_to_budget(comment_marker.as_str(), sections, max_comment_bytes.get())
 }

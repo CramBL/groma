@@ -1,74 +1,23 @@
 use std::collections::BTreeMap;
 
 use groma_model::{
-    AnalyzedContent, Area, BodyMarker, CalloutSyntax, FileAnalysis, Finding, LabelDefinition,
-    LabelName, LabelPrefix, LineCounts, ParseNotice, RenderCapabilities, ReviewStack, RevisionSide,
-    Severity, SizeAssessment,
+    AnalyzedContent, Area, BodyMarker, CalloutSyntax, FileAnalysis, Finding, LabelName,
+    LabelPrefix, LineCounts, ParseNotice, RenderCapabilities, RevisionSide, Severity,
 };
 
 use super::formatting::{code_span, either_or, line_delta};
 
-const LOGO_LIGHT_URL: &str =
-    "https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-light.svg";
-const LOGO_DARK_URL: &str =
-    "https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-mark-dark.svg";
+const LOGO_URL: &str =
+    "https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg";
 const LOGO_LINK: &str = "https://github.com/CramBL/groma";
 const LOGO_ALT: &str = "groma";
-const LOGO_HEIGHT_PIXELS: u32 = 24;
+const LOGO_HEIGHT_PIXELS: u32 = 40;
 
-/// A small logo that links to its project, so a reader who likes the comment can find it.
+/// The project icon, linked, so a reader who likes the comment can find it.
 pub(super) fn logo() -> String {
     format!(
-        r#"<a href="{LOGO_LINK}"><picture><source media="(prefers-color-scheme: dark)" srcset="{LOGO_DARK_URL}"><img src="{LOGO_LIGHT_URL}" alt="{LOGO_ALT}" height="{LOGO_HEIGHT_PIXELS}"></picture></a>"#
+        r#"<a href="{LOGO_LINK}"><img src="{LOGO_URL}" alt="{LOGO_ALT}" height="{LOGO_HEIGHT_PIXELS}"></a>"#
     )
-}
-
-pub(super) fn overview(
-    size: Option<&SizeAssessment>,
-    desired_labels: &[LabelDefinition],
-    crate_label_prefix: &LabelPrefix,
-) -> Option<String> {
-    let size_label = size.map(
-        |SizeAssessment {
-             counted_lines: _,
-             label,
-         }| label,
-    );
-    let crate_labels = desired_labels
-        .iter()
-        .map(
-            |LabelDefinition {
-                 name,
-                 color: _,
-                 description: _,
-             }| name,
-        )
-        .filter(|name| name.as_str().starts_with(crate_label_prefix.as_str()));
-    let labels: Vec<String> = size_label
-        .into_iter()
-        .chain(crate_labels)
-        .map(|label| code_span(label.as_str()))
-        .collect();
-    (!labels.is_empty()).then(|| labels.join(", "))
-}
-
-pub(super) fn stack(
-    ReviewStack {
-        position,
-        size,
-        parent_reference,
-        trunk_reference,
-    }: &ReviewStack,
-) -> String {
-    let stack_line = format!(
-        "**Stack:** PR {position} of {size}, based on {}",
-        code_span(parent_reference)
-    );
-    if parent_reference == trunk_reference {
-        stack_line
-    } else {
-        format!("{stack_line}, lands in {}", code_span(trunk_reference))
-    }
 }
 
 pub(super) fn finding(
@@ -205,7 +154,7 @@ pub(super) fn area_table(
         )
     };
     let mut lines = vec![
-        "| Area | Prod | Tests | Docs | Other |".to_owned(),
+        "| | Prod | Tests | Docs | Other |".to_owned(),
         "|---|---:|---:|---:|---:|".to_owned(),
     ];
     lines.extend(rows.into_iter().map(|(name, counts)| {
