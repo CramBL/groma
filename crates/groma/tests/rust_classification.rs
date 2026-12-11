@@ -92,3 +92,86 @@ fn classifies_each_rust_test_construct_and_survives_syntax_errors() {
             .json_pretty("/report/files")
     );
 }
+
+#[test]
+fn matches_qualified_test_attributes_by_their_final_segment() {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository
+        .file(".groma.toml", "schema_version = 1\n")
+        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file("src/lib.rs", "pub fn prod() -> u32 {\n    1\n}\n")
+        .commit("base")
+        .checkout_new_branch("feature")
+        .file(
+            "src/qualified.rs",
+            indoc! {r"
+                #[rstest::rstest]
+                fn qualified_test() {
+                    let x = prod();
+                    assert_eq!(x, 1);
+                }
+
+                #[rstest]
+                fn plain_test() {
+                    let y = prod();
+                    assert_eq!(y, 1);
+                }
+
+                #[test_case::test_case]
+                fn test_case_qualified() {}
+
+                #[wasm_bindgen_test]
+                fn wasm_test() {}
+
+                #[serial_test::serial]
+                fn serial_test() {}
+
+                #[test_log::test]
+                fn log_test() {}
+
+                #[derive(Debug)]
+                struct NotATest;
+            "},
+        )
+        .commit("add qualified attributes");
+
+    insta::assert_snapshot!(
+        repository
+            .groma(["dry-run", "--format", "json"])
+            .json_pretty("/report/files")
+    );
+}
+
+#[test]
+fn matches_multi_segment_test_attributes_only_by_their_full_path() {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository
+        .file(
+            ".groma.toml",
+            "schema_version = 1\n\n[rust]\ntest_attributes = [\"my::test\"]\n",
+        )
+        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file("src/lib.rs", "pub fn prod() -> u32 {\n    1\n}\n")
+        .commit("base")
+        .checkout_new_branch("feature")
+        .file(
+            "src/qualified.rs",
+            indoc! {r"
+                #[my::test]
+                fn exact() {}
+
+                #[deep::my::test]
+                fn not_exact() {}
+
+                #[other::test]
+                fn other() {}
+            "},
+        )
+        .commit("add qualified attributes");
+
+    insta::assert_snapshot!(
+        repository
+            .groma(["dry-run", "--format", "json"])
+            .json_pretty("/report/files")
+    );
+}

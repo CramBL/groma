@@ -10,10 +10,18 @@ pub struct RustConfig {
 impl Default for RustConfig {
     fn default() -> Self {
         Self {
-            test_attributes: ["proptest", "rstest", "tokio::test"]
-                .into_iter()
-                .map(AttributePath::built_in)
-                .collect(),
+            test_attributes: [
+                "proptest",
+                "rstest",
+                "tokio::test",
+                "test_case",
+                "wasm_bindgen_test",
+                "serial_test::serial",
+                "test_log::test",
+            ]
+            .into_iter()
+            .map(AttributePath::built_in)
+            .collect(),
         }
     }
 }

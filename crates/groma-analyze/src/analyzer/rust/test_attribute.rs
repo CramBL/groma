@@ -43,12 +43,26 @@ pub(super) fn attribute_meaning(
         }
         _ if test_attributes
             .iter()
-            .any(|test_attribute| test_attribute.as_str() == path) =>
+            .any(|test_attribute| matches_test_attribute(&path, test_attribute)) =>
         {
             AttributeMeaning::TestOnly
         }
         _ => AttributeMeaning::Other,
     }
+}
+
+/// A configured attribute matches its own path, and a single-segment entry also matches the
+/// final segment of a qualified path, so `rstest` covers `#[rstest::rstest]`. Entries with
+/// several segments only match their full path.
+fn matches_test_attribute(path: &str, test_attribute: &AttributePath) -> bool {
+    if test_attribute.as_str() == path {
+        return true;
+    }
+    let mut segments = test_attribute.segments();
+    let Some(only_segment) = segments.next() else {
+        return false;
+    };
+    segments.next().is_none() && path.rsplit("::").next() == Some(only_segment)
 }
 
 fn cfg_predicate_mentions_test(token_tree: Node<'_>, source: &[u8]) -> bool {
