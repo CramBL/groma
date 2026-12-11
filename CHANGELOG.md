@@ -8,6 +8,8 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
 ### Added
 
 - The summary comment ends with the groma icon, linked to the project. `publish.show_logo = false` leaves it out.
