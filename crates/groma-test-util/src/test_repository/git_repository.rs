@@ -140,6 +140,9 @@ impl TestRepository {
             "GITHUB_TOKEN",
             "GITHUB_REPOSITORY",
             "GITHUB_API_URL",
+            "BASE_REF",
+            "HEAD_SHA",
+            "PULL_REQUEST_NUMBER",
         ] {
             command.env_remove(variable);
         }

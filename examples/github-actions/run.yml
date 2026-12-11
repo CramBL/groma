@@ -42,4 +42,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
-        run: groma run --review-number "$PULL_REQUEST_NUMBER"
+        run: groma run

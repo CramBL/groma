@@ -91,13 +91,13 @@ pub(crate) struct AnalyzeArguments {
     #[command(flatten)]
     pub(crate) config_source: ConfigSourceArguments,
     /// Base revision, normally the pull request's base branch; defaults like `dry-run`
-    #[arg(long)]
+    #[arg(long, env = "BASE_REF")]
     pub(crate) base: Option<String>,
     /// Head revision, normally the pull request's head commit
-    #[arg(long, default_value = "HEAD")]
+    #[arg(long, env = "HEAD_SHA", default_value = "HEAD")]
     pub(crate) head: String,
     /// Pull request number, checked against the forge before publishing
-    #[arg(long)]
+    #[arg(long, env = "PULL_REQUEST_NUMBER")]
     pub(crate) review_number: Option<NonZeroU64>,
     /// Where to write the analysis artifact
     #[arg(long, default_value = "groma-analysis.json")]
