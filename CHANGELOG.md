@@ -10,6 +10,8 @@ to exist before the tag is pushed.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Changed
 
 - The default `rust.test_attributes` list also covers `test_case`,
