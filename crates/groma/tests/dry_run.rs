@@ -98,3 +98,67 @@ fn labels_tests_only_for_changes_inside_test_modules() {
 
     insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
 }
+
+#[test]
+fn skips_missing_tests_for_ci_only_changes() {
+    let repository = workspace_repository();
+    repository
+        .file(
+            ".github/workflows/ci.yml",
+            "name: CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: cargo test\n",
+        )
+        .commit("add ci workflow");
+
+    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
+}
+
+#[test]
+fn skips_missing_tests_for_example_and_bench_changes() {
+    let repository = workspace_repository();
+    repository
+        .file(
+            "examples/demo.rs",
+            "fn main() {\n    println!(\"demo\");\n}\n",
+        )
+        .file(
+            "benches/throughput.rs",
+            "fn main() {\n    println!(\"bench\");\n}\n",
+        )
+        .commit("add example and bench");
+
+    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
+}
+
+#[test]
+fn counts_only_source_production_lines_toward_missing_tests() {
+    let repository = workspace_repository();
+    repository
+        .file(
+            "crates/beta/src/lib.rs",
+            "pub fn beta() {}\npub fn gamma() {}\npub fn delta() {}\npub fn epsilon() {}\npub fn zeta() {}\n",
+        )
+        .file(
+            ".github/workflows/ci.yml",
+            "name: CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: cargo test\n",
+        )
+        .commit("add functions and ci workflow");
+
+    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
+}
+
+#[test]
+fn skips_missing_tests_when_tests_are_added_alongside_production_changes() {
+    let repository = workspace_repository();
+    repository
+        .file(
+            "crates/beta/src/lib.rs",
+            "pub fn beta() {}\npub fn gamma() {}\npub fn delta() {}\npub fn epsilon() {}\npub fn zeta() {}\n",
+        )
+        .file(
+            "crates/beta/tests/beta.rs",
+            "#[test]\nfn beta_runs() {\n    beta::beta();\n}\n",
+        )
+        .commit("add functions and integration test");
+
+    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
+}

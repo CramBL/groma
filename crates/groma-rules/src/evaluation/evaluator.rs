@@ -41,9 +41,7 @@ pub fn evaluate(
         size_assessment
     });
     desired_labels.extend(composition_label(composition, files));
-    if let Some((finding, label)) =
-        missing_tests_finding(missing_tests, line_totals, review_metadata)
-    {
+    if let Some((finding, label)) = missing_tests_finding(missing_tests, files, review_metadata) {
         findings.push(finding);
         desired_labels.push(label);
     }
