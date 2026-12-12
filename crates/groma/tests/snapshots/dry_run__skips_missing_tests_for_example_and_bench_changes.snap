@@ -90,7 +90,7 @@ exit code: 0
       {
         "name": "size/XS",
         "color": "009900",
-        "description": "Up to 25 code lines"
+        "description": "Up to 25 changed lines"
       }
     ],
     "size": {
@@ -107,7 +107,7 @@ exit code: 0
           {
             "name": "size/XS",
             "color": "009900",
-            "description": "Up to 25 code lines"
+            "description": "Up to 25 changed lines"
           }
         ],
         "to_add": [

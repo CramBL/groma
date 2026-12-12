@@ -11,7 +11,7 @@ A CLI tool that analyzes Rust pull request diffs using tree-sitter and maintains
 
 `groma` reads the diff directly from git, classifies every added and deleted line of Rust code into production, test, documentation, or comment/blank lines, and derives:
 
-- **Labels:** touched workspace crates (`crate:<name>`, for the files a crate builds or tests), code-only size tiers (`size/XS`–`size/XXL`), single-category labels (`docs-only`, `tests-only`, `ci-only`), and `needs-tests` when production code changes without test changes.
+- **Labels:** touched workspace crates (`crate:<name>`, for the files a crate builds or tests), size tiers (`size/XS`–`size/XXL`), single-category labels (`docs-only`, `tests-only`, `ci-only`), and `needs-tests` when production code changes without test changes.
 - **Summary comment:** a single comment updated in place on each push.
 
 Example summary comment rendered on a pull request:
@@ -32,6 +32,7 @@ Example summary comment rendered on a pull request:
 
 - **Dual-revision AST parsing:** Both the base and head revisions of modified Rust files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
 - **Ranked change table:** the summary comment lists one row per crate and one row per file that belongs to no crate, largest change first. Rows beyond `publish.max_table_rows` are folded into a single `N more …` row, and the total always covers every counted file.
+- **Every changed line counts:** the size tier counts production, test, documentation, comment/blank and CI lines alike; only binary files and paths matching `paths.ignore_for_size` stay out. CI lines are shown under Other rather than as production.
 - **Fork-safe two-phase execution:** Analysis runs with read-only permissions and emits only measured facts (`groma-analysis.json`). Publishing runs from the default branch with write permissions, verifies the commit SHA against GitHub, and recomputes labels and comment text from the trusted config.
 - **Stacked PR support:** Each PR in a stack is diffed against its parent branch rather than the default branch. Stale analysis runs from an older base or commit are skipped during publish.
 - **Idempotent updates:** Labels and the summary comment are only modified when their computed state changes. Labels outside `groma`'s configured set are never modified or removed.
@@ -76,12 +77,12 @@ Dialect: github
 [Analysis Summary]
 Files changed: 3 (1 excluded from size: Cargo.lock)
 Areas touched: crate:chunk-cache
-Lines changed: +4 / -0 prod | +0 / -0 tests | +3 / -0 docs | +2 / -0 comments/blank
-Effective size: 4 code lines -> size/XS
+Lines changed: +4 / -0 prod | +0 / -0 tests | +3 / -0 docs | +0 / -0 ci | +2 / -0 comments/blank
+Effective size: 9 changed lines -> size/XS
 
 [Planned Label Actions]
   ~ CREATE     crate:chunk-cache    (#1d76db - "Touches chunk-cache")
-  ~ CREATE     size/XS              (#009900 - "Up to 25 code lines")
+  ~ CREATE     size/XS              (#009900 - "Up to 25 changed lines")
   ~ CREATE     needs-tests          (default color)
   + ADD        crate:chunk-cache
   + ADD        size/XS
@@ -131,7 +132,7 @@ Common options and environment variables:
 
 Only keys that differ from defaults need to be specified in `.groma.toml`.
 
-- Size labels count changed production and test lines only, excluding blank lines, comments, and paths matching `paths.ignore_for_size`.
+- Size labels count every changed line: production, test, documentation, comment/blank and CI. Binary files and paths matching `paths.ignore_for_size` are excluded.
 - Unknown keys and invalid values are rejected during config parsing, with line and column diagnostics where applicable.
 
 <details>
@@ -159,12 +160,12 @@ test_attributes = ["proptest", "rstest", "tokio::test", "test_case", "wasm_bindg
 [rules.size]
 enabled = true
 thresholds = [
-  { label = "size/XS",  max_lines = 25,   color = "009900", description = "Up to 25 code lines" },
-  { label = "size/S",   max_lines = 100,  color = "77bb00", description = "26-100 code lines" },
-  { label = "size/M",   max_lines = 300,  color = "eebb00", description = "101-300 code lines" },
-  { label = "size/L",   max_lines = 600,  color = "ee9900", description = "301-600 code lines" },
-  { label = "size/XL",  max_lines = 1200, color = "ee5500", description = "601-1200 code lines" },
-  { label = "size/XXL",                   color = "ee0000", description = "Over 1200 code lines" },
+  { label = "size/XS",  max_lines = 25,   color = "009900", description = "Up to 25 changed lines" },
+  { label = "size/S",   max_lines = 100,  color = "77bb00", description = "26-100 changed lines" },
+  { label = "size/M",   max_lines = 300,  color = "eebb00", description = "101-300 changed lines" },
+  { label = "size/L",   max_lines = 600,  color = "ee9900", description = "301-600 changed lines" },
+  { label = "size/XL",  max_lines = 1200, color = "ee5500", description = "601-1200 changed lines" },
+  { label = "size/XXL",                   color = "ee0000", description = "Over 1200 changed lines" },
 ]
 
 [rules.composition]

@@ -13,12 +13,12 @@ Dialect: github
 [Analysis Summary]
 Files changed: 3 (1 excluded from size: Cargo.lock)
 Areas touched: crate:chunk-cache
-Lines changed: +4 / -0 prod | +0 / -0 tests | +3 / -0 docs | +2 / -0 comments/blank
-Effective size: 4 code lines -> size/XS
+Lines changed: +4 / -0 prod | +0 / -0 tests | +3 / -0 docs | +0 / -0 ci | +2 / -0 comments/blank
+Effective size: 9 changed lines -> size/XS
 
 [Planned Label Actions]
   ~ CREATE     crate:chunk-cache    (#1d76db - "Touches chunk-cache")
-  ~ CREATE     size/XS              (#009900 - "Up to 25 code lines")
+  ~ CREATE     size/XS              (#009900 - "Up to 25 changed lines")
   ~ CREATE     needs-tests          (default color)
   + ADD        crate:chunk-cache
   + ADD        size/XS

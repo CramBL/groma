@@ -14,11 +14,11 @@ Dialect: gitlab
 [Analysis Summary]
 Files changed: 1
 Areas touched: (none)
-Lines changed: +1 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments/blank
-Effective size: 1 code line -> size/XS
+Lines changed: +1 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 ci | +0 / -0 comments/blank
+Effective size: 1 changed line -> size/XS
 
 [Planned Label Actions]
-  ~ CREATE     size/XS              (#009900 - "Up to 25 code lines")
+  ~ CREATE     size/XS              (#009900 - "Up to 25 changed lines")
   + ADD        size/XS
 
 [Warnings & Notices]

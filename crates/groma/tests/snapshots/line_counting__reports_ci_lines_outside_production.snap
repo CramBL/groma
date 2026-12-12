@@ -1,0 +1,41 @@
+---
+source: crates/groma/tests/line_counting.rs
+expression: "repository.groma([\"dry-run\"])"
+---
+exit code: 0
+--- stdout
+groma dry-run (NO CHANGES APPLIED)
+Range:   main (3d7f595) .. HEAD (3338814)
+Base:    from default branch
+Config:  .groma.toml (schema v1)
+Dialect: github
+
+[Analysis Summary]
+Files changed: 1
+Areas touched: (none)
+Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +7 / -0 ci | +0 / -0 comments/blank
+Effective size: 7 changed lines -> size/XS
+
+[Planned Label Actions]
+  ~ CREATE     size/XS              (#009900 - "Up to 25 changed lines")
+  ~ CREATE     ci-only              (default color)
+  + ADD        size/XS
+  + ADD        ci-only
+
+[Warnings & Notices]
+  (none)
+
+[Planned Comment Action]
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 348 / 60,000 bytes)
+
+--- Rendered Comment Preview ---
+<!-- groma:summary -->
+
+| | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `.github/workflows/ci.yml` | 0 | 0 | 0 | +7 / -0 |
+| **Total** | **0** | **0** | **0** | **+7 / -0** |
+
+<a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>
+--- End Comment Preview ---
+--- stderr

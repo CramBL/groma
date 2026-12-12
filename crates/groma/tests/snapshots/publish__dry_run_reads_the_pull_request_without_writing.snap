@@ -14,12 +14,12 @@ Dialect: github
 [Analysis Summary]
 Files changed: 1
 Areas touched: crate:widget
-Lines changed: +2 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments/blank
-Effective size: 2 code lines -> size/XS
+Lines changed: +2 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 ci | +0 / -0 comments/blank
+Effective size: 2 changed lines -> size/XS
 
 [Planned Label Actions]
   ~ CREATE     crate:widget         (#1d76db - "Touches widget")
-  ~ CREATE     size/XS              (#009900 - "Up to 25 code lines")
+  ~ CREATE     size/XS              (#009900 - "Up to 25 changed lines")
   + ADD        crate:widget
   + ADD        size/XS
   - REMOVE     size/L               (stale managed label)

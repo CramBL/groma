@@ -147,7 +147,7 @@ exit code: 0
       {
         "name": "size/XS",
         "color": "009900",
-        "description": "Up to 25 code lines"
+        "description": "Up to 25 changed lines"
       },
       {
         "name": "needs-tests",
@@ -156,7 +156,7 @@ exit code: 0
       }
     ],
     "size": {
-      "counted_lines": 7,
+      "counted_lines": 8,
       "label": "size/XS"
     },
     "findings": [
@@ -195,7 +195,7 @@ exit code: 0
           {
             "name": "size/XS",
             "color": "009900",
-            "description": "Up to 25 code lines"
+            "description": "Up to 25 changed lines"
           },
           {
             "name": "needs-tests",

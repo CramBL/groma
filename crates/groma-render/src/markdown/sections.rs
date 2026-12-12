@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
 
 use groma_model::{
-    AnalyzedContent, Area, BodyMarker, CalloutSyntax, FileAnalysis, Finding, LabelName,
-    LabelPrefix, LineCounts, ParseNotice, RenderCapabilities, RevisionSide, Severity,
+    AnalyzedContent, Area, BodyMarker, CalloutSyntax, ChangeLineCounts, FileAnalysis, Finding,
+    LabelName, LabelPrefix, ParseNotice, RenderCapabilities, RevisionSide, Severity,
 };
 
 use super::formatting::{code_span, either_or, line_delta};
@@ -128,25 +128,20 @@ pub(super) fn change_table(
     crate_label_prefix: &LabelPrefix,
     max_rows: NonZeroUsize,
 ) -> Option<String> {
-    let mut rows: BTreeMap<RowName, LineCounts> = BTreeMap::new();
-    let mut total = LineCounts::default();
+    let mut rows: BTreeMap<RowName, ChangeLineCounts> = BTreeMap::new();
+    let mut total = ChangeLineCounts::default();
     for file in files.iter().filter(|file| !file.excluded_from_size) {
-        let AnalyzedContent::Text {
-            analyzer: _,
-            line_counts,
-            parse_notices: _,
-        } = &file.content
-        else {
+        let Some(line_counts) = file.reported_line_counts() else {
             continue;
         };
-        total = total + *line_counts;
+        total = total + line_counts;
         if file.areas.is_empty() {
             let row = rows
                 .entry(RowName::File(
                     file.change.current_path().as_str().to_owned(),
                 ))
                 .or_default();
-            *row = *row + *line_counts;
+            *row = *row + line_counts;
         }
         for area in &file.areas {
             let Area::Crate { crate_name } = area;
@@ -156,14 +151,14 @@ pub(super) fn change_table(
                     crate_label_prefix.as_str()
                 )))
                 .or_default();
-            *row = *row + *line_counts;
+            *row = *row + line_counts;
         }
     }
     if rows.is_empty() {
         return None;
     }
 
-    let mut rows: Vec<(RowName, LineCounts)> = rows.into_iter().collect();
+    let mut rows: Vec<(RowName, ChangeLineCounts)> = rows.into_iter().collect();
     rows.sort_by(|(left_name, left_counts), (right_name, right_counts)| {
         right_counts
             .changed_lines()
@@ -172,19 +167,13 @@ pub(super) fn change_table(
     });
     let (shown, folded) = rows.split_at(rows.len().min(max_rows.get()));
 
-    let format_row = |name: String,
-                      LineCounts {
-                          production,
-                          test,
-                          documentation,
-                          comment_or_blank,
-                      }: LineCounts| {
+    let format_row = |name: String, counts: ChangeLineCounts| {
         format!(
             "| {name} | {} | {} | {} | {} |",
-            line_delta(production),
-            line_delta(test),
-            line_delta(documentation),
-            line_delta(comment_or_blank)
+            line_delta(counts.production),
+            line_delta(counts.test),
+            line_delta(counts.documentation),
+            line_delta(counts.other())
         )
     };
     let mut lines = vec![
@@ -199,27 +188,23 @@ pub(super) fn change_table(
     if !folded.is_empty() {
         let folded_counts = folded
             .iter()
-            .fold(LineCounts::default(), |total, (_, counts)| total + *counts);
+            .fold(ChangeLineCounts::default(), |total, (_, counts)| {
+                total + *counts
+            });
         lines.push(format_row(folded_label(folded), folded_counts));
     }
-    let LineCounts {
-        production,
-        test,
-        documentation,
-        comment_or_blank,
-    } = total;
     lines.push(format!(
         "| **Total** | **{}** | **{}** | **{}** | **{}** |",
-        line_delta(production),
-        line_delta(test),
-        line_delta(documentation),
-        line_delta(comment_or_blank)
+        line_delta(total.production),
+        line_delta(total.test),
+        line_delta(total.documentation),
+        line_delta(total.other())
     ));
     Some(lines.join("\n"))
 }
 
 /// Names the rows that did not fit, for example `_2 more crates, 5 more files_`.
-fn folded_label(folded: &[(RowName, LineCounts)]) -> String {
+fn folded_label(folded: &[(RowName, ChangeLineCounts)]) -> String {
     let crates = folded
         .iter()
         .filter(|(name, _)| matches!(name, RowName::Crate(_)))

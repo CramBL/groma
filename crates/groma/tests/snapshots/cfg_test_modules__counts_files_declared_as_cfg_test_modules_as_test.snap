@@ -253,11 +253,11 @@ exit code: 0
       {
         "name": "size/S",
         "color": "77bb00",
-        "description": "26-100 code lines"
+        "description": "26-100 changed lines"
       }
     ],
     "size": {
-      "counted_lines": 28,
+      "counted_lines": 30,
       "label": "size/S"
     },
     "findings": []
@@ -275,7 +275,7 @@ exit code: 0
           {
             "name": "size/S",
             "color": "77bb00",
-            "description": "26-100 code lines"
+            "description": "26-100 changed lines"
           }
         ],
         "to_add": [

@@ -5,7 +5,7 @@ expression: github.write_requests().await
 POST /repos/example/project/labels
 {"color":"1d76db","description":"Touches widget","name":"crate:widget"}
 POST /repos/example/project/labels
-{"color":"009900","description":"Up to 25 code lines","name":"size/XS"}
+{"color":"009900","description":"Up to 25 changed lines","name":"size/XS"}
 POST /repos/example/project/issues/7/labels
 {"labels":["crate:widget","size/XS"]}
 POST /repos/example/project/issues/7/comments

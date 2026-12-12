@@ -12,7 +12,7 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\", \"--existing
   "to_create": [
     {
       "color": "009900",
-      "description": "Up to 25 code lines",
+      "description": "Up to 25 changed lines",
       "name": "size/XS"
     }
   ],

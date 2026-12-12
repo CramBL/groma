@@ -1,24 +1,19 @@
-use groma_model::{BoundedSizeThreshold, LabelDefinition, LineCounts, SizeAssessment, SizeRule};
-
-use super::line_totals::changed_lines;
+use groma_model::{
+    BoundedSizeThreshold, ChangeLineCounts, LabelDefinition, SizeAssessment, SizeRule,
+};
 
 pub(super) fn assess_size(
     SizeRule {
         enabled,
         thresholds,
     }: &SizeRule,
-    line_totals: LineCounts,
+    line_totals: ChangeLineCounts,
 ) -> Option<(SizeAssessment, LabelDefinition)> {
     if !enabled {
         return None;
     }
-    let LineCounts {
-        production,
-        test,
-        documentation: _,
-        comment_or_blank: _,
-    } = line_totals;
-    let counted_lines = changed_lines(production).saturating_add(changed_lines(test));
+    // Every changed line counts, whatever it is: code, documentation, comments and CI alike.
+    let counted_lines = line_totals.changed_lines();
     let label = thresholds
         .bounded()
         .iter()

@@ -9,8 +9,8 @@ mod review;
 mod revision;
 
 pub use analysis::{
-    AnalysisReport, AnalyzedContent, Area, FileAnalysis, LineCounts, LineDelta, LineKind,
-    ParseNotice, PathCategory,
+    AnalysisReport, AnalyzedContent, Area, ChangeLineCounts, FileAnalysis, LineCounts, LineDelta,
+    LineKind, ParseNotice, PathCategory,
 };
 pub use artifact::{
     AnalysisArtifact, ArtifactSchemaVersion, UnsupportedArtifactSchemaVersionError,
