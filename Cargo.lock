@@ -1562,7 +1562,7 @@ dependencies = [
 
 [[package]]
 name = "groma"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anstream",
  "bon",
@@ -1588,7 +1588,7 @@ dependencies = [
 
 [[package]]
 name = "groma-analyze"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "bon",
  "camino",
@@ -1606,7 +1606,7 @@ dependencies = [
 
 [[package]]
 name = "groma-forge"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "bon",
  "er",
@@ -1619,7 +1619,7 @@ dependencies = [
 
 [[package]]
 name = "groma-model"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "camino",
  "er",
@@ -1630,7 +1630,7 @@ dependencies = [
 
 [[package]]
 name = "groma-render"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anstyle",
  "bon",
@@ -1639,7 +1639,7 @@ dependencies = [
 
 [[package]]
 name = "groma-rules"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "bon",
  "er",
@@ -1649,7 +1649,7 @@ dependencies = [
 
 [[package]]
 name = "groma-test-util"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "bon",
  "regex",
@@ -1660,7 +1660,7 @@ dependencies = [
 
 [[package]]
 name = "groma-vcs"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "camino",
  "er",
