@@ -1,0 +1,13 @@
+---
+source: crates/groma/tests/change_table.rs
+expression: rendered_comment(&repository)
+---
+<!-- groma:summary -->
+
+| | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `crate:widget` | +1 / -0 | +1 / -0 | 0 | 0 |
+| `harness/support.rs` | +1 / -0 | 0 | 0 | 0 |
+| **Total** | **+2 / -0** | **+1 / -0** | **0** | **0** |
+
+<a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>
