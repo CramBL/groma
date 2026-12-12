@@ -122,11 +122,11 @@ exit code: 0
       {
         "name": "size/XS",
         "color": "009900",
-        "description": "Up to 25 code lines"
+        "description": "Up to 25 changed lines"
       }
     ],
     "size": {
-      "counted_lines": 10,
+      "counted_lines": 13,
       "label": "size/XS"
     },
     "findings": []
@@ -139,7 +139,7 @@ exit code: 0
           {
             "name": "size/XS",
             "color": "009900",
-            "description": "Up to 25 code lines"
+            "description": "Up to 25 changed lines"
           }
         ],
         "to_add": [
@@ -153,7 +153,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `.github/workflows/ci.yml` | +7 / -0 | 0 | 0 | 0 |\n| `docs/guide.md` | 0 | 0 | +3 / -0 | 0 |\n| `scripts/release.sh` | +3 / -0 | 0 | 0 | 0 |\n| **Total** | **+10 / -0** | **0** | **+3 / -0** | **0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `.github/workflows/ci.yml` | 0 | 0 | 0 | +7 / -0 |\n| `docs/guide.md` | 0 | 0 | +3 / -0 | 0 |\n| `scripts/release.sh` | +3 / -0 | 0 | 0 | 0 |\n| **Total** | **+3 / -0** | **0** | **+3 / -0** | **+7 / -0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

@@ -1,9 +1,9 @@
 use groma_model::{
-    AnalysisReport, AnalyzedContent, Area, BaseRefSource, CommentAction, CommentPlan, Config,
-    EvaluationPlan, FileAnalysis, Finding, ForgeDialect, LabelDefinition, LabelName, LabelPlan,
-    LabelPrefix, LineCounts, LineDelta, ParseNotice, PublishConfig, PublishDecision, PublishPlan,
-    ResolvedRevision, ReviewMetadata, ReviewStack, RevisionRange, RevisionSide, SchemaVersion,
-    Severity, SizeAssessment, StaleAnalysis, WorkspaceConfig,
+    AnalysisReport, AnalyzedContent, Area, BaseRefSource, ChangeLineCounts, CommentAction,
+    CommentPlan, Config, EvaluationPlan, FileAnalysis, Finding, ForgeDialect, LabelDefinition,
+    LabelName, LabelPlan, LabelPrefix, LineDelta, ParseNotice, PublishConfig, PublishDecision,
+    PublishPlan, ResolvedRevision, ReviewMetadata, ReviewStack, RevisionRange, RevisionSide,
+    SchemaVersion, Severity, SizeAssessment, StaleAnalysis, WorkspaceConfig,
 };
 
 use super::styles::{self, styled};
@@ -173,10 +173,11 @@ fn analysis_summary(
         .collect();
     areas.sort();
     areas.dedup();
-    let LineCounts {
+    let ChangeLineCounts {
         production,
         test,
         documentation,
+        ci,
         comment_or_blank,
     } = report.line_totals_counted_for_size();
     let effective_size = match size {
@@ -185,9 +186,9 @@ fn analysis_summary(
             label,
         }) => {
             let noun = if *counted_lines == 1 {
-                "code line"
+                "changed line"
             } else {
-                "code lines"
+                "changed lines"
             };
             format!("{counted_lines} {noun} -> {label}")
         }
@@ -205,10 +206,11 @@ fn analysis_summary(
             }
         ),
         format!(
-            "Lines changed: {} prod | {} tests | {} docs | {} comments/blank",
+            "Lines changed: {} prod | {} tests | {} docs | {} ci | {} comments/blank",
             signed(production),
             signed(test),
             signed(documentation),
+            signed(ci),
             signed(comment_or_blank)
         ),
         format!("Effective size: {effective_size}"),

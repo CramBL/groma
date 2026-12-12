@@ -100,7 +100,7 @@ exit code: 0
       {
         "name": "size/XS",
         "color": "009900",
-        "description": "Up to 25 code lines"
+        "description": "Up to 25 changed lines"
       },
       {
         "name": "needs-tests",
@@ -143,7 +143,7 @@ exit code: 0
           {
             "name": "size/XS",
             "color": "009900",
-            "description": "Up to 25 code lines"
+            "description": "Up to 25 changed lines"
           },
           {
             "name": "needs-tests",
@@ -164,7 +164,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n> [!WARNING]\n> **Missing tests:** `+4 / -0` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `.github/workflows/ci.yml` | +7 / -0 | 0 | 0 | 0 |\n| `crate:beta` | +4 / -0 | 0 | 0 | 0 |\n| **Total** | **+11 / -0** | **0** | **0** | **0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n> [!WARNING]\n> **Missing tests:** `+4 / -0` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `.github/workflows/ci.yml` | 0 | 0 | 0 | +7 / -0 |\n| `crate:beta` | +4 / -0 | 0 | 0 | 0 |\n| **Total** | **+4 / -0** | **0** | **0** | **+7 / -0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

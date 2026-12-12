@@ -156,13 +156,13 @@ impl Default for SizeThresholds {
         };
         Self {
             bounded: vec![
-                bounded("size/XS", 25, "009900", "Up to 25 code lines"),
-                bounded("size/S", 100, "77bb00", "26-100 code lines"),
-                bounded("size/M", 300, "eebb00", "101-300 code lines"),
-                bounded("size/L", 600, "ee9900", "301-600 code lines"),
-                bounded("size/XL", 1200, "ee5500", "601-1200 code lines"),
+                bounded("size/XS", 25, "009900", "Up to 25 changed lines"),
+                bounded("size/S", 100, "77bb00", "26-100 changed lines"),
+                bounded("size/M", 300, "eebb00", "101-300 changed lines"),
+                bounded("size/L", 600, "ee9900", "301-600 changed lines"),
+                bounded("size/XL", 1200, "ee5500", "601-1200 changed lines"),
             ],
-            unbounded: label("size/XXL", "ee0000", "Over 1200 code lines"),
+            unbounded: label("size/XXL", "ee0000", "Over 1200 changed lines"),
         }
     }
 }

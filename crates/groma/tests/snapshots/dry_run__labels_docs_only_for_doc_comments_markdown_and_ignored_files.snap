@@ -144,7 +144,7 @@ exit code: 0
       {
         "name": "size/XS",
         "color": "009900",
-        "description": "Up to 25 code lines"
+        "description": "Up to 25 changed lines"
       },
       {
         "name": "docs-only",
@@ -153,7 +153,7 @@ exit code: 0
       }
     ],
     "size": {
-      "counted_lines": 0,
+      "counted_lines": 6,
       "label": "size/XS"
     },
     "findings": []
@@ -171,7 +171,7 @@ exit code: 0
           {
             "name": "size/XS",
             "color": "009900",
-            "description": "Up to 25 code lines"
+            "description": "Up to 25 changed lines"
           },
           {
             "name": "docs-only",
