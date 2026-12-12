@@ -48,6 +48,18 @@ impl PathClassifier {
             .map_or(PathCategory::Source, |(category, _)| *category)
     }
 
+    /// Whether a path can belong to a Cargo package.
+    ///
+    /// CI and documentation files describe the repository rather than a crate, so a change to
+    /// one is never reported as a change to the crate it happens to sit next to.
+    #[must_use]
+    pub fn claims_crate_area(&self, path: &Utf8Path) -> bool {
+        !matches!(
+            self.category(path),
+            PathCategory::Ci | PathCategory::Documentation
+        )
+    }
+
     #[must_use]
     pub fn is_ignored_for_size(&self, path: &Utf8Path) -> bool {
         self.ignored_for_size.is_match(path)

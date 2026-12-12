@@ -176,6 +176,9 @@ impl RevisionRangeAnalyzer {
                 .filter(|base_path| change.head_path() != Some(*base_path))
                 .map(|base_path| (&merge_base.id, base_path));
             for (revision, side_path) in head_side.into_iter().chain(base_side) {
+                if !self.path_classifier.claims_crate_area(side_path) {
+                    continue;
+                }
                 if let Some(area) = cargo_crate_areas
                     .area_of(vcs, revision, side_path)
                     .er(|()| change.clone())?

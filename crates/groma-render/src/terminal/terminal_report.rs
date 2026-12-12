@@ -383,6 +383,7 @@ fn comment_action(
         comment_marker,
         create_missing_labels: _,
         max_comment_bytes,
+        max_table_rows: _,
         show_logo: _,
     }: &PublishConfig,
 ) -> Vec<String> {

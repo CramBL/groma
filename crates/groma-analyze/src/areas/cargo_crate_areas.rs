@@ -49,7 +49,7 @@ impl CargoCrateAreas {
                 DirectoryManifest::Absent => {}
                 DirectoryManifest::WithoutPackage => return Ok(None),
                 DirectoryManifest::Package { crate_name } => {
-                    return Ok(Some(Area::Crate { crate_name }));
+                    return Ok(package_owns(directory, path).then_some(Area::Crate { crate_name }));
                 }
             }
         }
@@ -81,6 +81,31 @@ impl CargoCrateAreas {
             .insert(cache_key, directory_manifest.clone());
         Ok(directory_manifest)
     }
+}
+
+/// Whether `path` is part of the build or test surface of the package rooted at
+/// `package_directory`.
+///
+/// A package directory also holds files that belong to the repository rather than to the crate:
+/// CI workflows, scripts, documentation and root configuration. Cargo never builds those, so a
+/// change to one is not a change to the crate. Target paths declared explicitly in the manifest,
+/// such as a `[[bin]]` outside `src`, are not considered either.
+fn package_owns(package_directory: &Utf8Path, path: &Utf8Path) -> bool {
+    let Ok(relative_path) = path.strip_prefix(package_directory) else {
+        return false;
+    };
+    let relative_path = relative_path.as_str();
+    if ["src", "tests", "examples", "benches"]
+        .iter()
+        .any(|directory| {
+            relative_path
+                .strip_prefix(directory)
+                .is_some_and(|rest| rest.starts_with('/'))
+        })
+    {
+        return true;
+    }
+    matches!(relative_path, "Cargo.toml" | "build.rs")
 }
 
 fn package_name(manifest_path: &Utf8Path, manifest: &[u8]) -> Option<String> {

@@ -8,6 +8,13 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+### Changed
+
+- The table in the summary comment ranks its rows by changed lines and mixes crates with files: one row per crate, one row per file that belongs to no crate, and a single `N more …` row for everything beyond `publish.max_table_rows`.
+
+### Fixed
+
+- Files that are not part of a crate's build or test surface (CI workflows, documentation, scripts, root configuration) are no longer attributed to the crate whose directory they sit in, so a repository-level change no longer gets a `crate:<name>` label.
 ## [0.3.0] - 2026-12-12
 
 ### Added

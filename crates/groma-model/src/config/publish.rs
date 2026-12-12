@@ -4,6 +4,7 @@ use er::Er;
 use serde::Deserialize;
 
 const DEFAULT_MAX_COMMENT_BYTES: NonZeroUsize = NonZeroUsize::new(60_000).unwrap();
+const DEFAULT_MAX_TABLE_ROWS: NonZeroUsize = NonZeroUsize::new(10).unwrap();
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -11,6 +12,8 @@ pub struct PublishConfig {
     pub comment_marker: CommentMarker,
     pub create_missing_labels: bool,
     pub max_comment_bytes: NonZeroUsize,
+    /// Rows the change table shows before the rest is folded into a single row.
+    pub max_table_rows: NonZeroUsize,
     pub show_logo: bool,
 }
 
@@ -20,6 +23,7 @@ impl Default for PublishConfig {
             comment_marker: CommentMarker::built_in("<!-- groma:summary -->"),
             create_missing_labels: true,
             max_comment_bytes: DEFAULT_MAX_COMMENT_BYTES,
+            max_table_rows: DEFAULT_MAX_TABLE_ROWS,
             show_logo: true,
         }
     }

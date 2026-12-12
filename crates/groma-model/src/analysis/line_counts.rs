@@ -25,6 +25,23 @@ pub struct LineCounts {
     pub comment_or_blank: LineDelta,
 }
 
+impl LineCounts {
+    /// Added plus deleted lines across every kind.
+    #[must_use]
+    pub fn changed_lines(self) -> u32 {
+        let Self {
+            production,
+            test,
+            documentation,
+            comment_or_blank,
+        } = self;
+        [production, test, documentation, comment_or_blank]
+            .into_iter()
+            .map(|LineDelta { added, deleted }| added.saturating_add(deleted))
+            .fold(0, u32::saturating_add)
+    }
+}
+
 impl Add for LineDelta {
     type Output = Self;
 
