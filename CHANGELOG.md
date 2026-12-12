@@ -8,6 +8,8 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
 ### Changed
 
 - The summary comment's table ranks rows by changed lines, mixing crates with files and folding everything past `publish.max_table_rows` into one row.
