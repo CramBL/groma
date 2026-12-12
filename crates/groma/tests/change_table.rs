@@ -71,6 +71,87 @@ fn keeps_repository_level_files_out_of_the_crate_area() {
 }
 
 #[test]
+fn attributes_manifest_declared_targets_to_their_crate() {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository
+        .file(".groma.toml", "schema_version = 1\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+                build = "custom-build.rs"
+
+                [[bin]]
+                name = "widget-fuzz"
+                path = "fuzz_targets/parse_file.rs"
+                "#},
+        )
+        .file("src/lib.rs", "pub fn widget() {}\n")
+        .file("fuzz_targets/parse_file.rs", "fn main() {}\n")
+        .commit("base")
+        .checkout_new_branch("feature")
+        .file(
+            "fuzz_targets/parse_file.rs",
+            indoc! {r"
+                fn main() {
+                    widget();
+                }
+                "},
+        )
+        .file("custom-build.rs", "fn main() {}\n")
+        .file("fuzz_targets/helper.rs", "pub fn helper() {}\n")
+        .commit("change declared targets and add a sibling module");
+
+    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
+}
+
+#[test]
+fn attributes_single_table_and_test_targets_to_their_crate() {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository
+        .file(".groma.toml", "schema_version = 1\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+                build = false
+
+                [lib]
+                name = "widget"
+                path = "./library/widget.rs"
+
+                [[test]]
+                name = "smoke"
+                path = "harness/smoke.rs"
+                "#},
+        )
+        .file("library/widget.rs", "pub fn widget() {}\n")
+        .file("harness/smoke.rs", "#[test] fn smoke() {}\n")
+        .commit("base")
+        .checkout_new_branch("feature")
+        .file(
+            "library/widget.rs",
+            indoc! {r"
+                pub fn widget() {}
+                pub fn widget_two() {}
+                "},
+        )
+        .file(
+            "harness/smoke.rs",
+            indoc! {r"
+                #[test] fn smoke() {}
+                #[test] fn smoke_two() {}
+                "},
+        )
+        .file("harness/support.rs", "pub fn support() {}\n")
+        .commit("change declared lib and test targets, add a sibling module");
+
+    insta::assert_snapshot!(rendered_comment(&repository));
+}
+
+#[test]
 fn ranks_rows_by_changed_lines_and_folds_the_rest() {
     let repository = root_package_repository("schema_version = 1\n");
     for index in 1..=12 {

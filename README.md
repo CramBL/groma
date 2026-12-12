@@ -31,6 +31,7 @@ Example summary comment rendered on a pull request:
 ## Design
 
 - **Dual-revision AST parsing:** Both the base and head revisions of modified Rust files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
+- **Crate ownership:** a file belongs to a crate when it sits under the crate's `src/`, `tests/`, `examples/` or `benches/`, is its `Cargo.toml` or build script, or is a target path the crate's manifest declares.
 - **Ranked change table:** the summary comment lists one row per crate and one row per file that belongs to no crate, largest change first. Rows beyond `publish.max_table_rows` are folded into a single `N more …` row, and the total always covers every counted file.
 - **Every changed line counts:** the size tier counts production, test, documentation, comment/blank and CI lines alike; only binary files and paths matching `paths.ignore_for_size` stay out. CI lines are shown under Other rather than as production.
 - **Fork-safe two-phase execution:** Analysis runs with read-only permissions and emits only measured facts (`groma-analysis.json`). Publishing runs from the default branch with write permissions, verifies the commit SHA against GitHub, and recomputes labels and comment text from the trusted config.

@@ -17,6 +17,8 @@ The section for a version is used as the body of its GitHub release, so it has t
 ### Fixed
 
 - Repository-level files (CI, documentation, scripts, root configuration) no longer get a `crate:<name>` label.
+- Target paths declared in a crate's manifest, such as a `[[bin]]` outside `src`, count as that crate's files.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added
