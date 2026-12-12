@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::num::NonZeroUsize;
 
 use groma_model::{
     AnalyzedContent, Area, BodyMarker, CalloutSyntax, FileAnalysis, Finding, LabelName,
@@ -100,11 +101,35 @@ fn callout(callouts: CalloutSyntax, severity: Severity, lines: &[String]) -> Str
     }
 }
 
-pub(super) fn area_table(
+/// What a row of the change table stands for: a crate, aggregating every file it owns, or a
+/// single file that no crate owns.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum RowName {
+    Crate(String),
+    File(String),
+}
+
+impl RowName {
+    fn rendered(&self) -> String {
+        match self {
+            Self::Crate(label) => code_span(label),
+            Self::File(path) => code_span(path),
+        }
+    }
+}
+
+/// The changed lines per crate and per unattributed file, largest change first.
+///
+/// Only `max_rows` rows are listed; whatever is left is folded into a single row, so the table
+/// stays readable on a pull request that touches dozens of files. The total always covers every
+/// counted file, including the folded ones.
+pub(super) fn change_table(
     files: &[FileAnalysis],
     crate_label_prefix: &LabelPrefix,
+    max_rows: NonZeroUsize,
 ) -> Option<String> {
-    let mut rows: BTreeMap<Option<String>, LineCounts> = BTreeMap::new();
+    let mut rows: BTreeMap<RowName, LineCounts> = BTreeMap::new();
+    let mut total = LineCounts::default();
     for file in files.iter().filter(|file| !file.excluded_from_size) {
         let AnalyzedContent::Text {
             analyzer: _,
@@ -114,30 +139,39 @@ pub(super) fn area_table(
         else {
             continue;
         };
-        let row_names: Vec<Option<String>> = if file.areas.is_empty() {
-            vec![None]
-        } else {
-            file.areas
-                .iter()
-                .map(|area| match area {
-                    Area::Crate { crate_name } => {
-                        Some(format!("{}{crate_name}", crate_label_prefix.as_str()))
-                    }
-                })
-                .collect()
-        };
-        for row_name in row_names {
-            let row = rows.entry(row_name).or_default();
+        total = total + *line_counts;
+        if file.areas.is_empty() {
+            let row = rows
+                .entry(RowName::File(
+                    file.change.current_path().as_str().to_owned(),
+                ))
+                .or_default();
+            *row = *row + *line_counts;
+        }
+        for area in &file.areas {
+            let Area::Crate { crate_name } = area;
+            let row = rows
+                .entry(RowName::Crate(format!(
+                    "{}{crate_name}",
+                    crate_label_prefix.as_str()
+                )))
+                .or_default();
             *row = *row + *line_counts;
         }
     }
     if rows.is_empty() {
         return None;
     }
-    let total = rows
-        .values()
-        .copied()
-        .fold(LineCounts::default(), |total, counts| total + counts);
+
+    let mut rows: Vec<(RowName, LineCounts)> = rows.into_iter().collect();
+    rows.sort_by(|(left_name, left_counts), (right_name, right_counts)| {
+        right_counts
+            .changed_lines()
+            .cmp(&left_counts.changed_lines())
+            .then_with(|| left_name.cmp(right_name))
+    });
+    let (shown, folded) = rows.split_at(rows.len().min(max_rows.get()));
+
     let format_row = |name: String,
                       LineCounts {
                           production,
@@ -157,12 +191,17 @@ pub(super) fn area_table(
         "| | Prod | Tests | Docs | Other |".to_owned(),
         "|---|---:|---:|---:|---:|".to_owned(),
     ];
-    lines.extend(rows.into_iter().map(|(name, counts)| {
-        format_row(
-            name.map_or_else(|| "-".to_owned(), |name| code_span(&name)),
-            counts,
-        )
-    }));
+    lines.extend(
+        shown
+            .iter()
+            .map(|(name, counts)| format_row(name.rendered(), *counts)),
+    );
+    if !folded.is_empty() {
+        let folded_counts = folded
+            .iter()
+            .fold(LineCounts::default(), |total, (_, counts)| total + *counts);
+        lines.push(format_row(folded_label(folded), folded_counts));
+    }
     let LineCounts {
         production,
         test,
@@ -177,6 +216,31 @@ pub(super) fn area_table(
         line_delta(comment_or_blank)
     ));
     Some(lines.join("\n"))
+}
+
+/// Names the rows that did not fit, for example `_2 more crates, 5 more files_`.
+fn folded_label(folded: &[(RowName, LineCounts)]) -> String {
+    let crates = folded
+        .iter()
+        .filter(|(name, _)| matches!(name, RowName::Crate(_)))
+        .count();
+    let files = folded.len() - crates;
+    let mut parts = Vec::new();
+    if crates > 0 {
+        parts.push(more(crates, "crate"));
+    }
+    if files > 0 {
+        parts.push(more(files, "file"));
+    }
+    format!("_{}_", parts.join(", "))
+}
+
+fn more(count: usize, noun: &str) -> String {
+    if count == 1 {
+        format!("{count} more {noun}")
+    } else {
+        format!("{count} more {noun}s")
+    }
 }
 
 pub(super) fn excluded_from_size(files: &[FileAnalysis]) -> Option<String> {

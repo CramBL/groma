@@ -11,7 +11,7 @@ A CLI tool that analyzes Rust pull request diffs using tree-sitter and maintains
 
 `groma` reads the diff directly from git, classifies every added and deleted line of Rust code into production, test, documentation, or comment/blank lines, and derives:
 
-- **Labels:** touched workspace crates (`crate:<name>`), code-only size tiers (`size/XS`–`size/XXL`), single-category labels (`docs-only`, `tests-only`, `ci-only`), and `needs-tests` when production code changes without test changes.
+- **Labels:** touched workspace crates (`crate:<name>`, for the files a crate builds or tests), code-only size tiers (`size/XS`–`size/XXL`), single-category labels (`docs-only`, `tests-only`, `ci-only`), and `needs-tests` when production code changes without test changes.
 - **Summary comment:** a single comment updated in place on each push.
 
 Example summary comment rendered on a pull request:
@@ -22,8 +22,8 @@ Example summary comment rendered on a pull request:
 >
 > |                     |        Prod | Tests |        Docs |       Other |
 > | ------------------- | ----------: | ----: | ----------: | ----------: |
-> | -                   |           0 |     0 |     +2 / -0 |           0 |
 > | `crate:chunk-cache` |     +4 / -0 |     0 |     +1 / -0 |     +2 / -0 |
+> | `docs/guide.md`     |           0 |     0 |     +2 / -0 |           0 |
 > | **Total**           | **+4 / -0** | **0** | **+3 / -0** | **+2 / -0** |
 >
 > _Excluded from size calculation: `Cargo.lock`_
@@ -31,6 +31,7 @@ Example summary comment rendered on a pull request:
 ## Design
 
 - **Dual-revision AST parsing:** Both the base and head revisions of modified Rust files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
+- **Ranked change table:** the summary comment lists one row per crate and one row per file that belongs to no crate, largest change first. Rows beyond `publish.max_table_rows` are folded into a single `N more …` row, and the total always covers every counted file.
 - **Fork-safe two-phase execution:** Analysis runs with read-only permissions and emits only measured facts (`groma-analysis.json`). Publishing runs from the default branch with write permissions, verifies the commit SHA against GitHub, and recomputes labels and comment text from the trusted config.
 - **Stacked PR support:** Each PR in a stack is diffed against its parent branch rather than the default branch. Stale analysis runs from an older base or commit are skipped during publish.
 - **Idempotent updates:** Labels and the summary comment are only modified when their computed state changes. Labels outside `groma`'s configured set are never modified or removed.
@@ -184,6 +185,7 @@ severity = "warn"               # "warn" or "info"
 comment_marker = "<!-- groma:summary -->"
 create_missing_labels = true
 max_comment_bytes = 60000
+max_table_rows = 10
 show_logo = true
 ```
 

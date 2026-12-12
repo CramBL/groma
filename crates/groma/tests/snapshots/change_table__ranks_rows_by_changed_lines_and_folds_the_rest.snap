@@ -1,0 +1,26 @@
+---
+source: crates/groma/tests/change_table.rs
+expression: rendered_comment(&repository)
+---
+<!-- groma:summary -->
+
+> [!WARNING]
+> **Missing tests:** `+78 / -0` production lines changed with no test changes detected.
+> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.
+
+| | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `scripts/step-01.sh` | +12 / -0 | 0 | 0 | 0 |
+| `scripts/step-02.sh` | +11 / -0 | 0 | 0 | 0 |
+| `scripts/step-03.sh` | +10 / -0 | 0 | 0 | 0 |
+| `scripts/step-04.sh` | +9 / -0 | 0 | 0 | 0 |
+| `scripts/step-05.sh` | +8 / -0 | 0 | 0 | 0 |
+| `scripts/step-06.sh` | +7 / -0 | 0 | 0 | 0 |
+| `scripts/step-07.sh` | +6 / -0 | 0 | 0 | 0 |
+| `scripts/step-08.sh` | +5 / -0 | 0 | 0 | 0 |
+| `scripts/step-09.sh` | +4 / -0 | 0 | 0 | 0 |
+| `scripts/step-10.sh` | +3 / -0 | 0 | 0 | 0 |
+| _2 more files_ | +3 / -0 | 0 | 0 | 0 |
+| **Total** | **+78 / -0** | **0** | **0** | **0** |
+
+<a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>

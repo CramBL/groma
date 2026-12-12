@@ -1,0 +1,14 @@
+---
+source: crates/groma/tests/change_table.rs
+expression: rendered_comment(&repository)
+---
+<!-- groma:summary -->
+
+| | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `.github/workflows/ci.yml` | +7 / -0 | 0 | 0 | 0 |
+| `crate:alpha` | +4 / -0 | 0 | 0 | 0 |
+| _1 more crate, 1 more file_ | +6 / -0 | 0 | 0 | 0 |
+| **Total** | **+17 / -0** | **0** | **0** | **0** |
+
+<a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>

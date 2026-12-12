@@ -53,6 +53,7 @@ pub fn render_summary_comment(
                 comment_marker,
                 create_missing_labels: _,
                 max_comment_bytes,
+                max_table_rows,
                 show_logo,
             },
     } = config;
@@ -69,7 +70,7 @@ pub fn render_summary_comment(
         })
         .collect();
     sections.extend(
-        sections::area_table(files, crate_label_prefix)
+        sections::change_table(files, crate_label_prefix, *max_table_rows)
             .map(|table| (Importance::Supporting, table)),
     );
     sections.extend(sections::excluded_from_size(files).map(|line| (Importance::Supporting, line)));
