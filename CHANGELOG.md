@@ -8,6 +8,10 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+### Fixed
+
+- Parse notices only show up for syntax errors near the changed lines, not anywhere in the file.
+
 ## [0.4.0] - 2026-12-12
 
 ### Changed

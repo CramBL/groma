@@ -1,11 +1,17 @@
+use std::num::NonZeroU32;
+use std::ops::RangeInclusive;
+
 use groma_model::{AttributePath, LineKind, LineNumber};
 use tree_sitter::{Node, Parser};
 
 use super::test_attribute::{AttributeMeaning, attribute_meaning};
 
+/// Lines on either side of a syntax error whose classification tree-sitter's recovery may disturb.
+const SYNTAX_ERROR_REACH: u32 = 3;
+
 pub(super) struct ClassifiedSource {
     line_kinds: Vec<LineKind>,
-    pub(super) first_syntax_error: Option<LineNumber>,
+    syntax_errors: Vec<RangeInclusive<u32>>,
 }
 
 impl ClassifiedSource {
@@ -14,6 +20,25 @@ impl ClassifiedSource {
             .ok()
             .and_then(|row| self.line_kinds.get(row).copied())
             .unwrap_or(LineKind::CommentOrBlank)
+    }
+
+    pub(super) fn first_syntax_error_near(
+        &self,
+        changed_lines: &[LineNumber],
+    ) -> Option<LineNumber> {
+        self.syntax_errors
+            .iter()
+            .filter(|error| {
+                changed_lines.iter().any(|LineNumber(line)| {
+                    let line = line.get();
+                    line.saturating_add(SYNTAX_ERROR_REACH) >= *error.start()
+                        && line <= error.end().saturating_add(SYNTAX_ERROR_REACH)
+                })
+            })
+            .map(|error| *error.start())
+            .min()
+            .and_then(NonZeroU32::new)
+            .map(LineNumber)
     }
 }
 
@@ -33,7 +58,7 @@ struct SourceWalk<'source> {
     source: &'source [u8],
     test_attributes: &'source [AttributePath],
     rows: Vec<RowMarks>,
-    first_syntax_error_row: Option<usize>,
+    syntax_errors: Vec<RangeInclusive<u32>>,
 }
 
 pub(super) fn classify_rust_source(
@@ -51,7 +76,7 @@ pub(super) fn classify_rust_source(
         source,
         test_attributes,
         rows: vec![RowMarks::default(); row_count],
-        first_syntax_error_row: None,
+        syntax_errors: Vec::new(),
     };
     walk.visit(tree.root_node());
 
@@ -71,24 +96,19 @@ pub(super) fn classify_rust_source(
             },
         )
         .collect();
-    let first_syntax_error = walk
-        .first_syntax_error_row
-        .and_then(|row| u32::try_from(row).ok())
-        .map(|row| LineNumber(std::num::NonZeroU32::MIN.saturating_add(row)));
     Some(ClassifiedSource {
         line_kinds,
-        first_syntax_error,
+        syntax_errors: walk.syntax_errors,
     })
 }
 
 impl SourceWalk<'_> {
     fn visit(&mut self, node: Node<'_>) {
         if node.is_error() || node.is_missing() {
-            let row = node.start_position().row;
-            self.first_syntax_error_row = Some(
-                self.first_syntax_error_row
-                    .map_or(row, |first| first.min(row)),
-            );
+            let line =
+                |row: usize| u32::try_from(row).map_or(u32::MAX, |row| row.saturating_add(1));
+            self.syntax_errors
+                .push(line(node.start_position().row)..=line(last_row(node)));
         }
         match node.kind() {
             "line_comment" | "block_comment" => {
