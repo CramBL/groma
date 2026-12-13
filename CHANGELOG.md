@@ -8,6 +8,10 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+### Changed
+
+- Rust is parsed with `tree-sitter-rust-orchard`, which handles attributes on struct pattern fields and tuple elements.
+
 ### Fixed
 
 - Parse notices only show up for syntax errors near the changed lines, not anywhere in the file.
