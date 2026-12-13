@@ -25,10 +25,10 @@ impl RustTreeSitterAnalyzer {
         side: RevisionSide,
         path_category: PathCategory,
         source: SourceLines<'_>,
-        has_changed_lines: bool,
+        changed_lines: &[LineNumber],
         parse_notices: &mut Vec<ParseNotice>,
     ) -> Option<ClassifiedSource> {
-        if !has_changed_lines
+        if changed_lines.is_empty()
             || matches!(
                 path_category,
                 PathCategory::Test | PathCategory::Documentation
@@ -45,7 +45,7 @@ impl RustTreeSitterAnalyzer {
             });
             return None;
         };
-        if let Some(line_number) = classified.first_syntax_error {
+        if let Some(line_number) = classified.first_syntax_error_near(changed_lines) {
             parse_notices.push(ParseNotice {
                 side,
                 message: format!(
@@ -94,14 +94,14 @@ impl FileAnalyzer for RustTreeSitterAnalyzer {
             RevisionSide::Base,
             base_category,
             base_source,
-            !deleted_base_lines.is_empty(),
+            deleted_base_lines,
             &mut parse_notices,
         );
         let head = self.classify_side(
             RevisionSide::Head,
             head_category,
             head_source,
-            !added_head_lines.is_empty(),
+            added_head_lines,
             &mut parse_notices,
         );
         let line_kind = |path_category: PathCategory,

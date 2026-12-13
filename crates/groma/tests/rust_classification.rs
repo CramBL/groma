@@ -175,3 +175,54 @@ fn matches_multi_segment_test_attributes_only_by_their_full_path() {
             .json_pretty("/report/files")
     );
 }
+
+const CFG_FIELD_PATTERN: &str = indoc! {r#"
+    pub fn destructure(settings: Settings) -> u32 {
+        let Settings {
+            width,
+            #[cfg(feature = "height")]
+            height,
+        } = settings;
+        width
+    }
+
+    pub fn first() -> u32 {
+        1
+    }
+
+    pub fn second() -> u32 {
+        2
+    }
+
+    pub fn third() -> u32 {
+        3
+    }
+"#};
+
+fn parse_notices_after_replacing(from: &str, to: &str) -> String {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository
+        .file(".groma.toml", "schema_version = 1\n")
+        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file("src/lib.rs", CFG_FIELD_PATTERN)
+        .commit("base")
+        .checkout_new_branch("feature")
+        .file("src/lib.rs", CFG_FIELD_PATTERN.replace(from, to))
+        .commit("change");
+    repository
+        .groma(["dry-run", "--format", "json"])
+        .json_pretty("/report/files/0/content/parse_notices")
+}
+
+#[test]
+fn ignores_syntax_errors_far_from_the_changed_lines() {
+    assert_eq!(parse_notices_after_replacing("    3\n", "    4\n"), "[]");
+}
+
+#[test]
+fn reports_syntax_errors_near_the_changed_lines() {
+    insta::assert_snapshot!(parse_notices_after_replacing(
+        "    width\n",
+        "    width + 1\n"
+    ));
+}
