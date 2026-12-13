@@ -19,7 +19,8 @@ impl FallbackPathAnalyzer {
             PathCategory::Source
             | PathCategory::Ci
             | PathCategory::Example
-            | PathCategory::Bench => {
+            | PathCategory::Bench
+            | PathCategory::Tooling => {
                 if source.is_blank(line_number) {
                     LineKind::CommentOrBlank
                 } else {

@@ -86,7 +86,8 @@ fn line_totals_for_missing_tests(files: &[FileAnalysis]) -> LineCounts {
                     | PathCategory::Documentation
                     | PathCategory::Ci
                     | PathCategory::Example
-                    | PathCategory::Bench => LineDelta::default(),
+                    | PathCategory::Bench
+                    | PathCategory::Tooling => LineDelta::default(),
                 };
                 total
                     + LineCounts {

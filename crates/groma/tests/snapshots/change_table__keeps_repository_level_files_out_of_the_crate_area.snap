@@ -1,5 +1,6 @@
 ---
 source: crates/groma/tests/change_table.rs
+assertion_line: 70
 expression: output
 ---
 exit code: 0
@@ -88,7 +89,7 @@ exit code: 0
           "kind": "added",
           "head_path": "scripts/release.sh"
         },
-        "path_category": "source",
+        "path_category": "tooling",
         "areas": [],
         "excluded_from_size": false,
         "content": {
@@ -153,7 +154,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `.github/workflows/ci.yml` | 0 | 0 | 0 | +7 / -0 |\n| `docs/guide.md` | 0 | 0 | +3 / -0 | 0 |\n| `scripts/release.sh` | +3 / -0 | 0 | 0 | 0 |\n| **Total** | **+3 / -0** | **0** | **+3 / -0** | **+7 / -0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `.github/workflows/ci.yml` | 0 | 0 | 0 | +7 / -0 |\n| `docs/guide.md` | 0 | 0 | +3 / -0 | 0 |\n| `scripts/release.sh` | 0 | 0 | 0 | +3 / -0 |\n| **Total** | **0** | **0** | **+3 / -0** | **+10 / -0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

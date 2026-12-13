@@ -1,6 +1,7 @@
 ---
 source: crates/groma/tests/validate_config.rs
-expression: "run_groma(&repository, \"crates/some-crate\", &[\"validate-config\"])"
+assertion_line: 57
+expression: "repository.groma_in(\"crates/some-crate\", [\"validate-config\"])"
 ---
 exit code: 0
 --- stdout
@@ -16,6 +17,7 @@ Managed labels:
   docs-only
   tests-only
   ci-only
+  tooling-only
   needs-tests
   crate:<crate name>  #1d76db  one per crate in the Cargo workspace
 --- stderr

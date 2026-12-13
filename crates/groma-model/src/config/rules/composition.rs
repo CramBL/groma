@@ -9,6 +9,7 @@ pub struct CompositionRule {
     pub docs_only_label: LabelName,
     pub tests_only_label: LabelName,
     pub ci_only_label: LabelName,
+    pub tooling_only_label: LabelName,
 }
 
 impl Default for CompositionRule {
@@ -18,6 +19,7 @@ impl Default for CompositionRule {
             docs_only_label: LabelName::built_in("docs-only"),
             tests_only_label: LabelName::built_in("tests-only"),
             ci_only_label: LabelName::built_in("ci-only"),
+            tooling_only_label: LabelName::built_in("tooling-only"),
         }
     }
 }

@@ -1,5 +1,6 @@
 ---
 source: crates/groma/tests/line_counting.rs
+assertion_line: 39
 expression: "repository.groma([\"dry-run\"])"
 ---
 exit code: 0
@@ -13,7 +14,7 @@ Dialect: github
 [Analysis Summary]
 Files changed: 1
 Areas touched: (none)
-Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +7 / -0 ci | +0 / -0 comments/blank
+Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +7 / -0 ci | +0 / -0 tooling | +0 / -0 comments/blank
 Effective size: 7 changed lines -> size/XS
 
 [Planned Label Actions]

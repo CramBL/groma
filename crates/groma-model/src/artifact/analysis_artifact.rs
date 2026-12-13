@@ -14,6 +14,8 @@ pub struct AnalysisArtifact {
 #[serde(try_from = "u32", into = "u32")]
 pub enum ArtifactSchemaVersion {
     V1,
+    /// Adds the `tooling` path category.
+    V2,
 }
 
 #[derive(Er)]
@@ -28,9 +30,10 @@ impl TryFrom<u32> for ArtifactSchemaVersion {
     fn try_from(schema_version: u32) -> Result<Self, Self::Error> {
         match schema_version {
             1 => Ok(Self::V1),
+            2 => Ok(Self::V2),
             _ => Err(UnsupportedArtifactSchemaVersionError::new(
                 schema_version,
-                &[1],
+                &[1, 2],
             )),
         }
     }
@@ -40,6 +43,7 @@ impl From<ArtifactSchemaVersion> for u32 {
     fn from(schema_version: ArtifactSchemaVersion) -> Self {
         match schema_version {
             ArtifactSchemaVersion::V1 => 1,
+            ArtifactSchemaVersion::V2 => 2,
         }
     }
 }

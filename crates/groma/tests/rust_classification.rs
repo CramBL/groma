@@ -199,7 +199,13 @@ fn parse_notices_after_replacing(from: &str, to: &str) -> String {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", "schema_version = 1\n")
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+                "#},
+        )
         .file("src/lib.rs", BROKEN_SOURCE)
         .commit("base")
         .checkout_new_branch("feature")
@@ -228,7 +234,13 @@ fn classifies_attributes_on_fields_arms_and_elements() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", "schema_version = 1\n")
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+                "#},
+        )
         .file("src/lib.rs", "pub fn widget() {}\n")
         .commit("base")
         .checkout_new_branch("feature")

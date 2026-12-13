@@ -1,9 +1,10 @@
 ---
 source: crates/groma/tests/analyze.rs
+assertion_line: 42
 expression: "repository.read_normalized_file(\"out/analysis.json\")"
 ---
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "review_number": 42,
   "report": {
     "generated_at": "[timestamp]",

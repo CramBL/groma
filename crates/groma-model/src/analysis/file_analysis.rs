@@ -36,6 +36,7 @@ pub enum PathCategory {
     Ci,
     Example,
     Bench,
+    Tooling,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]

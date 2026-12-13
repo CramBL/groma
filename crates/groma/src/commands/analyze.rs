@@ -51,7 +51,7 @@ pub(crate) fn analyze(
     let summary = summary_line(&report, &output);
     write_artifact(
         &AnalysisArtifact {
-            schema_version: ArtifactSchemaVersion::V1,
+            schema_version: ArtifactSchemaVersion::V2,
             review_number: review_number.map(ReviewNumber),
             report,
         },

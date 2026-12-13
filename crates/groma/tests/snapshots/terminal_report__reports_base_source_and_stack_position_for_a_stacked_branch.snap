@@ -1,5 +1,6 @@
 ---
 source: crates/groma/tests/terminal_report.rs
+assertion_line: 87
 expression: "repository.groma([\"dry-run\", \"--forge-dialect\", \"gitlab\"])"
 ---
 exit code: 0
@@ -14,7 +15,7 @@ Dialect: gitlab
 [Analysis Summary]
 Files changed: 1
 Areas touched: (none)
-Lines changed: +1 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 ci | +0 / -0 comments/blank
+Lines changed: +1 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 ci | +0 / -0 tooling | +0 / -0 comments/blank
 Effective size: 1 changed line -> size/XS
 
 [Planned Label Actions]

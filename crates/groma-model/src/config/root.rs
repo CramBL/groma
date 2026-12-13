@@ -75,9 +75,18 @@ impl Config {
             docs_only_label,
             tests_only_label,
             ci_only_label,
+            tooling_only_label,
         } = composition;
         if *enabled {
-            labels.extend([docs_only_label, tests_only_label, ci_only_label].map(unstyled));
+            labels.extend(
+                [
+                    docs_only_label,
+                    tests_only_label,
+                    ci_only_label,
+                    tooling_only_label,
+                ]
+                .map(unstyled),
+            );
         }
 
         let MissingTestsRule {

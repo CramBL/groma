@@ -161,7 +161,7 @@ fn ranks_rows_by_changed_lines_and_folds_the_rest() {
             writeln!(content, "echo \"step {index} line {line}\"")
                 .expect("writing to a String cannot fail");
         }
-        repository.file(&format!("scripts/step-{index:02}.sh"), content);
+        repository.file(&format!("bin/step-{index:02}.sh"), content);
     }
     repository.commit("add twelve scripts");
 

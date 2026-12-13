@@ -8,11 +8,16 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+### Added
+
+- Root `scripts/` is now tooling instead of production: shown under Other, never `needs-tests`, and labeled `tooling-only` on its own. Extend it with `paths.tooling`.
+
 ### Changed
 
 - Rust is parsed with `tree-sitter-rust-orchard`, which handles attributes on struct pattern fields and tuple elements.
 - Release binaries are built with LTO and stripped, roughly halving their size.
 - The minimum supported Rust version is now 1.95, the lowest that builds groma and its dependencies.
+- Analysis artifacts are now schema version 2, so an older `groma publish` refuses them with a clear error. Use the same groma version for analyze and publish.
 
 ### Fixed
 
