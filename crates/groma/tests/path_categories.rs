@@ -74,6 +74,17 @@ fn outcome(repository: &TestRepository) -> Option<String> {
     Some(lines.join("\n"))
 }
 
+/// The `Lines changed:` line of a plain dry run.
+fn lines_changed(repository: &TestRepository) -> Option<String> {
+    let output = repository
+        .groma(["dry-run", "--color", "never"])
+        .to_string();
+    output
+        .lines()
+        .find(|line| line.starts_with("Lines changed:"))
+        .map(str::to_owned)
+}
+
 #[test]
 fn labels_script_only_changes_tooling_only_without_needing_tests() {
     let repository = repository("schema_version = 1\n");
@@ -95,14 +106,7 @@ fn reports_tooling_lines_outside_production() {
         .file("scripts/release.sh", script(2))
         .commit("add release script");
 
-    let output = repository
-        .groma(["dry-run", "--color", "never"])
-        .to_string();
-    let summary = output
-        .lines()
-        .find(|line| line.starts_with("Lines changed:"))
-        .expect("a line summary");
-    insta::assert_snapshot!(summary, @"Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 ci | +3 / -0 tooling | +0 / -0 comments/blank");
+    insta::assert_snapshot!(lines_changed(&repository).expect("a line summary"), @"Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +3 / -0 tooling | +0 / -0 comments/blank");
 }
 
 #[test]
@@ -159,6 +163,87 @@ fn attributes_configured_tooling_to_the_crate_it_belongs_to() {
     xtask/src/main.rs: tooling ["xtask"]
     scripts/release.sh: source []
     labels: ["crate:xtask", "size/XS"]
+    findings: []
+    "#);
+}
+
+fn rust_lines(line_count: usize) -> String {
+    let mut lines: Vec<String> = (0..line_count)
+        .map(|index| format!("fn step_{index}() {{}}"))
+        .collect();
+    lines.push(String::new());
+    lines.join("\n")
+}
+
+#[test]
+fn classifies_a_crates_own_examples_and_benches_without_needing_tests() {
+    let repository = repository("schema_version = 1\n");
+    repository
+        .file("crates/alpha/examples/demo.rs", rust_lines(20))
+        .file("crates/alpha/benches/throughput.rs", rust_lines(20))
+        .commit("add an example and a bench");
+
+    insta::assert_snapshot!(outcome(&repository).expect("a dry run report"), @r#"
+    crates/alpha/benches/throughput.rs: bench ["alpha"]
+    crates/alpha/examples/demo.rs: example ["alpha"]
+    labels: ["crate:alpha", "size/S"]
+    findings: []
+    "#);
+}
+
+#[test]
+fn reports_example_and_bench_lines_outside_production() {
+    let repository = repository("schema_version = 1\n");
+    repository
+        .file("crates/alpha/examples/demo.rs", rust_lines(2))
+        .file("crates/alpha/benches/throughput.rs", rust_lines(3))
+        .commit("add an example and a bench");
+
+    insta::assert_snapshot!(lines_changed(&repository).expect("a line summary"), @"Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +2 / -0 examples | +3 / -0 benches | +0 / -0 comments/blank");
+}
+
+#[test]
+fn keeps_an_examples_module_as_source() {
+    let repository = repository("schema_version = 1\n");
+    repository
+        .file("crates/alpha/src/examples/mod.rs", "pub fn run() {}\n")
+        .commit("add an examples module");
+
+    insta::assert_snapshot!(outcome(&repository).expect("a dry run report"), @r#"
+    crates/alpha/src/examples/mod.rs: source ["alpha"]
+    labels: ["crate:alpha", "size/XS"]
+    findings: []
+    "#);
+}
+
+#[test]
+fn classifies_declared_example_and_bench_targets_wherever_they_live() {
+    let repository = repository("schema_version = 1\n");
+    repository
+        .file(
+            "crates/alpha/Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "alpha"
+
+                [[example]]
+                name = "demo"
+                path = "demos/demo.rs"
+
+                [[bench]]
+                name = "throughput"
+                path = "perf/throughput.rs"
+                "#},
+        )
+        .file("crates/alpha/demos/demo.rs", "fn main() {}\n")
+        .file("crates/alpha/perf/throughput.rs", "fn main() {}\n")
+        .commit("declare an example and a bench");
+
+    insta::assert_snapshot!(outcome(&repository).expect("a dry run report"), @r#"
+    crates/alpha/Cargo.toml: source ["alpha"]
+    crates/alpha/demos/demo.rs: example ["alpha"]
+    crates/alpha/perf/throughput.rs: bench ["alpha"]
+    labels: ["crate:alpha", "size/XS"]
     findings: []
     "#);
 }

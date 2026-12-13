@@ -14,7 +14,7 @@ Dialect: github
 [Analysis Summary]
 Files changed: 3 (1 excluded from size: Cargo.lock)
 Areas touched: crate:chunk-cache
-Lines changed: +4 / -0 prod | +0 / -0 tests | +3 / -0 docs | +0 / -0 ci | +0 / -0 tooling | +2 / -0 comments/blank
+Lines changed: +4 / -0 prod | +0 / -0 tests | +3 / -0 docs | +2 / -0 comments/blank
 Effective size: 9 changed lines -> size/XS
 
 [Planned Label Actions]

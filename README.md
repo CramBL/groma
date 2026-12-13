@@ -38,9 +38,9 @@ Example summary comment rendered on a pull request:
 ## Design
 
 - **Dual-revision AST parsing:** Both the base and head revisions of modified Rust files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
-- **Crate ownership:** a file belongs to a crate when it sits under the crate's `src/`, `tests/`, `examples/` or `benches/`, is its `Cargo.toml` or build script, or is a target path the crate's manifest declares.
+- **Crate ownership:** a file belongs to a crate when it sits under the crate's `src/`, `tests/`, `examples/` or `benches/`, is its `Cargo.toml` or build script, or is a target path the crate's manifest declares. Files under a crate's `examples/` or `benches/`, and declared `[[example]]` and `[[bench]]` targets, count as that crate's examples and benches.
 - **Ranked change table:** the summary comment lists one row per crate and one row per file that belongs to no crate, largest change first. Rows beyond `publish.max_table_rows` are folded into a single `N more …` row, and the total always covers every counted file.
-- **Every changed line counts:** the size tier counts production, test, documentation, comment/blank, CI and tooling lines alike; only binary files and paths matching `paths.ignore_for_size` stay out. CI and tooling lines are shown under Other rather than as production.
+- **Every changed line counts:** the size tier counts production, test, documentation, comment/blank, CI, tooling, example and bench lines alike; only binary files and paths matching `paths.ignore_for_size` stay out. CI, tooling, example and bench lines are shown under Other rather than as production, and never trigger `needs-tests`.
 - **Repository tooling:** files matching `paths.tooling` (the root `scripts/` directory by default) are neither production nor tests. They never trigger `needs-tests`, and a pull request that only changes them gets `tooling-only`. Add your own conventions, such as `tools/**` or `xtask/**`; a tooling file inside a crate still counts toward that crate.
 - **Fork-safe two-phase execution:** Analysis runs with read-only permissions and emits only measured facts (`groma-analysis.json`). Publishing runs from the default branch with write permissions, verifies the commit SHA against GitHub, and recomputes labels and comment text from the trusted config.
 - **Stacked PR support:** Each PR in a stack is diffed against its parent branch rather than the default branch. Stale analysis runs from an older base or commit are skipped during publish.
@@ -141,7 +141,7 @@ Common options and environment variables:
 
 Only keys that differ from defaults need to be specified in `.groma.toml`.
 
-- Size labels count every changed line: production, test, documentation, comment/blank, CI and tooling. Binary files and paths matching `paths.ignore_for_size` are excluded.
+- Size labels count every changed line: production, test, documentation, comment/blank, CI, tooling, examples and benches. Binary files and paths matching `paths.ignore_for_size` are excluded.
 - Unknown keys and invalid values are rejected during config parsing, with line and column diagnostics where applicable.
 
 <details>
@@ -160,8 +160,8 @@ ignore_for_size = ["**/Cargo.lock"]
 tests = ["**/tests/**", "**/tests.rs"]
 docs = ["docs/**", "**/*.md"]
 ci = [".github/**", ".gitlab-ci.yml", ".forgejo/**"]
-examples = ["examples/**"]
-benches = ["benches/**"]
+examples = ["examples/**"]      # plus every crate's own examples, found through Cargo
+benches = ["benches/**"]        # plus every crate's own benches, found through Cargo
 tooling = ["scripts/**"]
 
 [rust]

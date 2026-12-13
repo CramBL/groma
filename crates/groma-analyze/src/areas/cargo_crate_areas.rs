@@ -17,8 +17,22 @@ enum DirectoryManifest {
     WithoutPackage,
     Package {
         crate_name: String,
-        declared_target_paths: Vec<Utf8PathBuf>,
+        declared_targets: Vec<(Utf8PathBuf, CrateTarget)>,
     },
+}
+
+/// What a file owned by a crate is to Cargo.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CrateTarget {
+    Example,
+    Bench,
+    Other,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CrateFile {
+    pub area: Area,
+    pub target: CrateTarget,
 }
 
 #[derive(Er)]
@@ -98,7 +112,7 @@ impl TargetList {
 }
 
 impl DeclaredTargets {
-    fn paths(&self) -> Vec<Utf8PathBuf> {
+    fn paths(&self) -> Vec<(Utf8PathBuf, CrateTarget)> {
         let Self {
             package,
             lib,
@@ -111,25 +125,41 @@ impl DeclaredTargets {
             Some(BuildScript::Path(path)) => Some(path.as_str()),
             Some(BuildScript::Disabled(_)) | None => None,
         };
-        let targets = [lib, bin, example, test, bench]
-            .into_iter()
-            .flat_map(TargetList::targets)
-            .filter_map(|DeclaredTarget { path }| path.as_deref());
+        let targets = [
+            (lib, CrateTarget::Other),
+            (bin, CrateTarget::Other),
+            (example, CrateTarget::Example),
+            (test, CrateTarget::Other),
+            (bench, CrateTarget::Bench),
+        ]
+        .into_iter()
+        .flat_map(|(list, target)| {
+            list.targets()
+                .iter()
+                .filter_map(move |DeclaredTarget { path }| Some((path.as_deref()?, target)))
+        });
         build_script
+            .map(|path| (path, CrateTarget::Other))
             .into_iter()
             .chain(targets)
-            .map(|path| Utf8PathBuf::from(path.trim_start_matches("./").to_owned()))
+            .map(|(path, target)| {
+                (
+                    Utf8PathBuf::from(path.trim_start_matches("./").to_owned()),
+                    target,
+                )
+            })
             .collect()
     }
 }
 
 impl CargoCrateAreas {
-    pub fn area_of(
+    /// The crate that owns `path` and what the file is to Cargo, or `None` when no crate owns it.
+    pub fn crate_file(
         &mut self,
         vcs: &impl VcsProvider,
         revision: &RevisionId,
         path: &Utf8Path,
-    ) -> ErResult<Option<Area>, ResolveCrateAreaError> {
+    ) -> ErResult<Option<CrateFile>, ResolveCrateAreaError> {
         for directory in path.ancestors().skip(1) {
             match self
                 .directory_manifest(vcs, revision, directory)
@@ -139,10 +169,14 @@ impl CargoCrateAreas {
                 DirectoryManifest::WithoutPackage => return Ok(None),
                 DirectoryManifest::Package {
                     crate_name,
-                    declared_target_paths,
+                    declared_targets,
                 } => {
-                    return Ok(package_owns(directory, path, &declared_target_paths)
-                        .then_some(Area::Crate { crate_name }));
+                    return Ok(
+                        owned_target(directory, path, &declared_targets).map(|target| CrateFile {
+                            area: Area::Crate { crate_name },
+                            target,
+                        }),
+                    );
                 }
             }
         }
@@ -169,7 +203,7 @@ impl CargoCrateAreas {
                 None => DirectoryManifest::WithoutPackage,
                 Some(crate_name) => DirectoryManifest::Package {
                     crate_name,
-                    declared_target_paths: declared_target_paths(&manifest_path, &manifest),
+                    declared_targets: declared_targets(&manifest_path, &manifest),
                 },
             },
         };
@@ -179,38 +213,41 @@ impl CargoCrateAreas {
     }
 }
 
-/// Whether `path` is part of the build or test surface of the package rooted at
-/// `package_directory`.
+/// What `path` is to the package rooted at `package_directory`, or `None` when the package does
+/// not build or test it.
 ///
 /// A package directory also holds files that belong to the repository rather than to the crate:
 /// CI workflows, scripts, documentation and root configuration. Cargo never builds those, so a
 /// change to one is not a change to the crate. A file the manifest declares as a target is part
 /// of the crate wherever it lives; only that file counts, not the rest of its directory.
-fn package_owns(
+fn owned_target(
     package_directory: &Utf8Path,
     path: &Utf8Path,
-    declared_target_paths: &[Utf8PathBuf],
-) -> bool {
-    let Ok(relative_path) = path.strip_prefix(package_directory) else {
-        return false;
-    };
-    let relative_path = relative_path.as_str();
-    if ["src", "tests", "examples", "benches"]
+    declared_targets: &[(Utf8PathBuf, CrateTarget)],
+) -> Option<CrateTarget> {
+    let relative_path = path.strip_prefix(package_directory).ok()?.as_str();
+    if let Some((_, target)) = declared_targets
         .iter()
-        .any(|directory| {
-            relative_path
-                .strip_prefix(directory)
-                .is_some_and(|rest| rest.starts_with('/'))
-        })
+        .find(|(declared, _)| declared.as_str() == relative_path)
     {
-        return true;
+        return Some(*target);
     }
-    if matches!(relative_path, "Cargo.toml" | "build.rs") {
-        return true;
-    }
-    declared_target_paths
-        .iter()
-        .any(|declared| declared.as_str() == relative_path)
+    let directory_target = [
+        ("src", CrateTarget::Other),
+        ("tests", CrateTarget::Other),
+        ("examples", CrateTarget::Example),
+        ("benches", CrateTarget::Bench),
+    ]
+    .into_iter()
+    .find(|(directory, _)| {
+        relative_path
+            .strip_prefix(directory)
+            .is_some_and(|rest| rest.starts_with('/'))
+    })
+    .map(|(_, target)| target);
+    directory_target.or_else(|| {
+        matches!(relative_path, "Cargo.toml" | "build.rs").then_some(CrateTarget::Other)
+    })
 }
 
 fn package_name(manifest_path: &Utf8Path, manifest: &[u8]) -> Option<String> {
@@ -226,7 +263,7 @@ fn package_name(manifest_path: &Utf8Path, manifest: &[u8]) -> Option<String> {
 
 /// The target paths the manifest declares. An unreadable target section costs the declared paths
 /// but not the crate itself, which `package_name` reads on its own.
-fn declared_target_paths(manifest_path: &Utf8Path, manifest: &[u8]) -> Vec<Utf8PathBuf> {
+fn declared_targets(manifest_path: &Utf8Path, manifest: &[u8]) -> Vec<(Utf8PathBuf, CrateTarget)> {
     let parsed = str::from_utf8(manifest)
         .ok()
         .and_then(|manifest| toml::from_str::<DeclaredTargets>(manifest).ok());

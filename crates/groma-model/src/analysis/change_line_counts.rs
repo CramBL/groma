@@ -4,8 +4,8 @@ use super::{LineCounts, LineDelta, PathCategory};
 
 /// Line counts grouped the way reports show them.
 ///
-/// The production lines of CI and tooling files are not production code, so they are reported
-/// under `ci` and `tooling` instead. They still count as changed lines.
+/// The production lines of CI, tooling, example and bench files are not production code, so they
+/// are reported in their own buckets instead. They still count as changed lines.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ChangeLineCounts {
     pub production: LineDelta,
@@ -13,6 +13,8 @@ pub struct ChangeLineCounts {
     pub documentation: LineDelta,
     pub ci: LineDelta,
     pub tooling: LineDelta,
+    pub examples: LineDelta,
+    pub benches: LineDelta,
     pub comment_or_blank: LineDelta,
 }
 
@@ -26,35 +28,34 @@ impl ChangeLineCounts {
             documentation,
             comment_or_blank,
         } = line_counts;
-        let none = LineDelta::default();
-        let (production, ci, tooling) = match path_category {
-            PathCategory::Ci => (none, production, none),
-            PathCategory::Tooling => (none, none, production),
-            PathCategory::Source
-            | PathCategory::Test
-            | PathCategory::Documentation
-            | PathCategory::Example
-            | PathCategory::Bench => (production, none, none),
-        };
-        Self {
-            production,
+        let mut counts = Self {
             test,
             documentation,
-            ci,
-            tooling,
             comment_or_blank,
-        }
+            ..Self::default()
+        };
+        let production_bucket = match path_category {
+            PathCategory::Ci => &mut counts.ci,
+            PathCategory::Tooling => &mut counts.tooling,
+            PathCategory::Example => &mut counts.examples,
+            PathCategory::Bench => &mut counts.benches,
+            PathCategory::Source | PathCategory::Test | PathCategory::Documentation => {
+                &mut counts.production
+            }
+        };
+        *production_bucket = production;
+        counts
     }
 
-    /// Added plus deleted lines across every bucket.
-    #[must_use]
-    pub fn changed_lines(self) -> u32 {
+    fn buckets(self) -> [LineDelta; 8] {
         let Self {
             production,
             test,
             documentation,
             ci,
             tooling,
+            examples,
+            benches,
             comment_or_blank,
         } = self;
         [
@@ -63,18 +64,36 @@ impl ChangeLineCounts {
             documentation,
             ci,
             tooling,
+            examples,
+            benches,
             comment_or_blank,
         ]
-        .into_iter()
-        .map(|LineDelta { added, deleted }| added.saturating_add(deleted))
-        .fold(0, u32::saturating_add)
     }
 
-    /// Everything that is neither production, test nor documentation: comments, blank lines, CI
-    /// and tooling.
+    /// Added plus deleted lines across every bucket.
+    #[must_use]
+    pub fn changed_lines(self) -> u32 {
+        self.buckets()
+            .into_iter()
+            .map(|LineDelta { added, deleted }| added.saturating_add(deleted))
+            .fold(0, u32::saturating_add)
+    }
+
+    /// Everything that is neither production, test nor documentation: comments, blank lines, CI,
+    /// tooling, examples and benches.
     #[must_use]
     pub fn other(self) -> LineDelta {
-        self.comment_or_blank + self.ci + self.tooling
+        let Self {
+            production: _,
+            test: _,
+            documentation: _,
+            ci,
+            tooling,
+            examples,
+            benches,
+            comment_or_blank,
+        } = self;
+        comment_or_blank + ci + tooling + examples + benches
     }
 }
 
@@ -82,29 +101,29 @@ impl Add for ChangeLineCounts {
     type Output = Self;
 
     fn add(self, other: Self) -> Self {
-        let Self {
+        let mut sums = self.buckets();
+        for (sum, other) in sums.iter_mut().zip(other.buckets()) {
+            *sum = *sum + other;
+        }
+        let [
             production,
             test,
             documentation,
             ci,
             tooling,
+            examples,
+            benches,
             comment_or_blank,
-        } = self;
-        let Self {
-            production: other_production,
-            test: other_test,
-            documentation: other_documentation,
-            ci: other_ci,
-            tooling: other_tooling,
-            comment_or_blank: other_comment_or_blank,
-        } = other;
+        ] = sums;
         Self {
-            production: production + other_production,
-            test: test + other_test,
-            documentation: documentation + other_documentation,
-            ci: ci + other_ci,
-            tooling: tooling + other_tooling,
-            comment_or_blank: comment_or_blank + other_comment_or_blank,
+            production,
+            test,
+            documentation,
+            ci,
+            tooling,
+            examples,
+            benches,
+            comment_or_blank,
         }
     }
 }

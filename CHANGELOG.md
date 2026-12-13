@@ -23,6 +23,7 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ### Fixed
 
+- A crate's own examples and benches, and declared `[[example]]` and `[[bench]]` targets, no longer count as production or trigger `needs-tests`. Example and bench lines are shown under Other.
 - Parse notices only show up for syntax errors near the changed lines, not anywhere in the file.
 
 ## [0.4.0] - 2026-12-12
