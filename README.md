@@ -5,6 +5,13 @@
   <img alt="groma" src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo.svg">
 </picture>
 <p><strong>groma: AST-aware PR summaries and smart labels for Rust repositories.</strong></p>
+<p>
+  <a href="https://crates.io/crates/groma"><img alt="crates.io" src="https://img.shields.io/crates/v/groma"></a>
+  <a href="https://github.com/CramBL/groma/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/CramBL/groma/total"></a>
+  <a href="https://github.com/CramBL/groma/actions/workflows/ci.yml?query=branch%3Atrunk"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/CramBL/groma/ci.yml?branch=trunk&label=CI"></a>
+  <a href="#license"><img alt="License" src="https://img.shields.io/crates/l/groma"></a>
+  <a href="https://github.com/CramBL/groma/blob/trunk/Cargo.toml"><img alt="MSRV" src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2FCramBL%2Fgroma%2Ftrunk%2FCargo.toml&query=%24.workspace.package%5B%27rust-version%27%5D&label=MSRV&color=blue"></a>
+</p>
 </div>
 
 A CLI tool that analyzes Rust pull request diffs using tree-sitter and maintains PR labels and a single summary comment on GitHub.
