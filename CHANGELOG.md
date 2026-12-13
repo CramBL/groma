@@ -16,6 +16,7 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 - Rust is parsed with `tree-sitter-rust-orchard`, which handles attributes on struct pattern fields and tuple elements.
 - Release binaries are built with LTO and stripped, roughly halving their size.
+- Linux release binaries are built on Ubuntu 22.04, so they run on glibc 2.35 and newer instead of 2.39.
 - The minimum supported Rust version is now 1.95, the lowest that builds groma and its dependencies.
 - Analysis artifacts are now schema version 2, so an older `groma publish` refuses them with a clear error. Use the same groma version for analyze and publish.
 - The example workflows name every step, time out after 10 minutes, and publish checks out only the config. They no longer pass `GITHUB_TOKEN` to install-action, which didn't speed it up.
