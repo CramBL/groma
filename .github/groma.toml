@@ -1,0 +1,6 @@
+# groma runs on its own pull requests; see https://github.com/CramBL/groma#configuration.
+schema_version = 1
+
+# Replaces the default test paths, so it restates the two defaults it extends.
+[paths]
+tests = ["**/tests/**", "**/tests.rs", "crates/groma-test-util/**"]
