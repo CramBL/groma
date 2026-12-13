@@ -10,6 +10,7 @@ pub struct PathPatterns {
     pub ci: Vec<GlobPattern>,
     pub examples: Vec<GlobPattern>,
     pub benches: Vec<GlobPattern>,
+    pub tooling: Vec<GlobPattern>,
 }
 
 impl Default for PathPatterns {
@@ -28,6 +29,7 @@ impl Default for PathPatterns {
             ci: globs(&[".github/**", ".gitlab-ci.yml", ".forgejo/**"]),
             examples: globs(&["examples/**"]),
             benches: globs(&["benches/**"]),
+            tooling: globs(&["scripts/**"]),
         }
     }
 }

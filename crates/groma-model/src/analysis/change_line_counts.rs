@@ -4,14 +4,15 @@ use super::{LineCounts, LineDelta, PathCategory};
 
 /// Line counts grouped the way reports show them.
 ///
-/// The production lines of a CI file are not production code, so they are reported under `ci`
-/// instead. They still count as changed lines.
+/// The production lines of CI and tooling files are not production code, so they are reported
+/// under `ci` and `tooling` instead. They still count as changed lines.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ChangeLineCounts {
     pub production: LineDelta,
     pub test: LineDelta,
     pub documentation: LineDelta,
     pub ci: LineDelta,
+    pub tooling: LineDelta,
     pub comment_or_blank: LineDelta,
 }
 
@@ -25,19 +26,22 @@ impl ChangeLineCounts {
             documentation,
             comment_or_blank,
         } = line_counts;
-        let (production, ci) = match path_category {
-            PathCategory::Ci => (LineDelta::default(), production),
+        let none = LineDelta::default();
+        let (production, ci, tooling) = match path_category {
+            PathCategory::Ci => (none, production, none),
+            PathCategory::Tooling => (none, none, production),
             PathCategory::Source
             | PathCategory::Test
             | PathCategory::Documentation
             | PathCategory::Example
-            | PathCategory::Bench => (production, LineDelta::default()),
+            | PathCategory::Bench => (production, none, none),
         };
         Self {
             production,
             test,
             documentation,
             ci,
+            tooling,
             comment_or_blank,
         }
     }
@@ -50,18 +54,27 @@ impl ChangeLineCounts {
             test,
             documentation,
             ci,
+            tooling,
             comment_or_blank,
         } = self;
-        [production, test, documentation, ci, comment_or_blank]
-            .into_iter()
-            .map(|LineDelta { added, deleted }| added.saturating_add(deleted))
-            .fold(0, u32::saturating_add)
+        [
+            production,
+            test,
+            documentation,
+            ci,
+            tooling,
+            comment_or_blank,
+        ]
+        .into_iter()
+        .map(|LineDelta { added, deleted }| added.saturating_add(deleted))
+        .fold(0, u32::saturating_add)
     }
 
-    /// Everything that is neither production, test nor documentation: comments, blank lines and CI.
+    /// Everything that is neither production, test nor documentation: comments, blank lines, CI
+    /// and tooling.
     #[must_use]
     pub fn other(self) -> LineDelta {
-        self.comment_or_blank + self.ci
+        self.comment_or_blank + self.ci + self.tooling
     }
 }
 
@@ -74,6 +87,7 @@ impl Add for ChangeLineCounts {
             test,
             documentation,
             ci,
+            tooling,
             comment_or_blank,
         } = self;
         let Self {
@@ -81,6 +95,7 @@ impl Add for ChangeLineCounts {
             test: other_test,
             documentation: other_documentation,
             ci: other_ci,
+            tooling: other_tooling,
             comment_or_blank: other_comment_or_blank,
         } = other;
         Self {
@@ -88,6 +103,7 @@ impl Add for ChangeLineCounts {
             test: test + other_test,
             documentation: documentation + other_documentation,
             ci: ci + other_ci,
+            tooling: tooling + other_tooling,
             comment_or_blank: comment_or_blank + other_comment_or_blank,
         }
     }

@@ -6,7 +6,7 @@ use groma_model::{GlobPattern, PathCategory, PathPatterns};
 #[derive(Debug)]
 pub struct PathClassifier {
     ignored_for_size: GlobSet,
-    categories: [(PathCategory, GlobSet); 5],
+    categories: [(PathCategory, GlobSet); 6],
 }
 
 #[derive(Er)]
@@ -23,6 +23,7 @@ impl PathClassifier {
             ci,
             examples,
             benches,
+            tooling,
         }: &PathPatterns,
     ) -> ErResult<Self, CompilePathPatternsError> {
         Ok(Self {
@@ -36,6 +37,7 @@ impl PathClassifier {
                     compile(examples).er("paths.examples")?,
                 ),
                 (PathCategory::Bench, compile(benches).er("paths.benches")?),
+                (PathCategory::Tooling, compile(tooling).er("paths.tooling")?),
             ],
         })
     }

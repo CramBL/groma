@@ -11,6 +11,7 @@ enum FileComposition {
     Documentation,
     Test,
     Ci,
+    Tooling,
     Mixed,
 }
 
@@ -20,6 +21,7 @@ pub(super) fn composition_label(
         docs_only_label,
         tests_only_label,
         ci_only_label,
+        tooling_only_label,
     }: &CompositionRule,
     files: &[FileAnalysis],
 ) -> Option<LabelDefinition> {
@@ -40,6 +42,7 @@ pub(super) fn composition_label(
         FileComposition::Documentation => docs_only_label,
         FileComposition::Test => tests_only_label,
         FileComposition::Ci => ci_only_label,
+        FileComposition::Tooling => tooling_only_label,
         FileComposition::Neutral | FileComposition::Mixed => return None,
     };
     Some(LabelDefinition {
@@ -63,6 +66,7 @@ fn file_composition(
     }
     match (path_category, content) {
         (PathCategory::Ci, _) => FileComposition::Ci,
+        (PathCategory::Tooling, _) => FileComposition::Tooling,
         (PathCategory::Documentation, AnalyzedContent::Binary) => FileComposition::Documentation,
         (PathCategory::Test, AnalyzedContent::Binary) => FileComposition::Test,
         (

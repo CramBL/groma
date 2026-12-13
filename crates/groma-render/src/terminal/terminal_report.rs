@@ -178,6 +178,7 @@ fn analysis_summary(
         test,
         documentation,
         ci,
+        tooling,
         comment_or_blank,
     } = report.line_totals_counted_for_size();
     let effective_size = match size {
@@ -206,11 +207,12 @@ fn analysis_summary(
             }
         ),
         format!(
-            "Lines changed: {} prod | {} tests | {} docs | {} ci | {} comments/blank",
+            "Lines changed: {} prod | {} tests | {} docs | {} ci | {} tooling | {} comments/blank",
             signed(production),
             signed(test),
             signed(documentation),
             signed(ci),
+            signed(tooling),
             signed(comment_or_blank)
         ),
         format!("Effective size: {effective_size}"),
