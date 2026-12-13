@@ -7,6 +7,43 @@ pub(super) enum AttributeMeaning {
     Other,
 }
 
+pub(super) fn is_comment(node: Node<'_>) -> bool {
+    matches!(node.kind(), "line_comment" | "block_comment")
+}
+
+/// The `attributes` node that applies to `node` itself, which the grammar puts first among its
+/// children; any later `attributes` child applies to the sibling after it instead.
+pub(super) fn leading_attributes(node: Node<'_>) -> Option<Node<'_>> {
+    let mut cursor = node.walk();
+    node.children(&mut cursor)
+        .find(|child| !is_comment(*child))
+        .filter(|child| child.kind() == "attributes")
+}
+
+/// The row of the first attribute when any of them is test-only; doc comments above it stay
+/// documentation.
+pub(super) fn test_only_attributes_start_row(
+    attributes: Node<'_>,
+    source: &[u8],
+    test_attributes: &[AttributePath],
+) -> Option<usize> {
+    let mut cursor = attributes.walk();
+    let attribute_items: Vec<Node<'_>> = attributes
+        .named_children(&mut cursor)
+        .filter(|child| child.kind() == "attribute_item")
+        .collect();
+    let is_test_only = attribute_items.iter().any(|attribute_item| {
+        matches!(
+            attribute_meaning(*attribute_item, source, test_attributes),
+            AttributeMeaning::TestOnly
+        )
+    });
+    is_test_only
+        .then(|| attribute_items.first())
+        .flatten()
+        .map(|first| first.start_position().row)
+}
+
 pub(super) fn attribute_meaning(
     attribute_item: Node<'_>,
     source: &[u8],

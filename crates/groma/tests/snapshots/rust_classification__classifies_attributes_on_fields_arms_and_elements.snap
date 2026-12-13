@@ -1,0 +1,27 @@
+---
+source: crates/groma/tests/rust_classification.rs
+expression: "repository.groma([\"dry-run\", \"--format\",\n\"json\"]).json_pretty(\"/report/files/0/content\")"
+---
+{
+  "analyzer": "rust-tree-sitter",
+  "kind": "text",
+  "line_counts": {
+    "comment_or_blank": {
+      "added": 1,
+      "deleted": 0
+    },
+    "documentation": {
+      "added": 0,
+      "deleted": 0
+    },
+    "production": {
+      "added": 15,
+      "deleted": 0
+    },
+    "test": {
+      "added": 6,
+      "deleted": 0
+    }
+  },
+  "parse_notices": []
+}

@@ -4,7 +4,10 @@ use std::ops::RangeInclusive;
 use groma_model::{AttributePath, LineKind, LineNumber};
 use tree_sitter::{Node, Parser};
 
-use super::test_attribute::{AttributeMeaning, attribute_meaning};
+use super::test_attribute::{
+    AttributeMeaning, attribute_meaning, is_comment, leading_attributes,
+    test_only_attributes_start_row,
+};
 
 /// Lines on either side of a syntax error whose classification tree-sitter's recovery may disturb.
 const SYNTAX_ERROR_REACH: u32 = 3;
@@ -42,11 +45,6 @@ impl ClassifiedSource {
     }
 }
 
-struct AttributeRun {
-    start_row: usize,
-    is_test_only: bool,
-}
-
 #[derive(Clone, Copy, Default)]
 struct RowMarks {
     code: bool,
@@ -67,7 +65,7 @@ pub(super) fn classify_rust_source(
 ) -> Option<ClassifiedSource> {
     let mut parser = Parser::new();
     parser
-        .set_language(&tree_sitter_rust::LANGUAGE.into())
+        .set_language(&tree_sitter_rust_orchard::LANGUAGE.into())
         .ok()?;
     let tree = parser.parse(source, None)?;
 
@@ -119,6 +117,10 @@ impl SourceWalk<'_> {
                 }
                 return;
             }
+            "line_outer_doc_comment" | "block_outer_doc_comment" => {
+                self.mark(node, |marks| marks.documentation = true);
+                return;
+            }
             "attribute_item" | "inner_attribute_item"
                 if matches!(
                     attribute_meaning(node, self.source, self.test_attributes),
@@ -137,22 +139,20 @@ impl SourceWalk<'_> {
             return;
         }
 
-        let mut attribute_run: Option<AttributeRun> = None;
+        let leading = leading_attributes(node);
+        if let Some(start_row) = leading.and_then(|attributes| self.test_only_start_row(attributes))
+        {
+            self.mark_rows(start_row, last_row(node), |marks| marks.test = true);
+        }
+        let mut test_only_attributes_start: Option<usize> = None;
         let mut cursor = node.walk();
         let children: Vec<Node<'_>> = node.children(&mut cursor).collect();
         for child in children {
             match child.kind() {
-                "attribute_item" => {
-                    let is_test_only = matches!(
-                        attribute_meaning(child, self.source, self.test_attributes),
-                        AttributeMeaning::TestOnly
-                    );
-                    let run = attribute_run.get_or_insert_with(|| AttributeRun {
-                        start_row: child.start_position().row,
-                        is_test_only: false,
-                    });
-                    run.is_test_only |= is_test_only;
+                "attributes" if Some(child) != leading => {
+                    test_only_attributes_start = self.test_only_start_row(child);
                 }
+                "attributes" => {}
                 "inner_attribute_item" => {
                     if let AttributeMeaning::TestOnly =
                         attribute_meaning(child, self.source, self.test_attributes)
@@ -160,20 +160,19 @@ impl SourceWalk<'_> {
                         self.mark(node, |marks| marks.test = true);
                     }
                 }
-                "line_comment" | "block_comment" => {}
+                _ if is_comment(child) => {}
                 _ => {
-                    if let Some(AttributeRun {
-                        start_row,
-                        is_test_only: true,
-                    }) = attribute_run.take()
-                    {
+                    if let Some(start_row) = test_only_attributes_start.take() {
                         self.mark_rows(start_row, last_row(child), |marks| marks.test = true);
                     }
-                    attribute_run = None;
                 }
             }
             self.visit(child);
         }
+    }
+
+    fn test_only_start_row(&self, attributes: Node<'_>) -> Option<usize> {
+        test_only_attributes_start_row(attributes, self.source, self.test_attributes)
     }
 
     fn mark(&mut self, node: Node<'_>, apply: impl Fn(&mut RowMarks)) {

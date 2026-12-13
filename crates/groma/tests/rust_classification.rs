@@ -176,13 +176,9 @@ fn matches_multi_segment_test_attributes_only_by_their_full_path() {
     );
 }
 
-const CFG_FIELD_PATTERN: &str = indoc! {r#"
-    pub fn destructure(settings: Settings) -> u32 {
-        let Settings {
-            width,
-            #[cfg(feature = "height")]
-            height,
-        } = settings;
+const BROKEN_SOURCE: &str = indoc! {r"
+    pub fn broken() -> u32 {
+        let width = ;
         width
     }
 
@@ -197,17 +193,17 @@ const CFG_FIELD_PATTERN: &str = indoc! {r#"
     pub fn third() -> u32 {
         3
     }
-"#};
+"};
 
 fn parse_notices_after_replacing(from: &str, to: &str) -> String {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", "schema_version = 1\n")
         .file("Cargo.toml", "[package]\nname = \"widget\"\n")
-        .file("src/lib.rs", CFG_FIELD_PATTERN)
+        .file("src/lib.rs", BROKEN_SOURCE)
         .commit("base")
         .checkout_new_branch("feature")
-        .file("src/lib.rs", CFG_FIELD_PATTERN.replace(from, to))
+        .file("src/lib.rs", BROKEN_SOURCE.replace(from, to))
         .commit("change");
     repository
         .groma(["dry-run", "--format", "json"])
@@ -225,4 +221,49 @@ fn reports_syntax_errors_near_the_changed_lines() {
         "    width\n",
         "    width + 1\n"
     ));
+}
+
+#[test]
+fn classifies_attributes_on_fields_arms_and_elements() {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository
+        .file(".groma.toml", "schema_version = 1\n")
+        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file("src/lib.rs", "pub fn widget() {}\n")
+        .commit("base")
+        .checkout_new_branch("feature")
+        .file(
+            "src/nested_attributes.rs",
+            indoc! {r"
+                pub struct Settings {
+                    pub width: u32,
+                    #[cfg(test)]
+                    pub probe: u32,
+                }
+
+                pub fn area(settings: Settings, kind: u8) -> (u32, u32) {
+                    let Settings {
+                        width,
+                        #[cfg(test)]
+                        probe: _,
+                    } = settings;
+                    match kind {
+                        #[cfg(test)]
+                        0 => (0, 0),
+                        _ => (
+                            #[expect(clippy::identity_op)]
+                            width * 1,
+                            width,
+                        ),
+                    }
+                }
+                "},
+        )
+        .commit("add nested attributes");
+
+    insta::assert_snapshot!(
+        repository
+            .groma(["dry-run", "--format", "json"])
+            .json_pretty("/report/files/0/content")
+    );
 }

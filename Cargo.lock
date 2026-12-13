@@ -1601,7 +1601,7 @@ dependencies = [
  "toml",
  "tracing",
  "tree-sitter",
- "tree-sitter-rust",
+ "tree-sitter-rust-orchard",
 ]
 
 [[package]]
@@ -3210,10 +3210,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0af592be68c579aa78a16846bd19422978c3c52e438523d45ff5d1bff1f9d4a"
 
 [[package]]
-name = "tree-sitter-rust"
-version = "0.24.2"
+name = "tree-sitter-rust-orchard"
+version = "0.16.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "439e577dbe07423ec2582ac62c7531120dbfccfa6e5f92406f93dd271a120e45"
+checksum = "204a7981c47ecb56e7a00703f50050db9b4409a416325b537b92b9dc3acbb515"
 dependencies = [
  "cc",
  "tree-sitter-language",

@@ -1,14 +1,15 @@
 ---
 source: crates/groma/tests/rust_classification.rs
-expression: "parse_notices_after_replacing(\"    width\n\", \"    width + 1\n\")"
+assertion_line: 220
+expression: "parse_notices_after_replacing(\"    width\\n\", \"    width + 1\\n\")"
 ---
 [
   {
-    "message": "syntax error near line 5, lines around it may be misclassified",
+    "message": "syntax error near line 2, lines around it may be misclassified",
     "side": "base"
   },
   {
-    "message": "syntax error near line 5, lines around it may be misclassified",
+    "message": "syntax error near line 2, lines around it may be misclassified",
     "side": "head"
   }
 ]
