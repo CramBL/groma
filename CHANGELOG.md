@@ -8,6 +8,8 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Added
 
 - Root `scripts/` is now tooling instead of production: shown under Other, never `needs-tests`, and labeled `tooling-only` on its own. Extend it with `paths.tooling`.
