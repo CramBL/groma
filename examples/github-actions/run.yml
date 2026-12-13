@@ -34,9 +34,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+      - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        env:
+          # Lets cargo-binstall query GitHub without the shared anonymous rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
         with:
-          tool: groma@0.1.0
+          tool: groma@0.4.0
 
       - name: Run groma
         env:
