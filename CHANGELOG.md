@@ -11,6 +11,7 @@ The section for a version is used as the body of its GitHub release, so it has t
 ### Changed
 
 - Rust is parsed with `tree-sitter-rust-orchard`, which handles attributes on struct pattern fields and tuple elements.
+- Release binaries are built with LTO and stripped, roughly halving their size.
 
 ### Fixed
 
