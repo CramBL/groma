@@ -1,5 +1,6 @@
 ---
 source: crates/groma/tests/dry_run.rs
+assertion_line: 245
 expression: "repository.groma([\"dry-run\", \"--format\", \"json\"])"
 ---
 exit code: 0
@@ -121,7 +122,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `benches/throughput.rs` | +3 / -0 | 0 | 0 | 0 |\n| `examples/demo.rs` | +3 / -0 | 0 | 0 | 0 |\n| **Total** | **+6 / -0** | **0** | **0** | **0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `benches/throughput.rs` | 0 | 0 | 0 | +3 / -0 |\n| `examples/demo.rs` | 0 | 0 | 0 | +3 / -0 |\n| **Total** | **0** | **0** | **0** | **+6 / -0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

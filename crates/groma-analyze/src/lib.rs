@@ -8,7 +8,7 @@ pub use analyzer::{
     AnalyzerRegistry, FallbackPathAnalyzer, FileAnalyzer, LineClassification,
     LineClassificationInput, ModuleGates, RustTreeSitterAnalyzer, SourceLines,
 };
-pub use areas::{CargoCrateAreas, ResolveCrateAreaError};
+pub use areas::{CargoCrateAreas, CrateFile, CrateTarget, ResolveCrateAreaError};
 pub use path_classification::{CompilePathPatternsError, PathClassifier};
 pub use pipeline::{
     AnalyzeRevisionRangeError, CreateRevisionRangeAnalyzerError, RevisionRangeAnalyzer,

@@ -1,15 +1,15 @@
 use er::{Er, ErContextExt as _, ErResult};
 use groma_model::{
     AnalysisReport, AnalyzedContent, AttributePath, Config, DiffContent, FileAnalysis, FileChange,
-    FileDiff, PathCategory, RevisionRange, WorkspaceConfig,
+    FileDiff, PathCategory, ResolvedRevision, RevisionRange, WorkspaceConfig,
 };
 use groma_vcs::VcsProvider;
 use jiff::Timestamp;
 
 use super::module_gate_resolver::ModuleGateResolver;
 use crate::{
-    AnalyzerRegistry, CargoCrateAreas, LineClassification, LineClassificationInput, ModuleGates,
-    PathClassifier, RustTreeSitterAnalyzer, SourceLines,
+    AnalyzerRegistry, CargoCrateAreas, CrateFile, CrateTarget, LineClassification,
+    LineClassificationInput, ModuleGates, PathClassifier, RustTreeSitterAnalyzer, SourceLines,
 };
 
 #[derive(Debug)]
@@ -88,6 +88,38 @@ impl RevisionRangeAnalyzer {
         })
     }
 
+    /// The path's configured category, refined by Cargo: a source file that Cargo builds as an
+    /// example or bench is one.
+    fn classify(
+        &self,
+        vcs: &impl VcsProvider,
+        cargo_crate_areas: &mut CargoCrateAreas,
+        merge_base: &ResolvedRevision,
+        head: &ResolvedRevision,
+        change: &FileChange,
+    ) -> ErResult<PathCategory, AnalyzeFileError> {
+        let path = change.current_path();
+        let category = self.path_classifier.category(path);
+        if category != PathCategory::Source || !self.discover_cargo_crate_areas {
+            return Ok(category);
+        }
+        let revision = if change.head_path().is_some() {
+            &head.id
+        } else {
+            &merge_base.id
+        };
+        let crate_file = cargo_crate_areas
+            .crate_file(vcs, revision, path)
+            .er(|()| change.clone())?;
+        Ok(
+            match crate_file.map(|CrateFile { area: _, target }| target) {
+                Some(CrateTarget::Example) => PathCategory::Example,
+                Some(CrateTarget::Bench) => PathCategory::Bench,
+                Some(CrateTarget::Other) | None => PathCategory::Source,
+            },
+        )
+    }
+
     #[tracing::instrument(skip_all, fields(path = %change.current_path()))]
     fn analyze_file(
         &self,
@@ -102,7 +134,8 @@ impl RevisionRangeAnalyzer {
         FileDiff { change, content }: FileDiff,
     ) -> ErResult<FileAnalysis, AnalyzeFileError> {
         let path = change.current_path();
-        let classified_category = self.path_classifier.category(path);
+        let classified_category =
+            self.classify(vcs, cargo_crate_areas, merge_base, head, &change)?;
         let excluded_from_size = self.path_classifier.is_ignored_for_size(path);
 
         let gates = if matches!(content, DiffContent::Text { .. })
@@ -179,8 +212,8 @@ impl RevisionRangeAnalyzer {
                 if !self.path_classifier.claims_crate_area(side_path) {
                     continue;
                 }
-                if let Some(area) = cargo_crate_areas
-                    .area_of(vcs, revision, side_path)
+                if let Some(CrateFile { area, target: _ }) = cargo_crate_areas
+                    .crate_file(vcs, revision, side_path)
                     .er(|()| change.clone())?
                     && !areas.contains(&area)
                 {

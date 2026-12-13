@@ -179,8 +179,28 @@ fn analysis_summary(
         documentation,
         ci,
         tooling,
+        examples,
+        benches,
         comment_or_blank,
     } = report.line_totals_counted_for_size();
+    let shown_when_changed = [
+        ("ci", ci),
+        ("tooling", tooling),
+        ("examples", examples),
+        ("benches", benches),
+    ]
+    .into_iter()
+    .filter(|(_, delta)| *delta != LineDelta::default());
+    let line_figures: Vec<String> = [
+        ("prod", production),
+        ("tests", test),
+        ("docs", documentation),
+    ]
+    .into_iter()
+    .chain(shown_when_changed)
+    .chain([("comments/blank", comment_or_blank)])
+    .map(|(name, delta)| format!("{} {name}", signed(delta)))
+    .collect();
     let effective_size = match size {
         Some(SizeAssessment {
             counted_lines,
@@ -206,15 +226,7 @@ fn analysis_summary(
                 areas.join(", ")
             }
         ),
-        format!(
-            "Lines changed: {} prod | {} tests | {} docs | {} ci | {} tooling | {} comments/blank",
-            signed(production),
-            signed(test),
-            signed(documentation),
-            signed(ci),
-            signed(tooling),
-            signed(comment_or_blank)
-        ),
+        format!("Lines changed: {}", line_figures.join(" | ")),
         format!("Effective size: {effective_size}"),
     ]
 }
