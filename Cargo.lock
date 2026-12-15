@@ -553,18 +553,18 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "er"
-version = "0.11.0"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f28284413598e694258999e2bf279972ca18ee4931b969cf3eaeafe7065a7bf"
+checksum = "7dbb19adb7a9fdd8407821e4680479dbd37e792e320c366a503a01653a7b67b3"
 dependencies = [
  "er-macros",
 ]
 
 [[package]]
 name = "er-macros"
-version = "0.11.0"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd03acdca2f22d042b2830d806edc1f0245bcd8c98c26b3cc25e4ed02dab3352"
+checksum = "64e362e9aed7e9c3ca3764f413721ddb5844ec5eb55e45eea08536ac8221222b"
 dependencies = [
  "proc-macro2",
  "quote",
