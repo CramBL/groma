@@ -8,14 +8,11 @@ mod publication_output;
 mod revision_analysis;
 mod working_directory;
 
-use std::process::ExitCode;
-
-use clap::Parser as _;
-use er::ErPresentationExt as _;
-
 use crate::arguments::{Cli, Command};
+use clap::Parser as _;
+use er::{ErContextExt as _, ErMain};
 
-fn main() -> ExitCode {
+fn main() -> ErMain {
     let Cli {
         log_format,
         color,
@@ -23,18 +20,13 @@ fn main() -> ExitCode {
     } = Cli::parse();
     anstream::ColorChoice::from(color).write_global();
     logging::init_logging(log_format);
-    let outcome = match command {
-        Command::ValidateConfig(arguments) => commands::validate_config(arguments).er_report(),
-        Command::DryRun(arguments) => commands::dry_run(arguments).er_report(),
-        Command::Analyze(arguments) => commands::analyze(arguments).er_report(),
-        Command::Publish(arguments) => commands::publish(arguments).er_report(),
-        Command::Run(arguments) => commands::run(arguments).er_report(),
-    };
-    match outcome {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(report) => {
-            anstream::eprintln!("Error: {report}");
-            ExitCode::FAILURE
-        }
+    match command {
+        Command::ValidateConfig(arguments) => commands::validate_config(arguments).er(())?,
+        Command::DryRun(arguments) => commands::dry_run(arguments).er(())?,
+        Command::Analyze(arguments) => commands::analyze(arguments).er(())?,
+        Command::Publish(arguments) => commands::publish(arguments).er(())?,
+        Command::Run(arguments) => commands::run(arguments).er(())?,
     }
+
+    Ok(())
 }
