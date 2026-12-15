@@ -1,6 +1,6 @@
 use std::num::NonZeroU32;
 
-use er::{ErContextExt as _, ErResult};
+use er::{ErContextExt as _, ErResult, er_bail};
 use groma_model::{
     CommentAction, CommentId, CommentMarker, CommentPlan, ExistingComment, ForgeDialect,
     ForgeReview, HexColor, LabelDefinition, LabelName, LabelPlan, RepositoryPath, ReviewMetadata,
@@ -170,7 +170,6 @@ impl ForgeClient for GitHubForge {
         } = plan;
         let ReviewTarget { repository, number } = target;
         let number = number.0.to_string();
-        let error_context = |()| target.clone();
 
         for LabelDefinition {
             name,
@@ -184,15 +183,19 @@ impl ForgeClient for GitHubForge {
                 "color": color.as_ref().map_or(DEFAULT_LABEL_COLOR, HexColor::as_str),
                 "description": description.as_deref().unwrap_or_default(),
             });
-            self.client
-                .send_expecting(
-                    Method::POST,
-                    url,
-                    Some(body),
-                    &[StatusCode::UNPROCESSABLE_ENTITY],
-                )
+            match self
+                .client
+                .send_expecting(Method::POST, url, Some(body), &[])
                 .await
-                .er(error_context)?;
+            {
+                Ok(_) => {}
+                // GitHub answers 422 already_exists when the label is there
+                Err(error) if error.top.already_exists() => {}
+                Err(error) => er_bail!(
+                    ApplyLabelPlanError::create(target.clone(), name.clone()),
+                    error
+                ),
+            }
         }
 
         if !to_add.is_empty() {
@@ -201,7 +204,7 @@ impl ForgeClient for GitHubForge {
             self.client
                 .send_expecting(Method::POST, url, Some(json!({ "labels": names })), &[])
                 .await
-                .er(error_context)?;
+                .er(|| ApplyLabelPlanError::add(target.clone(), to_add.clone()))?;
         }
 
         for label in to_remove {
@@ -212,7 +215,7 @@ impl ForgeClient for GitHubForge {
             self.client
                 .send_expecting(Method::DELETE, url, None, &[StatusCode::NOT_FOUND])
                 .await
-                .er(error_context)?;
+                .er(|| ApplyLabelPlanError::remove(target.clone(), label.clone()))?;
         }
         Ok(())
     }

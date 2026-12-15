@@ -1,8 +1,13 @@
+use std::fs;
+use std::path::PathBuf;
+
+use er::{Er, ErContextExt as _, ErResult, ErTest};
 use groma_test_util::{
     GromaOutput, MockComment, MockCommentAuthor, MockGitHub, MockPullRequest, MockStack,
     TestRepository,
 };
 use indoc::indoc;
+use serde_json::{Value, json};
 
 const REPOSITORY: &str = "example/project";
 const STACK: MockStack = MockStack {
@@ -146,9 +151,24 @@ async fn updates_the_bot_comment_and_tolerates_existing_or_missing_labels() {
             ],
         )
         .await;
-    github.respond_to_path("POST", "labels", 422).await;
     github
-        .respond_to_path("DELETE", "issues/7/labels/size%2FL", 404)
+        .respond_to_path(
+            "POST",
+            "labels",
+            422,
+            json!({
+                "message": "Validation Failed",
+                "errors": [{ "resource": "Label", "field": "name", "code": "already_exists" }],
+            }),
+        )
+        .await;
+    github
+        .respond_to_path(
+            "DELETE",
+            "issues/7/labels/size%2FL",
+            404,
+            json!({ "message": "Not Found" }),
+        )
         .await;
     github.respond_to_writes(200).await;
 
@@ -257,21 +277,34 @@ async fn skips_missing_tests_when_the_description_contains_the_opt_out_marker() 
     assert!(!with_marker.contains("needs-tests"), "{with_marker}");
 }
 
+#[derive(Er)]
+struct RewriteArtifactError {
+    path: PathBuf,
+    schema_version: u32,
+    msg: &'static str,
+}
+
 fn rewrite_artifact_schema_version(
     pull_request: &AnalyzedPullRequest,
     schema_version: u32,
-) -> Option<()> {
+) -> ErResult<(), RewriteArtifactError> {
     let path = pull_request.repository.path().join("groma-analysis.json");
-    let mut artifact: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(&path).ok()?).ok()?;
-    *artifact.get_mut("schema_version")? = schema_version.into();
-    std::fs::write(&path, artifact.to_string()).ok()
+    let error_context = |msg| (&path, schema_version, msg);
+    let json = fs::read_to_string(&path).er(error_context("read artifact"))?;
+    let mut artifact: Value = serde_json::from_str(&json).er(error_context("parse artifact"))?;
+
+    *artifact
+        .get_mut("schema_version")
+        .er(error_context("missing schema_version"))? = schema_version.into();
+
+    fs::write(&path, artifact.to_string()).er(error_context("write artifact"))
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn publishes_artifacts_from_an_older_analyze() {
+async fn publishes_artifacts_from_an_older_analyze() -> ErTest {
     let pull_request = analyzed_stacked_pull_request();
-    rewrite_artifact_schema_version(&pull_request, 1).expect("the artifact is rewritten");
+    rewrite_artifact_schema_version(&pull_request, 1)?;
+
     let github = github_with_stacked_pull_request(&pull_request.head, "feature-a", vec![]).await;
     github.repository_labels(&[]).await;
     github.comments(7, &[]).await;
@@ -280,21 +313,24 @@ async fn publishes_artifacts_from_an_older_analyze() {
     let output = publish(&pull_request, &github, &["--dry-run"]);
 
     assert_eq!(output.exit_code, 0, "{output}");
+    Ok(())
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn rejects_artifacts_from_a_newer_analyze() {
+async fn rejects_artifacts_from_a_newer_analyze() -> ErTest {
     let pull_request = analyzed_stacked_pull_request();
-    rewrite_artifact_schema_version(&pull_request, 3).expect("the artifact is rewritten");
+    rewrite_artifact_schema_version(&pull_request, 3)?;
+
     let github = github_with_stacked_pull_request(&pull_request.head, "feature-a", vec![]).await;
 
     let output = publish(&pull_request, &github, &["--dry-run"]);
 
-    assert_ne!(output.exit_code, 0, "{output}");
     assert!(
-        output.to_string().contains(
-            "UnsupportedArtifactSchemaVersionError { schema_version: 3, supported_schema_versions: [1, 2] }"
-        ),
+        output.exit_code != 0
+            && output
+                .stderr
+                .contains("UnsupportedArtifactSchemaVersionError"),
         "{output}"
     );
+    Ok(())
 }

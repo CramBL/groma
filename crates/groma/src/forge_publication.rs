@@ -2,7 +2,7 @@ use er::{Er, ErContextExt as _, ErResult};
 use groma_forge::ForgeClient;
 use groma_model::{
     AnalysisReport, Config, EvaluationPlan, ForgeReview, ForgeState, PublishConfig,
-    PublishDecision, PublishPlan, ReviewMetadata, ReviewTarget,
+    PublishDecision, PublishPlan, ReviewMetadata, ReviewTarget, StaleAnalysis,
 };
 use groma_render::render_summary_comment;
 use groma_rules::{build_publish_plan, evaluate};
@@ -49,6 +49,15 @@ pub(crate) async fn publish_to_forge(
         head_revision,
         metadata: review_metadata,
     } = forge.get_review(target).await.er(error_context)?;
+    let evaluation = evaluate(report, trusted_config, &review_metadata).er(error_context)?;
+    if let Some(staleness) = StaleAnalysis::detect(&report.range, &base_reference, &head_revision) {
+        return Ok(ForgePublication {
+            review_metadata,
+            evaluation,
+            publish_decision: PublishDecision::SkipStale { staleness },
+            applied: false,
+        });
+    }
     let repository_labels = forge
         .list_repository_labels(&target.repository)
         .await
@@ -58,7 +67,6 @@ pub(crate) async fn publish_to_forge(
         .await
         .er(error_context)?;
 
-    let evaluation = evaluate(report, trusted_config, &review_metadata).er(error_context)?;
     let rendered_comment = render_summary_comment()
         .report(report)
         .evaluation(&evaluation)
