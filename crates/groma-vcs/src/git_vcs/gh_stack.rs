@@ -1,9 +1,9 @@
 use std::fs;
 use std::io::ErrorKind;
 use std::num::NonZeroU32;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use er::{Er, ErContextExt as _, ErResult};
+use er::{Er, ErContextExt as _, ErResult, er_bail};
 use serde::Deserialize;
 
 use crate::StackPlacement;
@@ -42,7 +42,16 @@ struct GhStackPullRequest {
 }
 
 #[derive(Er)]
-pub(super) struct ReadGhStackParentError;
+pub(super) enum ReadGhStackParentError {
+    File {
+        path: PathBuf,
+    },
+    UnsupportedSchema {
+        path: PathBuf,
+        found: u32,
+        supported: u32,
+    },
+}
 
 pub(super) struct GhStackParent {
     pub(super) parent_branch: String,
@@ -57,26 +66,37 @@ pub(super) fn gh_stack_parent(
     let metadata = match fs::read(&metadata_path) {
         Ok(metadata) => metadata,
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(error).er(()),
+        Err(error) => er_bail!(ReadGhStackParentError::file(metadata_path), error),
     };
-    let Ok(GhStackFile {
-        schema_version,
-        stacks,
-    }) = serde_json::from_slice(&metadata)
-    else {
-        tracing::warn!(path = %metadata_path.display(), "ignoring unreadable gh-stack metadata");
-        return Ok(None);
+
+    let stacks = match parse_stacks(&metadata_path, &metadata) {
+        Ok(stacks) => stacks,
+        Err(error) => {
+            tracing::warn!(report = %error.er_report(), "ignoring gh-stack metadata");
+            return Ok(None);
+        }
     };
-    if schema_version != SUPPORTED_SCHEMA_VERSION {
-        tracing::warn!(
-            schema_version,
-            "ignoring gh-stack metadata with unsupported schema version"
-        );
-        return Ok(None);
-    }
     Ok(stacks
         .into_iter()
         .find_map(|stack| stack_parent_within(stack, branch)))
+}
+
+fn parse_stacks(
+    metadata_path: &Path,
+    metadata: &[u8],
+) -> ErResult<Vec<GhStack>, ReadGhStackParentError> {
+    let GhStackFile {
+        schema_version,
+        stacks,
+    } = serde_json::from_slice(metadata).er(|| ReadGhStackParentError::file(metadata_path))?;
+    if schema_version != SUPPORTED_SCHEMA_VERSION {
+        er_bail!(ReadGhStackParentError::unsupported_schema(
+            metadata_path,
+            schema_version,
+            SUPPORTED_SCHEMA_VERSION,
+        ));
+    }
+    Ok(stacks)
 }
 
 fn stack_parent_within(

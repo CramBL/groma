@@ -1,7 +1,7 @@
 use std::num::NonZeroU32;
 
 use camino::Utf8PathBuf;
-use er::{Er, ErContextExt as _, ErResult};
+use er::{Er, ErContextExt as _, ErResult, ErResultExt as _};
 use gix::bstr::{BString, ByteSlice as _};
 use gix::diff::blob::platform::prepare_diff::Operation;
 use gix::diff::blob::{Algorithm, Diff, Hunk, InternedInput, ResourceKind};
@@ -126,8 +126,10 @@ fn blob_side(path: BString, id: gix::ObjectId, mode: EntryMode) -> Option<BlobSi
 }
 
 #[derive(Er)]
-pub(super) struct FileDiffError {
-    pub(super) lossy_path: String,
+pub(super) enum FileDiffError {
+    Resource { side: ResourceKind, path: String },
+    Prepare { path: String },
+    Path,
 }
 
 fn file_diff(
@@ -135,9 +137,6 @@ fn file_diff(
     resource_cache: &mut gix::diff::blob::Platform,
     blob_change: BlobChange,
 ) -> ErResult<FileDiff, FileDiffError> {
-    let lossy_path = blob_change.primary_side().path.to_str_lossy().into_owned();
-    let error_context = |()| lossy_path.as_str();
-
     let (base, head) = blob_change.sides();
     for (side, resource_kind) in [
         (base, ResourceKind::OldOrSource),
@@ -159,10 +158,12 @@ fn file_diff(
                 resource_kind,
                 &repository.objects,
             )
-            .er(error_context)?;
+            .er(|| FileDiffError::resource(resource_kind, path.to_str_lossy().into_owned()))?;
     }
 
-    let outcome = resource_cache.prepare_diff().er(error_context)?;
+    let outcome = resource_cache.prepare_diff().er(|| {
+        FileDiffError::prepare(blob_change.primary_side().path.to_str_lossy().into_owned())
+    })?;
     let content = match outcome.operation {
         Operation::InternalDiff { algorithm, change } => {
             text_content(algorithm, change.patch_data())
@@ -174,7 +175,7 @@ fn file_diff(
         Operation::NeitherExists => text_content(Algorithm::Myers, (&[], &[])),
     };
 
-    let change = file_change(blob_change).er(error_context)?;
+    let change = file_change(blob_change).er(FileDiffError::path)?;
     Ok(FileDiff { change, content })
 }
 
@@ -205,10 +206,9 @@ fn file_change(blob_change: BlobChange) -> ErResult<FileChange, NonUtf8PathError
                          id: _,
                          kind: _,
                      }: BlobSide| {
-        let lossy_path = path.to_str_lossy().into_owned();
         String::from_utf8(path.into())
             .map(Utf8PathBuf::from)
-            .er(|()| lossy_path)
+            .er_with(|error| String::from_utf8_lossy(error.as_bytes()).into_owned())
     };
     Ok(match blob_change {
         BlobChange::Added { head } => FileChange::Added {

@@ -9,6 +9,9 @@ Error: AnalyzeError { requested_base: Some("missing-branch"), head: "HEAD", outp
 `- AnalyzeRevisionsError { head: "HEAD" } @ [source location]
    `- ResolveMergeBaseError::Lookup { base: "missing-branch", head: "HEAD" } @ [source location]
       `- FindCommitError { revision: "missing-branch" } @ [source location]
-         `- couldn't parse revision, input="missing-branch"
-            `- Reference "missing-branch" could not be found
+         |- couldn't parse revision, input="missing-branch" @ [source location]
+         |  `- Reference "missing-branch" could not be found
+         |     `- NotFound
+         `- couldn't parse revision, input="refs/remotes/origin/missing-branch" @ [source location]
+            `- Reference "refs/remotes/origin/missing-branch" could not be found
                `- NotFound

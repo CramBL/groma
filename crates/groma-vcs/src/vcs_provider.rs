@@ -74,15 +74,8 @@ pub struct ResolveRevisionError {
 
 #[derive(Er)]
 pub enum ResolveMergeBaseError {
-    #[er(default)]
-    Lookup {
-        base: String,
-        head: String,
-    },
-    NoCommonAncestor {
-        base: String,
-        head: String,
-    },
+    Lookup { base: String, head: String },
+    NoCommonAncestor { base: String, head: String },
 }
 
 #[derive(Er)]

@@ -1,9 +1,10 @@
 use camino::{Utf8Path, Utf8PathBuf};
-use er::{Er, ErContextExt as _, ErResult, er_bail};
+use er::{Er, ErContextExt as _, ErResult, er_all, er_bail, er_until_ok};
 use gix::ThreadSafeRepository;
 use groma_model::{FileDiff, InvalidRevisionIdError, RevisionId};
 
 use gix::bstr::ByteSlice as _;
+use gix::validate::reference;
 
 use super::file_diff::file_diffs_between;
 use super::gh_stack::{GhStackParent, gh_stack_parent};
@@ -36,21 +37,19 @@ impl GitVcs {
         repository: &gix::Repository,
         revision: &str,
     ) -> ErResult<gix::ObjectId, FindCommitError> {
-        let revision_id = match repository.rev_parse_single(revision) {
-            Ok(revision_id) => revision_id,
-            Err(error) => {
-                let remote_tracking = format!("refs/remotes/origin/{revision}");
-                match repository.rev_parse_single(remote_tracking.as_str()) {
-                    Ok(revision_id) => revision_id,
-                    Err(_remote_tracking_error) => return Err(error).er(revision),
-                }
-            }
-        };
+        let error_context = |()| revision;
+        let (revision_id, _) = er_until_ok!(
+            error_context,
+            [
+                repository.rev_parse_single(revision),
+                repository.rev_parse_single(format!("refs/remotes/origin/{revision}").as_str()),
+            ]
+        )?;
         let commit = revision_id
             .object()
-            .er(revision)?
+            .er(error_context)?
             .peel_to_commit()
-            .er(revision)?;
+            .er(error_context)?;
         Ok(commit.id)
     }
 }
@@ -80,6 +79,10 @@ impl VcsProvider for GitVcs {
 
     #[tracing::instrument(skip(self))]
     fn branch_name(&self, revision: &str) -> ErResult<Option<String>, BranchNameError> {
+        if reference::name_partial(revision.as_bytes().as_bstr()).is_err() {
+            return Ok(None);
+        }
+
         let repository = self.repository.to_thread_local();
         let full_name = if revision == "HEAD" {
             repository.head_name().er(revision)?
@@ -137,13 +140,20 @@ impl VcsProvider for GitVcs {
         head: &str,
     ) -> ErResult<RevisionId, ResolveMergeBaseError> {
         let repository = self.repository.to_thread_local();
-        let base_commit = Self::find_commit_id(&repository, base).er((base, head))?;
-        let head_commit = Self::find_commit_id(&repository, head).er((base, head))?;
+        let error_context = || ResolveMergeBaseError::lookup(base, head);
+        let (base_commit, head_commit) = er_all!(
+            error_context,
+            [
+                Self::find_commit_id(&repository, base),
+                Self::find_commit_id(&repository, head),
+            ]
+        )?;
+
         match repository
             .merge_base(base_commit, head_commit)
-            .er((base, head))?
+            .er(error_context)?
         {
-            Some(merge_base) => revision_id(merge_base.detach()).er((base, head)),
+            Some(merge_base) => revision_id(merge_base.detach()).er(error_context),
             None => er_bail!(ResolveMergeBaseError::no_common_ancestor(base, head)),
         }
     }
@@ -176,6 +186,9 @@ impl VcsProvider for GitVcs {
         else {
             return Ok(None);
         };
+        if entry.mode().is_tree() {
+            return Ok(None);
+        }
         let blob = entry
             .object()
             .er(error_context)?
