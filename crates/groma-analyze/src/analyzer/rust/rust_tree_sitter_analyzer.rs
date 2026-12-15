@@ -36,14 +36,18 @@ impl RustTreeSitterAnalyzer {
         {
             return None;
         }
-        let Some(classified) = classify_rust_source(source.as_bytes(), &self.test_attributes)
-        else {
-            parse_notices.push(ParseNotice {
-                side,
-                message: "tree-sitter could not parse the file, lines were classified by path"
-                    .to_owned(),
-            });
-            return None;
+        let classified = match classify_rust_source(source.as_bytes(), &self.test_attributes) {
+            Ok(classified) => classified,
+            Err(error) => {
+                parse_notices.push(ParseNotice {
+                    side,
+                    message: format!(
+                        "tree-sitter could not parse the file, lines were classified by path\n{}",
+                        error.er_report()
+                    ),
+                });
+                return None;
+            }
         };
         if let Some(line_number) = classified.first_syntax_error_near(changed_lines) {
             parse_notices.push(ParseNotice {
