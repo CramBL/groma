@@ -1,9 +1,12 @@
+use std::io;
+
 use camino::Utf8Path;
 use er::{Er, ErContextExt as _, ErResult};
 use groma_model::{Config, HexColor, LabelDefinition, SchemaVersion, WorkspaceConfig};
 
 use crate::arguments::{ConfigSourceArguments, ValidateConfigArguments};
-use crate::config_file::{read_config, resolve_config_path};
+use crate::config_file::{read_analysis_config, resolve_config_path};
+use crate::output::write_output;
 use crate::working_directory::{current_directory, relative_to};
 
 #[derive(Er)]
@@ -16,10 +19,11 @@ pub(crate) fn validate_config(
 ) -> ErResult<(), ValidateConfigError> {
     let working_directory = current_directory().er(())?;
     let config_path = resolve_config_path(config_path, &working_directory).er(())?;
-    let config = read_config(&config_path).er(())?;
+    let (config, _) = read_analysis_config(&config_path).er(())?;
+
     let display_path = relative_to(&config_path, &working_directory);
-    print!("{}", describe_config(display_path, &config));
-    Ok(())
+    let description = describe_config(display_path, &config);
+    write_output(io::stdout().lock(), &description).er(())
 }
 
 fn describe_config(config_path: &Utf8Path, config: &Config) -> String {

@@ -1,4 +1,5 @@
 use std::fs;
+use std::io;
 
 use camino::Utf8PathBuf;
 use er::{Er, ErContextExt as _, ErResult};
@@ -9,7 +10,8 @@ use groma_model::{
 use groma_vcs::GitVcs;
 
 use crate::arguments::{AnalyzeArguments, ConfigSourceArguments};
-use crate::config_file::{read_config, resolve_config_path};
+use crate::config_file::{read_analysis_config, resolve_config_path};
+use crate::output::write_output;
 use crate::revision_analysis::{AnalyzedRevisions, BaseSelection, analyze_revisions};
 use crate::working_directory::current_directory;
 
@@ -29,20 +31,20 @@ pub(crate) fn analyze(
         output,
     }: AnalyzeArguments,
 ) -> ErResult<(), AnalyzeError> {
-    let requested = (base.clone(), head.clone(), output.clone());
-    let error_context = |()| requested.clone();
+    let error_context = |()| (base.clone(), &head, &output);
     let working_directory = current_directory().er(error_context)?;
     let config_path = resolve_config_path(config_path, &working_directory).er(error_context)?;
-    let config = read_config(&config_path).er(error_context)?;
+    let (_, analyzer) = read_analysis_config(&config_path).er(error_context)?;
+
     let vcs = GitVcs::discover(&working_directory).er(error_context)?;
     let AnalyzedRevisions {
         report,
         stack_placement: _,
     } = analyze_revisions(
         &vcs,
-        &config,
+        &analyzer,
         BaseSelection::Resolve {
-            explicit_base: base,
+            explicit_base: base.clone(),
         },
         &head,
     )
@@ -58,8 +60,8 @@ pub(crate) fn analyze(
         &output,
     )
     .er(error_context)?;
-    println!("{summary}");
-    Ok(())
+
+    write_output(io::stdout().lock(), &(summary + "\n")).er(error_context)
 }
 
 #[derive(Er)]

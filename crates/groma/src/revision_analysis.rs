@@ -1,6 +1,6 @@
 use er::{Er, ErContextExt as _, ErResult};
 use groma_analyze::RevisionRangeAnalyzer;
-use groma_model::{AnalysisReport, BaseRefSource, Config, ResolvedRevision, RevisionRange};
+use groma_model::{AnalysisReport, BaseRefSource, ResolvedRevision, RevisionRange};
 use groma_vcs::{BaseRef, GitVcs, StackPlacement, VcsProvider, resolve_base_ref};
 use jiff::Timestamp;
 
@@ -15,13 +15,11 @@ pub(crate) struct AnalyzedRevisions {
 }
 
 #[derive(Er)]
-pub(crate) struct AnalyzeRevisionsError {
-    pub(crate) head: String,
-}
+pub(crate) struct AnalyzeRevisionsError;
 
 pub(crate) fn analyze_revisions(
     vcs: &GitVcs,
-    config: &Config,
+    analyzer: &RevisionRangeAnalyzer,
     base_selection: BaseSelection,
     head: &str,
 ) -> ErResult<AnalyzedRevisions, AnalyzeRevisionsError> {
@@ -31,7 +29,7 @@ pub(crate) fn analyze_revisions(
         stack_placement,
     } = match base_selection {
         BaseSelection::Resolve { explicit_base } => {
-            resolve_base_ref(vcs, explicit_base, head).er(head)?
+            resolve_base_ref(vcs, explicit_base, head).er(())?
         }
         BaseSelection::PullRequest { base_reference } => BaseRef {
             reference: base_reference,
@@ -42,18 +40,16 @@ pub(crate) fn analyze_revisions(
     let range = RevisionRange {
         base_source,
         merge_base: ResolvedRevision {
-            id: vcs.resolve_merge_base(&base, head).er(head)?,
+            id: vcs.resolve_merge_base(&base, head).er(())?,
             reference: base,
         },
         head: ResolvedRevision {
-            id: vcs.resolve_revision(head).er(head)?,
+            id: vcs.resolve_revision(head).er(())?,
             reference: head.to_owned(),
         },
     };
-    let report = RevisionRangeAnalyzer::new(config)
-        .er(head)?
-        .analyze(vcs, range, Timestamp::now())
-        .er(head)?;
+    let report = analyzer.analyze(vcs, range, Timestamp::now()).er(())?;
+
     Ok(AnalyzedRevisions {
         report,
         stack_placement,
