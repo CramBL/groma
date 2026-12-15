@@ -38,12 +38,16 @@ impl MockGitHub {
             .await;
     }
 
-    pub async fn respond_to_path(&self, http_method: &str, relative_path: &str, status: u16) {
+    pub async fn respond_to_path(
+        &self,
+        http_method: &str,
+        relative_path: &str,
+        status: u16,
+        body: Value,
+    ) {
         Mock::given(method(http_method))
             .and(path(self.repository_path(relative_path)))
-            .respond_with(
-                ResponseTemplate::new(status).set_body_json(json!({ "message": "mocked" })),
-            )
+            .respond_with(ResponseTemplate::new(status).set_body_json(body))
             .mount(&self.server)
             .await;
     }
@@ -61,7 +65,7 @@ impl MockGitHub {
         self.server
             .received_requests()
             .await
-            .unwrap_or_default()
+            .expect("mock request recording is enabled")
             .len()
     }
 
@@ -70,7 +74,7 @@ impl MockGitHub {
             .server
             .received_requests()
             .await
-            .unwrap_or_default()
+            .expect("mock request recording is enabled")
             .into_iter()
             .filter(|request| request.method.as_str() != "GET")
             .map(|request| {

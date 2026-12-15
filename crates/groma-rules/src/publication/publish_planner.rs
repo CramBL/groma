@@ -1,7 +1,7 @@
 use groma_model::{
     CommentAction, CommentPlan, Config, EvaluationPlan, ExistingComment, ForgeState,
     LabelDefinition, LabelName, LabelPlan, PublishConfig, PublishDecision, PublishPlan,
-    ResolvedRevision, RevisionRange, StaleAnalysis,
+    RevisionRange, StaleAnalysis,
 };
 
 use super::managed_labels::ManagedLabels;
@@ -15,38 +15,16 @@ pub fn build_publish_plan(
     forge_state: &ForgeState,
     trusted_config: &Config,
 ) -> PublishDecision {
-    let RevisionRange {
-        base_source: _,
-        merge_base:
-            ResolvedRevision {
-                reference: analyzed_base_reference,
-                id: _,
-            },
-        head:
-            ResolvedRevision {
-                reference: _,
-                id: analyzed_head_revision,
-            },
-    } = analyzed_range;
     let ForgeState {
-        base_reference: current_base_reference,
-        head_revision: current_head_revision,
+        base_reference,
+        head_revision,
         review_labels,
         repository_labels,
         sticky_comment,
     } = forge_state;
 
-    if analyzed_base_reference != current_base_reference
-        || analyzed_head_revision != current_head_revision
-    {
-        return PublishDecision::SkipStale {
-            staleness: StaleAnalysis {
-                analyzed_base_reference: analyzed_base_reference.clone(),
-                current_base_reference: current_base_reference.clone(),
-                analyzed_head_revision: analyzed_head_revision.clone(),
-                current_head_revision: current_head_revision.clone(),
-            },
-        };
+    if let Some(staleness) = StaleAnalysis::detect(analyzed_range, base_reference, head_revision) {
+        return PublishDecision::SkipStale { staleness };
     }
 
     let Config {

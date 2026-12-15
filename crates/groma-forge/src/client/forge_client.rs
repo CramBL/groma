@@ -52,8 +52,19 @@ pub struct FindStickyCommentError {
 }
 
 #[derive(Er)]
-pub struct ApplyLabelPlanError {
-    pub target: ReviewTarget,
+pub enum ApplyLabelPlanError {
+    Create {
+        target: ReviewTarget,
+        label: LabelName,
+    },
+    Add {
+        target: ReviewTarget,
+        labels: Vec<LabelName>,
+    },
+    Remove {
+        target: ReviewTarget,
+        label: LabelName,
+    },
 }
 
 #[derive(Er)]

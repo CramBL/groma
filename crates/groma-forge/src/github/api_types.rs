@@ -1,6 +1,21 @@
 use serde::Deserialize;
 
 #[derive(Deserialize)]
+pub(super) struct ErrorResponse {
+    pub(super) message: Option<String>,
+    #[serde(default)]
+    pub(super) errors: Vec<ValidationError>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct ValidationError {
+    pub(super) resource: Option<String>,
+    pub(super) field: Option<String>,
+    pub(super) code: String,
+    pub(super) message: Option<String>,
+}
+
+#[derive(Deserialize)]
 pub(super) struct PullRequestResponse {
     pub(super) body: Option<String>,
     pub(super) labels: Vec<LabelResponse>,
