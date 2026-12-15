@@ -1,7 +1,8 @@
-use er::{Er, ErContextExt as _, ErResult};
+use camino::{Utf8Path, Utf8PathBuf};
+use er::{Er, ErContextExt as _, ErResult, er_all};
 use groma_model::{
     AnalysisReport, AnalyzedContent, AttributePath, Config, DiffContent, FileAnalysis, FileChange,
-    FileDiff, PathCategory, ResolvedRevision, RevisionRange, WorkspaceConfig,
+    FileDiff, PathCategory, ResolvedRevision, RevisionId, RevisionRange, WorkspaceConfig,
 };
 use groma_vcs::VcsProvider;
 use jiff::Timestamp;
@@ -142,12 +143,12 @@ impl RevisionRangeAnalyzer {
             && classified_category == PathCategory::Source
         {
             ModuleGates {
-                base_test_only: change.base_path().is_some_and(|base_path| {
-                    module_gates.test_only(vcs, &merge_base.id, base_path)
-                }),
-                head_test_only: change
-                    .head_path()
-                    .is_some_and(|head_path| module_gates.test_only(vcs, &head.id, head_path)),
+                base_test_only: module_gates
+                    .test_only(vcs, &merge_base.id, change.base_path())
+                    .er(|()| change.clone())?,
+                head_test_only: module_gates
+                    .test_only(vcs, &head.id, change.head_path())
+                    .er(|()| change.clone())?,
             }
         } else {
             ModuleGates::default()
@@ -169,30 +170,32 @@ impl RevisionRangeAnalyzer {
                 deleted_base_lines,
                 added_head_lines,
             } => {
-                let base_source = match change.base_path() {
-                    Some(base_path) => vcs
-                        .read_file_at(&merge_base.id, base_path)
-                        .er(|()| change.clone())?,
-                    None => None,
-                };
-                let head_source = match change.head_path() {
-                    Some(head_path) => vcs
-                        .read_file_at(&head.id, head_path)
-                        .er(|()| change.clone())?,
-                    None => None,
-                };
+                let base_read = change
+                    .base_path()
+                    .map(|path| read_changed_source(vcs, &merge_base.id, path));
+                let head_read = change
+                    .head_path()
+                    .map(|path| read_changed_source(vcs, &head.id, path));
+                let error_context = |()| change.clone();
+                let (base_source, head_source) = er_all!(
+                    error_context,
+                    [base_read.transpose(), head_read.transpose()]
+                )?;
+
                 let analyzer = self.analyzer_registry.analyzer_for(path);
-                let LineClassification {
-                    line_counts,
-                    parse_notices,
-                } = analyzer.classify_lines(LineClassificationInput {
+                let input = LineClassificationInput {
                     path_category: classified_category,
                     module_gates: gates,
                     deleted_base_lines: &deleted_base_lines,
                     added_head_lines: &added_head_lines,
                     base_source: SourceLines::new(base_source.as_deref().unwrap_or_default()),
                     head_source: SourceLines::new(head_source.as_deref().unwrap_or_default()),
-                });
+                };
+                let LineClassification {
+                    line_counts,
+                    parse_notices,
+                } = analyzer.classify_lines(input);
+
                 AnalyzedContent::Text {
                     analyzer: analyzer.name().to_owned(),
                     line_counts,
@@ -231,4 +234,23 @@ impl RevisionRangeAnalyzer {
             content,
         })
     }
+}
+
+#[derive(Er)]
+enum ReadChangedSourceError {
+    Read,
+    Missing {
+        revision: RevisionId,
+        path: Utf8PathBuf,
+    },
+}
+
+fn read_changed_source(
+    vcs: &impl VcsProvider,
+    revision: &RevisionId,
+    path: &Utf8Path,
+) -> ErResult<Vec<u8>, ReadChangedSourceError> {
+    vcs.read_file_at(revision, path)
+        .er(ReadChangedSourceError::read)?
+        .er(|| ReadChangedSourceError::missing(revision.clone(), path))
 }

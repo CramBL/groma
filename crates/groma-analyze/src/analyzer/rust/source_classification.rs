@@ -1,9 +1,11 @@
 use std::num::NonZeroU32;
 use std::ops::RangeInclusive;
 
+use er::ErResult;
 use groma_model::{AttributePath, LineKind, LineNumber};
-use tree_sitter::{Node, Parser};
+use tree_sitter::Node;
 
+use super::parser::{ParseRustError, parse_rust};
 use super::test_attribute::{
     AttributeMeaning, attribute_meaning, is_comment, leading_attributes,
     test_only_attributes_start_row,
@@ -62,12 +64,8 @@ struct SourceWalk<'source> {
 pub(super) fn classify_rust_source(
     source: &[u8],
     test_attributes: &[AttributePath],
-) -> Option<ClassifiedSource> {
-    let mut parser = Parser::new();
-    parser
-        .set_language(&tree_sitter_rust_orchard::LANGUAGE.into())
-        .ok()?;
-    let tree = parser.parse(source, None)?;
+) -> ErResult<ClassifiedSource, ParseRustError> {
+    let tree = parse_rust(source)?;
 
     let row_count = source.split(|byte| *byte == b'\n').count();
     let mut walk = SourceWalk {
@@ -94,7 +92,7 @@ pub(super) fn classify_rust_source(
             },
         )
         .collect();
-    Some(ClassifiedSource {
+    Ok(ClassifiedSource {
         line_kinds,
         syntax_errors: walk.syntax_errors,
     })

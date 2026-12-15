@@ -1,8 +1,10 @@
 use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 
 use camino::{Utf8Path, Utf8PathBuf};
+use er::{Er, ErContextExt as _, ErResult};
 use groma_model::{AttributePath, RevisionId};
-use groma_vcs::VcsProvider;
+use groma_vcs::{ReadFileAtError, VcsProvider};
 
 use crate::ModuleDeclarations;
 
@@ -18,6 +20,20 @@ pub(super) struct ModuleGateResolver {
     manifests: HashMap<(String, Utf8PathBuf), bool>,
 }
 
+#[derive(Er)]
+enum ReadDeclarationsError {
+    Read,
+    Parse {
+        revision: RevisionId,
+        path: Utf8PathBuf,
+    },
+}
+
+#[derive(Er)]
+pub(super) struct ResolveModuleGateError {
+    path: Utf8PathBuf,
+}
+
 impl ModuleGateResolver {
     pub(super) fn new(test_attributes: Vec<AttributePath>) -> Self {
         Self {
@@ -31,27 +47,28 @@ impl ModuleGateResolver {
         &mut self,
         vcs: &impl VcsProvider,
         revision: &RevisionId,
-        path: &Utf8Path,
-    ) -> bool {
-        let Some(module_name) = module_name(path) else {
-            return false;
+        path: Option<&Utf8Path>,
+    ) -> ErResult<bool, ResolveModuleGateError> {
+        let Some(path) = path else {
+            return Ok(false);
         };
-        let Some(directory) = path.parent() else {
-            return false;
+        let (Some(module_name), Some(directory)) = (module_name(path), path.parent()) else {
+            return Ok(false);
         };
         for ancestor in directory.ancestors() {
             for candidate in declaring_files(ancestor, directory, path) {
-                if let Some(declarations) = self.declarations_at(vcs, revision, &candidate)
+                if let Some(declarations) =
+                    self.declarations_at(vcs, revision, &candidate).er(path)?
                     && let Some(test_only) = declarations.test_only(module_name)
                 {
-                    return test_only;
+                    return Ok(test_only);
                 }
             }
-            if self.has_manifest(vcs, revision, ancestor) {
+            if self.has_manifest(vcs, revision, ancestor).er(path)? {
                 break;
             }
         }
-        false
+        Ok(false)
     }
 
     fn declarations_at(
@@ -59,14 +76,24 @@ impl ModuleGateResolver {
         vcs: &impl VcsProvider,
         revision: &RevisionId,
         path: &Utf8Path,
-    ) -> Option<&ModuleDeclarations> {
+    ) -> ErResult<Option<&ModuleDeclarations>, ReadDeclarationsError> {
         let key = (revision.as_str().to_owned(), path.to_owned());
-        let test_attributes = &self.test_attributes;
-        let declarations = self.declarations.entry(key).or_insert_with(|| {
-            let source = vcs.read_file_at(revision, path).ok()??;
-            ModuleDeclarations::parse(&source, test_attributes)
-        });
-        declarations.as_ref()
+        let declarations = match self.declarations.entry(key) {
+            Entry::Occupied(entry) => entry.into_mut(),
+            Entry::Vacant(entry) => {
+                let source = vcs
+                    .read_file_at(revision, path)
+                    .er(ReadDeclarationsError::read)?;
+                let declarations = source
+                    .as_deref()
+                    .map(|source| ModuleDeclarations::parse(source, &self.test_attributes))
+                    .transpose()
+                    .er(|| ReadDeclarationsError::parse(revision.clone(), path))?;
+
+                entry.insert(declarations)
+            }
+        };
+        Ok(declarations.as_ref())
     }
 
     fn has_manifest(
@@ -74,12 +101,16 @@ impl ModuleGateResolver {
         vcs: &impl VcsProvider,
         revision: &RevisionId,
         directory: &Utf8Path,
-    ) -> bool {
+    ) -> ErResult<bool, ReadFileAtError> {
         let key = (revision.as_str().to_owned(), directory.to_owned());
-        *self.manifests.entry(key).or_insert_with(|| {
-            vcs.read_file_at(revision, &directory.join("Cargo.toml"))
-                .is_ok_and(|content| content.is_some())
-        })
+        let present = match self.manifests.entry(key) {
+            Entry::Occupied(entry) => entry.into_mut(),
+            Entry::Vacant(entry) => {
+                let manifest = vcs.read_file_at(revision, &directory.join("Cargo.toml"))?;
+                entry.insert(manifest.is_some())
+            }
+        };
+        Ok(*present)
     }
 }
 

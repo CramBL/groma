@@ -41,6 +41,9 @@ pub struct ResolveCrateAreaError {
     pub path: Utf8PathBuf,
 }
 
+#[derive(Er)]
+struct ReadDirectoryManifestError;
+
 #[derive(Deserialize)]
 struct CargoManifest {
     package: Option<CargoPackage>,
@@ -188,22 +191,37 @@ impl CargoCrateAreas {
         vcs: &impl VcsProvider,
         revision: &RevisionId,
         directory: &Utf8Path,
-    ) -> ErResult<DirectoryManifest, ResolveCrateAreaError> {
+    ) -> ErResult<DirectoryManifest, ReadDirectoryManifestError> {
         let cache_key = (revision.clone(), directory.to_owned());
         if let Some(directory_manifest) = self.manifest_by_directory.get(&cache_key) {
             return Ok(directory_manifest.clone());
         }
         let manifest_path = directory.join("Cargo.toml");
-        let directory_manifest = match vcs
-            .read_file_at(revision, &manifest_path)
-            .er(|()| (revision.clone(), &manifest_path))?
-        {
+        let manifest = vcs.read_file_at(revision, &manifest_path).er(())?;
+        let directory_manifest = match manifest {
             None => DirectoryManifest::Absent,
             Some(manifest) => match package_name(&manifest_path, &manifest) {
-                None => DirectoryManifest::WithoutPackage,
-                Some(crate_name) => DirectoryManifest::Package {
+                Err(error) => {
+                    tracing::warn!(
+                        revision = revision.as_str(),
+                        report = %error.er_report(),
+                        "ignoring unreadable Cargo manifest for crate areas"
+                    );
+                    DirectoryManifest::WithoutPackage
+                }
+                Ok(None) => DirectoryManifest::WithoutPackage,
+                Ok(Some(crate_name)) => DirectoryManifest::Package {
                     crate_name,
-                    declared_targets: declared_targets(&manifest_path, &manifest),
+                    declared_targets: declared_targets(&manifest_path, &manifest)
+                        .unwrap_or_else(|error| {
+                            tracing::warn!(
+                                revision = revision.as_str(),
+                                report = %error.er_report(),
+                                "ignoring unreadable Cargo targets for crate areas"
+                            );
+                            DeclaredTargets::default()
+                        })
+                        .paths(),
                 },
             },
         };
@@ -250,26 +268,29 @@ fn owned_target(
     })
 }
 
-fn package_name(manifest_path: &Utf8Path, manifest: &[u8]) -> Option<String> {
-    let parsed = str::from_utf8(manifest)
-        .ok()
-        .and_then(|manifest| toml::from_str::<CargoManifest>(manifest).ok());
-    let Some(CargoManifest { package }) = parsed else {
-        tracing::warn!(%manifest_path, "ignoring unreadable Cargo manifest for crate areas");
-        return None;
-    };
-    package.map(|CargoPackage { name }| name)
+#[derive(Er)]
+struct ReadPackageNameError {
+    manifest_path: Utf8PathBuf,
+}
+
+fn package_name(
+    manifest_path: &Utf8Path,
+    manifest: &[u8],
+) -> ErResult<Option<String>, ReadPackageNameError> {
+    let CargoManifest { package } = toml::from_slice(manifest).er(manifest_path)?;
+    Ok(package.map(|CargoPackage { name }| name))
 }
 
 /// The target paths the manifest declares. An unreadable target section costs the declared paths
 /// but not the crate itself, which `package_name` reads on its own.
-fn declared_targets(manifest_path: &Utf8Path, manifest: &[u8]) -> Vec<(Utf8PathBuf, CrateTarget)> {
-    let parsed = str::from_utf8(manifest)
-        .ok()
-        .and_then(|manifest| toml::from_str::<DeclaredTargets>(manifest).ok());
-    let Some(declared_targets) = parsed else {
-        tracing::warn!(%manifest_path, "ignoring unreadable Cargo targets for crate areas");
-        return Vec::new();
-    };
-    declared_targets.paths()
+#[derive(Er)]
+struct ReadDeclaredTargetsError {
+    manifest_path: Utf8PathBuf,
+}
+
+fn declared_targets(
+    manifest_path: &Utf8Path,
+    manifest: &[u8],
+) -> ErResult<DeclaredTargets, ReadDeclaredTargetsError> {
+    toml::from_slice(manifest).er(manifest_path)
 }

@@ -1,6 +1,6 @@
 use camino::Utf8Path;
-use er::{Er, ErContextExt as _, ErResult};
-use globset::{Glob, GlobSet, GlobSetBuilder};
+use er::{Er, ErContextExt as _, ErIteratorExt as _, ErResult, er_all};
+use globset::{Glob, GlobSet};
 use groma_model::{GlobPattern, PathCategory, PathPatterns};
 
 #[derive(Debug)]
@@ -10,9 +10,7 @@ pub struct PathClassifier {
 }
 
 #[derive(Er)]
-pub struct CompilePathPatternsError {
-    pub field: &'static str,
-}
+pub struct CompilePathPatternsError;
 
 impl PathClassifier {
     pub fn new(
@@ -26,18 +24,29 @@ impl PathClassifier {
             tooling,
         }: &PathPatterns,
     ) -> ErResult<Self, CompilePathPatternsError> {
+        let error_context = || CompilePathPatternsError;
+        let (ignored_for_size, tests, docs, ci, examples, benches, tooling) = er_all!(
+            error_context,
+            [
+                compile("paths.ignore_for_size", ignore_for_size),
+                compile("paths.tests", tests),
+                compile("paths.docs", docs),
+                compile("paths.ci", ci),
+                compile("paths.examples", examples),
+                compile("paths.benches", benches),
+                compile("paths.tooling", tooling),
+            ]
+        )?;
+
         Ok(Self {
-            ignored_for_size: compile(ignore_for_size).er("paths.ignore_for_size")?,
+            ignored_for_size,
             categories: [
-                (PathCategory::Test, compile(tests).er("paths.tests")?),
-                (PathCategory::Documentation, compile(docs).er("paths.docs")?),
-                (PathCategory::Ci, compile(ci).er("paths.ci")?),
-                (
-                    PathCategory::Example,
-                    compile(examples).er("paths.examples")?,
-                ),
-                (PathCategory::Bench, compile(benches).er("paths.benches")?),
-                (PathCategory::Tooling, compile(tooling).er("paths.tooling")?),
+                (PathCategory::Test, tests),
+                (PathCategory::Documentation, docs),
+                (PathCategory::Ci, ci),
+                (PathCategory::Example, examples),
+                (PathCategory::Bench, benches),
+                (PathCategory::Tooling, tooling),
             ],
         })
     }
@@ -69,13 +78,18 @@ impl PathClassifier {
 }
 
 #[derive(Er)]
-struct CompileGlobSetError;
+struct CompileGlobSetError {
+    field: &'static str,
+}
 
-fn compile(glob_patterns: &[GlobPattern]) -> ErResult<GlobSet, CompileGlobSetError> {
-    let mut builder = GlobSetBuilder::new();
-    for glob_pattern in glob_patterns {
-        let glob = Glob::new(glob_pattern.as_str()).er(())?;
-        builder.add(glob);
-    }
-    builder.build().er(())
+fn compile(
+    field: &'static str,
+    glob_patterns: &[GlobPattern],
+) -> ErResult<GlobSet, CompileGlobSetError> {
+    let globs: Vec<_> = glob_patterns
+        .iter()
+        .map(|pattern| Glob::new(pattern.as_str()))
+        .er_collect_all(field)?;
+
+    GlobSet::new(globs).er(field)
 }

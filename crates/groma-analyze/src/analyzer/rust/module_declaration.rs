@@ -1,5 +1,8 @@
+use er::{Er, ErContextExt as _, ErResult};
 use groma_model::AttributePath;
-use tree_sitter::{Node, Parser};
+use tree_sitter::Node;
+
+use super::parser::parse_rust;
 
 use super::test_attribute::{
     AttributeMeaning, attribute_meaning, leading_attributes, test_only_attributes_start_row,
@@ -17,13 +20,15 @@ struct ModuleDeclaration {
     test_only: bool,
 }
 
+#[derive(Er)]
+pub(crate) struct ParseModuleDeclarationsError;
+
 impl ModuleDeclarations {
-    pub(crate) fn parse(source: &[u8], test_attributes: &[AttributePath]) -> Option<Self> {
-        let mut parser = Parser::new();
-        parser
-            .set_language(&tree_sitter_rust_orchard::LANGUAGE.into())
-            .ok()?;
-        let tree = parser.parse(source, None)?;
+    pub(crate) fn parse(
+        source: &[u8],
+        test_attributes: &[AttributePath],
+    ) -> ErResult<Self, ParseModuleDeclarationsError> {
+        let tree = parse_rust(source).er(())?;
         let mut declarations = Vec::new();
         collect(
             tree.root_node(),
@@ -32,7 +37,7 @@ impl ModuleDeclarations {
             false,
             &mut declarations,
         );
-        Some(Self { declarations })
+        Ok(Self { declarations })
     }
 
     /// Whether the file declares `module_name` without a body, and whether that declaration
