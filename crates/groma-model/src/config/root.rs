@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use er::{Er, ErContextExt as _, ErResult};
+use er::{Er, ErContextExt as _, ErResult, er_all, er_bail};
 use serde::Deserialize;
 
 use super::{
@@ -33,10 +33,31 @@ pub struct DuplicateManagedLabelError {
     pub label: LabelName,
 }
 
+#[derive(Er)]
+struct CommentBudgetError {
+    marker_bytes: usize,
+    max_comment_bytes: usize,
+}
+
+#[derive(Er)]
+struct ManagedOptOutError {
+    label: LabelName,
+}
+
 impl Config {
     pub fn from_toml_str(toml_text: &str) -> ErResult<Self, ParseConfigError> {
-        let config: Self = toml::from_str(toml_text).er(())?;
-        config.ensure_managed_labels_are_unique().er(())?;
+        let error_context = || ParseConfigError;
+        let config: Self = toml::from_str(toml_text).er(error_context)?;
+
+        er_all!(
+            error_context,
+            [
+                config.ensure_managed_labels_are_unique(),
+                config.ensure_marker_fits(),
+                config.ensure_missing_tests_label_is_not_an_opt_out(),
+            ]
+        )?;
+
         Ok(config)
     }
 
@@ -103,7 +124,7 @@ impl Config {
         labels
     }
 
-    fn ensure_managed_labels_are_unique(&self) -> Result<(), DuplicateManagedLabelError> {
+    fn ensure_managed_labels_are_unique(&self) -> ErResult<(), DuplicateManagedLabelError> {
         let mut seen = BTreeSet::new();
         for LabelDefinition {
             name,
@@ -112,10 +133,30 @@ impl Config {
         } in self.static_managed_labels()
         {
             if seen.contains(&name) {
-                return Err(DuplicateManagedLabelError::new(name));
+                er_bail!(name);
             }
             seen.insert(name);
         }
+        Ok(())
+    }
+
+    fn ensure_marker_fits(&self) -> ErResult<(), CommentBudgetError> {
+        let marker_bytes = self.publish.comment_marker.as_str().len();
+        let max_comment_bytes = self.publish.max_comment_bytes.get();
+
+        if marker_bytes > max_comment_bytes {
+            er_bail!((marker_bytes, max_comment_bytes));
+        }
+
+        Ok(())
+    }
+
+    fn ensure_missing_tests_label_is_not_an_opt_out(&self) -> ErResult<(), ManagedOptOutError> {
+        let rule = &self.rules.missing_tests;
+        if rule.enabled && rule.opt_out_labels.contains(&rule.label) {
+            er_bail!(rule.label.clone());
+        }
+
         Ok(())
     }
 }

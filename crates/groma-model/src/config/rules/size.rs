@@ -37,6 +37,7 @@ pub enum InvalidSizeThresholdsError {
     Empty,
     LastThresholdHasMaxLines {
         label: LabelName,
+        max_lines: u32,
     },
     MaxLinesMissingBeforeLastThreshold {
         label: LabelName,
@@ -94,9 +95,9 @@ impl TryFrom<Vec<SizeThresholdEntry>> for SizeThresholds {
         else {
             return Err(InvalidSizeThresholdsError::empty());
         };
-        if max_lines.is_some() {
+        if let Some(max_lines) = max_lines {
             return Err(InvalidSizeThresholdsError::last_threshold_has_max_lines(
-                label,
+                label, max_lines,
             ));
         }
         let unbounded = LabelDefinition {
