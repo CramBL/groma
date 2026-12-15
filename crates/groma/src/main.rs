@@ -4,6 +4,7 @@ mod config_file;
 mod forge_connection;
 mod forge_publication;
 mod logging;
+mod output;
 mod publication_output;
 mod revision_analysis;
 mod working_directory;

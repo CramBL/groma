@@ -1,7 +1,7 @@
 use std::fs;
 
 use camino::{Utf8Path, Utf8PathBuf};
-use er::{Er, ErContextExt as _, ErResult};
+use er::{Er, ErContextExt as _, ErResult, er_bail};
 use groma_forge::ForgeClient as _;
 use groma_model::{AnalysisArtifact, ReviewNumber, ReviewTarget, RevisionId};
 
@@ -13,21 +13,20 @@ use crate::publication_output::print_publication;
 use crate::working_directory::{current_directory, relative_to};
 
 #[derive(Er)]
-pub(crate) struct PublishError {
-    pub(crate) artifact: Utf8PathBuf,
-    pub(crate) expected_head: RevisionId,
-}
-
-#[derive(Er)]
-pub(crate) struct ArtifactHeadMismatchError {
-    pub(crate) expected_head: RevisionId,
-    pub(crate) artifact_head: RevisionId,
-    pub(crate) msg: &'static str,
-}
-
-#[derive(Er)]
-pub(crate) struct MissingReviewNumberError {
-    pub(crate) msg: &'static str,
+pub(crate) enum PublishError {
+    Failed {
+        artifact: Utf8PathBuf,
+        expected_head: RevisionId,
+    },
+    HeadMismatch {
+        artifact: Utf8PathBuf,
+        expected_head: RevisionId,
+        artifact_head: RevisionId,
+    },
+    MissingReviewNumber {
+        artifact: Utf8PathBuf,
+        msg: &'static str,
+    },
 }
 
 pub(crate) fn publish(
@@ -41,8 +40,7 @@ pub(crate) fn publish(
         format,
     }: PublishArguments,
 ) -> ErResult<(), PublishError> {
-    let requested = (artifact.clone(), expected_head.clone());
-    let error_context = |()| requested.clone();
+    let error_context = || PublishError::failed(&artifact, expected_head.clone());
 
     let working_directory = current_directory().er(error_context)?;
     let config_path = resolve_config_path(config_path, &working_directory).er(error_context)?;
@@ -55,18 +53,17 @@ pub(crate) fn publish(
     } = read_artifact(&artifact).er(error_context)?;
     let artifact_head = &report.range.head.id;
     if *artifact_head != expected_head {
-        return Err(ArtifactHeadMismatchError::new(
-            expected_head,
+        er_bail!(PublishError::head_mismatch(
+            &artifact,
+            expected_head.clone(),
             artifact_head.clone(),
-            "the artifact was not produced for the expected head commit",
-        ))
-        .er(error_context);
+        ));
     }
     let Some(number) = review_number.map(ReviewNumber).or(recorded_review_number) else {
-        return Err(MissingReviewNumberError::new(
+        er_bail!(PublishError::missing_review_number(
+            &artifact,
             "pass --review-number or analyze with --review-number",
-        ))
-        .er(error_context);
+        ));
     };
     let ForgeConnection {
         forge,

@@ -1,4 +1,5 @@
 use std::fs;
+use std::io;
 
 use camino::Utf8PathBuf;
 use er::{Er, ErContextExt as _, ErResult};
@@ -14,7 +15,8 @@ use serde::Serialize;
 use crate::arguments::{
     ConfigSourceArguments, DryRunArguments, OutputFormat, PullRequestBodyArguments,
 };
-use crate::config_file::{read_config, resolve_config_path};
+use crate::config_file::{read_analysis_config, resolve_config_path};
+use crate::output::write_output;
 use crate::revision_analysis::{AnalyzedRevisions, BaseSelection, analyze_revisions};
 use crate::working_directory::{current_directory, relative_to};
 
@@ -42,11 +44,10 @@ pub(crate) fn dry_run(
         format,
     }: DryRunArguments,
 ) -> ErResult<(), DryRunError> {
-    let requested = (base.clone(), head.clone());
-    let error_context = |()| requested.clone();
+    let error_context = |()| (base.clone(), &head);
     let working_directory = current_directory().er(error_context)?;
     let config_path = resolve_config_path(config_path, &working_directory).er(error_context)?;
-    let config = read_config(&config_path).er(error_context)?;
+    let (config, analyzer) = read_analysis_config(&config_path).er(error_context)?;
     let forge_dialect = ForgeDialect::from(forge_dialect);
 
     let vcs = GitVcs::discover(&working_directory).er(error_context)?;
@@ -55,9 +56,9 @@ pub(crate) fn dry_run(
         stack_placement,
     } = analyze_revisions(
         &vcs,
-        &config,
+        &analyzer,
         BaseSelection::Resolve {
-            explicit_base: base,
+            explicit_base: base.clone(),
         },
         &head,
     )
@@ -114,7 +115,8 @@ pub(crate) fn dry_run(
                 .config_path(display_path.as_str())
                 .forge_dialect(forge_dialect)
                 .call();
-            anstream::print!("{report_text}");
+
+            write_output(anstream::stdout().lock(), &report_text).er(error_context)
         }
         OutputFormat::Json => {
             let json = serde_json::to_string_pretty(&DryRunOutput {
@@ -123,15 +125,15 @@ pub(crate) fn dry_run(
                 publish_decision,
             })
             .er(error_context)?;
-            println!("{json}");
+
+            write_output(io::stdout().lock(), &(json + "\n")).er(error_context)
         }
     }
-    Ok(())
 }
 
 #[derive(Er)]
 pub(crate) struct ReadPullRequestBodyError {
-    pub(crate) path: Option<Utf8PathBuf>,
+    pub(crate) path: Utf8PathBuf,
 }
 
 fn read_pull_request_body(
@@ -139,9 +141,7 @@ fn read_pull_request_body(
 ) -> ErResult<String, ReadPullRequestBodyError> {
     match (text, file) {
         (Some(text), _) => Ok(text),
-        (None, Some(path)) => fs::read_to_string(&path).er(|()| ReadPullRequestBodyError {
-            path: Some(path.clone()),
-        }),
+        (None, Some(path)) => fs::read_to_string(&path).er(&path),
         (None, None) => Ok(String::new()),
     }
 }

@@ -1,3 +1,5 @@
+use std::io;
+
 use camino::Utf8Path;
 use er::{Er, ErContextExt as _, ErResult};
 use groma_model::{AnalysisReport, Config, EvaluationPlan, ForgeDialect, PublishDecision};
@@ -6,6 +8,7 @@ use serde::Serialize;
 
 use crate::arguments::OutputFormat;
 use crate::forge_publication::ForgePublication;
+use crate::output::write_output;
 
 #[derive(Serialize)]
 struct PublicationOutput {
@@ -16,7 +19,9 @@ struct PublicationOutput {
 }
 
 #[derive(Er)]
-pub(crate) struct PrintPublicationError;
+pub(crate) struct PrintPublicationError {
+    pub(crate) applied: bool,
+}
 
 #[bon::builder]
 pub(crate) fn print_publication(
@@ -54,7 +59,8 @@ pub(crate) fn print_publication(
                 .config_path(config_display_path.as_str())
                 .forge_dialect(forge_dialect)
                 .call();
-            anstream::print!("{report_text}");
+
+            write_output(anstream::stdout().lock(), &report_text).er(applied)
         }
         OutputFormat::Json => {
             let json = serde_json::to_string_pretty(&PublicationOutput {
@@ -63,9 +69,9 @@ pub(crate) fn print_publication(
                 publish_decision,
                 applied,
             })
-            .er(())?;
-            println!("{json}");
+            .er(applied)?;
+
+            write_output(io::stdout().lock(), &(json + "\n")).er(applied)
         }
     }
-    Ok(())
 }

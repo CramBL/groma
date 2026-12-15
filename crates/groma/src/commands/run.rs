@@ -4,7 +4,7 @@ use groma_model::{ForgeReview, ReviewNumber, ReviewTarget};
 use groma_vcs::GitVcs;
 
 use crate::arguments::{ConfigSourceArguments, RunArguments};
-use crate::config_file::{read_config, resolve_config_path};
+use crate::config_file::{read_analysis_config, resolve_config_path};
 use crate::forge_connection::{ForgeConnection, connect_to_forge};
 use crate::forge_publication::publish_to_forge;
 use crate::publication_output::print_publication;
@@ -30,7 +30,8 @@ pub(crate) fn run(
 
     let working_directory = current_directory().er(error_context)?;
     let config_path = resolve_config_path(config_path, &working_directory).er(error_context)?;
-    let config = read_config(&config_path).er(error_context)?;
+    let (config, analyzer) = read_analysis_config(&config_path).er(error_context)?;
+
     let ForgeConnection {
         forge,
         runtime,
@@ -54,7 +55,7 @@ pub(crate) fn run(
         stack_placement: _,
     } = analyze_revisions(
         &vcs,
-        &config,
+        &analyzer,
         BaseSelection::PullRequest { base_reference },
         head_revision.as_str(),
     )

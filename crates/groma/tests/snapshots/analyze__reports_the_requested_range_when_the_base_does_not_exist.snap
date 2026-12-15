@@ -1,12 +1,13 @@
 ---
 source: crates/groma/tests/analyze.rs
+assertion_line: 53
 expression: "repository.groma([\"analyze\", \"--base\", \"missing-branch\"])"
 ---
 exit code: 1
 --- stdout
 --- stderr
 Error: AnalyzeError { requested_base: Some("missing-branch"), head: "HEAD", output: "groma-analysis.json" } @ [source location]
-`- AnalyzeRevisionsError { head: "HEAD" } @ [source location]
+`- AnalyzeRevisionsError @ [source location]
    `- ResolveMergeBaseError::Lookup { base: "missing-branch", head: "HEAD" } @ [source location]
       `- FindCommitError { revision: "missing-branch" } @ [source location]
          |- couldn't parse revision, input="missing-branch" @ [source location]
