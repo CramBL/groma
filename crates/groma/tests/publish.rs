@@ -103,6 +103,25 @@ async fn dry_run_reads_the_pull_request_without_writing() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn plans_no_crate_labels_when_the_trusted_config_disables_discovery() {
+    let pull_request = analyzed_stacked_pull_request();
+    pull_request.repository.file(
+        ".groma.toml",
+        indoc! {r"
+            schema_version = 1
+
+            [workspace]
+            auto_discover_cargo = false
+            "},
+    );
+    let github = github_with_stacked_pull_request(&pull_request.head, "feature-a", vec![]).await;
+    github.repository_labels(&[]).await;
+    github.comments(7, &[]).await;
+
+    insta::assert_snapshot!(publish(&pull_request, &github, &["--dry-run"]));
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn creates_labels_and_the_sticky_comment_for_a_stacked_pull_request() {
     let pull_request = analyzed_stacked_pull_request();
     let github =
