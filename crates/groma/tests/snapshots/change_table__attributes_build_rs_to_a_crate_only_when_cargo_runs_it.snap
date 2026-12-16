@@ -1,0 +1,16 @@
+---
+source: crates/groma/tests/change_table.rs
+expression: rendered_comment(&repository)
+---
+<!-- groma:summary -->
+
+| | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `crate:custom` | +1 / -0 | 0 | 0 | 0 |
+| `crate:enabled` | +1 / -0 | 0 | 0 | 0 |
+| `crate:implicit` | +1 / -0 | 0 | 0 | 0 |
+| `crates/custom/build.rs` | +1 / -0 | 0 | 0 | 0 |
+| `crates/disabled/build.rs` | +1 / -0 | 0 | 0 | 0 |
+| **Total** | **+5 / -0** | **0** | **0** | **0** |
+
+<a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>
