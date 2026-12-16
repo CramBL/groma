@@ -1,0 +1,40 @@
+---
+source: crates/groma/tests/publish.rs
+expression: "publish(&pull_request, &github, &[\"--dry-run\"])"
+---
+exit code: 0
+--- stdout
+groma publish --dry-run (NO CHANGES APPLIED)
+Range:   feature-a (04fc36e) .. HEAD (4eb5056)
+Base:    from --base
+Stack:   PR 2 of 2, based on feature-a, lands in main
+Config:  .groma.toml (schema v1)
+Dialect: github
+
+[Analysis Summary]
+Files changed: 1
+Areas touched: crate:widget
+Lines changed: +2 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments/blank
+Effective size: 2 changed lines -> size/XS
+
+[Planned Label Actions]
+  ~ CREATE     size/XS              (#009900 - "Up to 25 changed lines")
+  + ADD        size/XS
+
+[Warnings & Notices]
+  (none)
+
+[Planned Comment Action]
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 336 / 60,000 bytes)
+
+--- Rendered Comment Preview ---
+<!-- groma:summary -->
+
+| | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `crate:widget` | +2 / -0 | 0 | 0 | 0 |
+| **Total** | **+2 / -0** | **0** | **0** | **0** |
+
+<a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>
+--- End Comment Preview ---
+--- stderr

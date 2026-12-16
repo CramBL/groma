@@ -12,12 +12,16 @@ pub(super) struct AreaLabelError {
 
 pub(super) fn area_labels(
     WorkspaceConfig {
-        auto_discover_cargo: _,
+        auto_discover_cargo,
         crate_label_prefix,
         crate_label_color,
     }: &WorkspaceConfig,
     files: &[FileAnalysis],
 ) -> ErResult<Vec<LabelDefinition>, AreaLabelError> {
+    if !*auto_discover_cargo {
+        return Ok(Vec::new());
+    }
+
     let areas: BTreeSet<&Area> = files.iter().flat_map(|file| &file.areas).collect();
     areas
         .into_iter()
