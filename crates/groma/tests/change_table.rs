@@ -107,6 +107,40 @@ fn attributes_manifest_declared_targets_to_their_crate() {
 }
 
 #[test]
+fn attributes_build_rs_to_a_crate_only_when_cargo_runs_it() {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository.file(".groma.toml", "schema_version = 1\n").file(
+        "Cargo.toml",
+        indoc! {r#"
+            [workspace]
+            members = ["crates/*"]
+            "#},
+    );
+    for (name, build) in [
+        ("implicit", ""),
+        ("enabled", "build = true\n"),
+        ("disabled", "build = false\n"),
+        ("custom", "build = \"./tools/../generate.rs\"\n"),
+    ] {
+        repository
+            .file(
+                &format!("crates/{name}/Cargo.toml"),
+                format!("[package]\nname = \"{name}\"\n{build}"),
+            )
+            .file(&format!("crates/{name}/src/lib.rs"), "");
+    }
+    repository.commit("base").checkout_new_branch("feature");
+    for name in ["implicit", "enabled", "disabled", "custom"] {
+        repository.file(&format!("crates/{name}/build.rs"), "fn main() {}\n");
+    }
+    repository
+        .file("crates/custom/generate.rs", "fn main() {}\n")
+        .commit("add build scripts");
+
+    insta::assert_snapshot!(rendered_comment(&repository));
+}
+
+#[test]
 fn attributes_single_table_and_test_targets_to_their_crate() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository

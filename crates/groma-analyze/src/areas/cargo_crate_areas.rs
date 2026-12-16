@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use camino::{Utf8Path, Utf8PathBuf};
+use camino::{Utf8Component, Utf8Path, Utf8PathBuf};
 use er::{Er, ErContextExt as _, ErResult};
 use groma_model::{Area, RevisionId};
 use groma_vcs::VcsProvider;
@@ -77,12 +77,33 @@ struct DeclaredPackage {
     build: Option<BuildScript>,
 }
 
-/// `[package] build` is either a path to the build script or `false` to disable it.
 #[derive(Deserialize)]
 #[serde(untagged)]
 enum BuildScript {
     Path(String),
-    Disabled(serde::de::IgnoredAny),
+    Enabled(bool),
+}
+
+fn build_script_path(build: Option<&BuildScript>) -> Option<Utf8PathBuf> {
+    let path = match build {
+        Some(BuildScript::Path(path)) => Utf8Path::new(path),
+        Some(BuildScript::Enabled(true)) | None => return Some(Utf8PathBuf::from("build.rs")),
+        Some(BuildScript::Enabled(false)) => return None,
+    };
+    let mut relative = Utf8PathBuf::new();
+    for component in path.components() {
+        match component {
+            Utf8Component::Normal(name) => relative.push(name),
+            Utf8Component::CurDir => {}
+            Utf8Component::ParentDir => {
+                if !relative.pop() {
+                    return None;
+                }
+            }
+            Utf8Component::Prefix(_) | Utf8Component::RootDir => return None,
+        }
+    }
+    Some(relative)
 }
 
 #[derive(Deserialize)]
@@ -124,11 +145,8 @@ impl DeclaredTargets {
             test,
             bench,
         } = self;
-        let build_script = match package.as_ref().and_then(|package| package.build.as_ref()) {
-            Some(BuildScript::Path(path)) => Some(path.as_str()),
-            Some(BuildScript::Disabled(_)) | None => None,
-        };
-        let targets = [
+        let build = package.as_ref().and_then(|package| package.build.as_ref());
+        [
             (lib, CrateTarget::Other),
             (bin, CrateTarget::Other),
             (example, CrateTarget::Example),
@@ -140,18 +158,10 @@ impl DeclaredTargets {
             list.targets()
                 .iter()
                 .filter_map(move |DeclaredTarget { path }| Some((path.as_deref()?, target)))
-        });
-        build_script
-            .map(|path| (path, CrateTarget::Other))
-            .into_iter()
-            .chain(targets)
-            .map(|(path, target)| {
-                (
-                    Utf8PathBuf::from(path.trim_start_matches("./").to_owned()),
-                    target,
-                )
-            })
-            .collect()
+        })
+        .map(|(path, target)| (Utf8PathBuf::from(path.trim_start_matches("./")), target))
+        .chain(build_script_path(build).map(|path| (path, CrateTarget::Other)))
+        .collect()
     }
 }
 
@@ -263,9 +273,7 @@ fn owned_target(
             .is_some_and(|rest| rest.starts_with('/'))
     })
     .map(|(_, target)| target);
-    directory_target.or_else(|| {
-        matches!(relative_path, "Cargo.toml" | "build.rs").then_some(CrateTarget::Other)
-    })
+    directory_target.or_else(|| (relative_path == "Cargo.toml").then_some(CrateTarget::Other))
 }
 
 #[derive(Er)]
