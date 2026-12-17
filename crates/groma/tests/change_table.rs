@@ -141,6 +141,41 @@ fn attributes_build_rs_to_a_crate_only_when_cargo_runs_it() {
 }
 
 #[test]
+fn declared_targets_with_relative_segments_are_attributed_to_their_crate() {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository
+        .file(".groma.toml", "schema_version = 1\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [workspace]
+                members = ["crates/*"]
+                "#},
+        )
+        .file(
+            "crates/probe/Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "probe"
+                build = "tools/../build/custom.rs"
+
+                [[bin]]
+                name = "probe-bin"
+                path = "./tools/../bin/main.rs"
+                "#},
+        )
+        .file("crates/probe/src/lib.rs", "")
+        .commit("base")
+        .checkout_new_branch("feature")
+        .file("crates/probe/build/custom.rs", "fn main() {}\n")
+        .file("crates/probe/bin/main.rs", "fn main() {}\n")
+        .file("crates/probe/build.rs", "fn main() {}\n")
+        .commit("add a build script, a bin target and a build.rs cargo does not run");
+
+    insta::assert_snapshot!(rendered_comment(&repository));
+}
+
+#[test]
 fn attributes_single_table_and_test_targets_to_their_crate() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository

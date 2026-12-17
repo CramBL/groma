@@ -8,6 +8,12 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+### Fixed
+
+- Only the build script Cargo runs counts as part of a crate: a `build.rs` in a package that names a different build script or sets `build = false` is no longer labelled.
+- Paths a manifest declares are resolved against the package directory, so relative spellings such as `./tools/../generate.rs` count as part of their crate on every platform.
+- A `build` field that is neither a path nor a flag no longer costs a crate its other declared targets.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added
