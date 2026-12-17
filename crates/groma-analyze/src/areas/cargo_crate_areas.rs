@@ -17,7 +17,7 @@ enum DirectoryManifest {
     WithoutPackage,
     Package {
         crate_name: String,
-        declared_targets: Vec<(Utf8PathBuf, CrateTarget)>,
+        declared_targets: Vec<(DeclaredPath, CrateTarget)>,
     },
 }
 
@@ -82,28 +82,63 @@ struct DeclaredPackage {
 enum BuildScript {
     Path(String),
     Enabled(bool),
+    /// Cargo rejects any other shape; swallowing it here costs the build script, not the targets.
+    Other(serde::de::IgnoredAny),
 }
 
-fn build_script_path(build: Option<&BuildScript>) -> Option<Utf8PathBuf> {
-    let path = match build {
-        Some(BuildScript::Path(path)) => Utf8Path::new(path),
-        Some(BuildScript::Enabled(true)) | None => return Some(Utf8PathBuf::from("build.rs")),
-        Some(BuildScript::Enabled(false)) => return None,
-    };
-    let mut relative = Utf8PathBuf::new();
-    for component in path.components() {
-        match component {
-            Utf8Component::Normal(name) => relative.push(name),
-            Utf8Component::CurDir => {}
-            Utf8Component::ParentDir => {
-                if !relative.pop() {
+impl BuildScript {
+    fn path(&self, manifest_path: &Utf8Path) -> Option<DeclaredPath> {
+        match self {
+            Self::Path(path) => DeclaredPath::new(manifest_path, path),
+            Self::Enabled(true) => Some(DeclaredPath::build_script()),
+            Self::Enabled(false) | Self::Other(_) => None,
+        }
+    }
+}
+
+/// A path a manifest declares, resolved against the package directory: relative, inside the
+/// package, and spelled the way a repository spells it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct DeclaredPath(Utf8PathBuf);
+
+impl DeclaredPath {
+    fn build_script() -> Self {
+        Self(Utf8PathBuf::from("build.rs"))
+    }
+
+    fn new(manifest_path: &Utf8Path, declared: &str) -> Option<Self> {
+        let mut components: Vec<&str> = Vec::new();
+        for component in Utf8Path::new(declared).components() {
+            match component {
+                Utf8Component::Normal(name) => components.push(name),
+                Utf8Component::CurDir => {}
+                Utf8Component::ParentDir => {
+                    if components.pop().is_none() {
+                        tracing::debug!(
+                            %manifest_path,
+                            declared,
+                            "ignoring a declared path that leaves the package directory"
+                        );
+                        return None;
+                    }
+                }
+                Utf8Component::Prefix(_) | Utf8Component::RootDir => {
+                    tracing::debug!(%manifest_path, declared, "ignoring an absolute declared path");
                     return None;
                 }
             }
-            Utf8Component::Prefix(_) | Utf8Component::RootDir => return None,
         }
+        if components.is_empty() {
+            tracing::debug!(%manifest_path, declared, "ignoring a declared path that names no file");
+            return None;
+        }
+        // `Utf8PathBuf::push` writes the platform separator, which no repository path uses.
+        Some(Self(Utf8PathBuf::from(components.join("/"))))
     }
-    Some(relative)
+
+    fn as_path(&self) -> &Utf8Path {
+        &self.0
+    }
 }
 
 #[derive(Deserialize)]
@@ -136,7 +171,7 @@ impl TargetList {
 }
 
 impl DeclaredTargets {
-    fn paths(&self) -> Vec<(Utf8PathBuf, CrateTarget)> {
+    fn paths(&self, manifest_path: &Utf8Path) -> Vec<(DeclaredPath, CrateTarget)> {
         let Self {
             package,
             lib,
@@ -146,22 +181,33 @@ impl DeclaredTargets {
             bench,
         } = self;
         let build = package.as_ref().and_then(|package| package.build.as_ref());
-        [
-            (lib, CrateTarget::Other),
-            (bin, CrateTarget::Other),
-            (example, CrateTarget::Example),
-            (test, CrateTarget::Other),
-            (bench, CrateTarget::Bench),
-        ]
-        .into_iter()
-        .flat_map(|(list, target)| {
-            list.targets()
-                .iter()
-                .filter_map(move |DeclaredTarget { path }| Some((path.as_deref()?, target)))
-        })
-        .map(|(path, target)| (Utf8PathBuf::from(path.trim_start_matches("./")), target))
-        .chain(build_script_path(build).map(|path| (path, CrateTarget::Other)))
-        .collect()
+        let build_script = match build {
+            Some(build) => build.path(manifest_path),
+            None => Some(DeclaredPath::build_script()),
+        };
+        // `owned_target` takes the first match, so the build script comes before a target it also is.
+        build_script
+            .map(|path| (path, CrateTarget::Other))
+            .into_iter()
+            .chain(
+                [
+                    (lib, CrateTarget::Other),
+                    (bin, CrateTarget::Other),
+                    (example, CrateTarget::Example),
+                    (test, CrateTarget::Other),
+                    (bench, CrateTarget::Bench),
+                ]
+                .into_iter()
+                .flat_map(|(list, target)| {
+                    list.targets()
+                        .iter()
+                        .filter_map(move |DeclaredTarget { path }| Some((path.as_deref()?, target)))
+                })
+                .filter_map(|(path, target)| {
+                    Some((DeclaredPath::new(manifest_path, path)?, target))
+                }),
+            )
+            .collect()
     }
 }
 
@@ -231,7 +277,7 @@ impl CargoCrateAreas {
                             );
                             DeclaredTargets::default()
                         })
-                        .paths(),
+                        .paths(&manifest_path),
                 },
             },
         };
@@ -247,19 +293,25 @@ impl CargoCrateAreas {
 /// A package directory also holds files that belong to the repository rather than to the crate:
 /// CI workflows, scripts, documentation and root configuration. Cargo never builds those, so a
 /// change to one is not a change to the crate. A file the manifest declares as a target is part
-/// of the crate wherever it lives; only that file counts, not the rest of its directory.
+/// of the crate wherever it lives inside the package; only that file counts, not the rest of its
+/// directory.
 fn owned_target(
     package_directory: &Utf8Path,
     path: &Utf8Path,
-    declared_targets: &[(Utf8PathBuf, CrateTarget)],
+    declared_targets: &[(DeclaredPath, CrateTarget)],
 ) -> Option<CrateTarget> {
-    let relative_path = path.strip_prefix(package_directory).ok()?.as_str();
-    if let Some((_, target)) = declared_targets
-        .iter()
-        .find(|(declared, _)| declared.as_str() == relative_path)
-    {
+    let relative_path = path.strip_prefix(package_directory).ok()?;
+    if let Some((_, target)) = declared_targets.iter().find(|(declared, _)| {
+        declared
+            .as_path()
+            .components()
+            .eq(relative_path.components())
+    }) {
         return Some(*target);
     }
+    let mut components = relative_path.components();
+    let first = components.next();
+    let has_more = components.next().is_some();
     let directory_target = [
         ("src", CrateTarget::Other),
         ("tests", CrateTarget::Other),
@@ -267,13 +319,12 @@ fn owned_target(
         ("benches", CrateTarget::Bench),
     ]
     .into_iter()
-    .find(|(directory, _)| {
-        relative_path
-            .strip_prefix(directory)
-            .is_some_and(|rest| rest.starts_with('/'))
-    })
+    .find(|(directory, _)| first == Some(Utf8Component::Normal(directory)) && has_more)
     .map(|(_, target)| target);
-    directory_target.or_else(|| (relative_path == "Cargo.toml").then_some(CrateTarget::Other))
+    directory_target.or_else(|| {
+        (first == Some(Utf8Component::Normal("Cargo.toml")) && !has_more)
+            .then_some(CrateTarget::Other)
+    })
 }
 
 #[derive(Er)]
@@ -301,4 +352,341 @@ fn declared_targets(
     manifest: &[u8],
 ) -> ErResult<DeclaredTargets, ReadDeclaredTargetsError> {
     toml::from_slice(manifest).er(manifest_path)
+}
+
+#[cfg(test)]
+mod tests {
+    use indoc::indoc;
+    use rstest::rstest;
+
+    use super::{CrateTarget, DeclaredPath, DeclaredTargets, Utf8Path, Utf8PathBuf, owned_target};
+
+    #[rstest]
+    #[case("build.rs", "build.rs")]
+    #[case("./build.rs", "build.rs")]
+    #[case("tools/../generate.rs", "generate.rs")]
+    #[case("tools/./deep//generate.rs", "tools/deep/generate.rs")]
+    #[case("generate.rs/", "generate.rs")]
+    fn declared_path_redundant_segments_normalises_within_package(
+        #[case] declared: &str,
+        #[case] expected: &str,
+    ) {
+        // Arrange
+        let manifest_path = Utf8Path::new("crates/probe/Cargo.toml");
+
+        // Act
+        let resolved = DeclaredPath::new(manifest_path, declared);
+
+        // Assert
+        assert_eq!(
+            resolved.as_ref().map(DeclaredPath::as_path),
+            Some(Utf8Path::new(expected))
+        );
+    }
+
+    #[rstest]
+    #[case("../shared/build.rs")]
+    #[case("tools/../../generate.rs")]
+    #[case("/opt/build.rs")]
+    fn declared_path_outside_package_is_dropped(#[case] declared: &str) {
+        let manifest_path = Utf8Path::new("crates/probe/Cargo.toml");
+        let resolved = DeclaredPath::new(manifest_path, declared);
+
+        assert_eq!(resolved, None);
+    }
+
+    #[rstest]
+    #[case("")]
+    #[case(".")]
+    #[case("./")]
+    #[case("tools/..")]
+    fn declared_path_without_a_file_name_is_dropped(#[case] declared: &str) {
+        let manifest_path = Utf8Path::new("crates/probe/Cargo.toml");
+        let resolved = DeclaredPath::new(manifest_path, declared);
+
+        assert_eq!(resolved, None);
+    }
+
+    #[rstest]
+    #[case::omitted(indoc! {r#"
+        [package]
+        name = "probe"
+    "#})]
+    #[case::enabled(indoc! {r#"
+        [package]
+        name = "probe"
+        build = true
+    "#})]
+    #[case::explicit(indoc! {r#"
+        [package]
+        name = "probe"
+        build = "build.rs"
+    "#})]
+    fn declared_targets_default_build_script_declares_build_rs(#[case] manifest: &str) {
+        // Arrange
+        let manifest_path = Utf8Path::new("crates/probe/Cargo.toml");
+
+        // Act
+        let declared_targets = toml::from_str::<DeclaredTargets>(manifest)
+            .expect("the manifest declares its targets")
+            .paths(manifest_path);
+
+        // Assert
+        assert_eq!(
+            declared_targets,
+            vec![(DeclaredPath::build_script(), CrateTarget::Other)]
+        );
+    }
+
+    #[test]
+    fn declared_targets_disabled_build_script_declares_nothing() {
+        // Arrange
+        let manifest = indoc! {r#"
+            [package]
+            name = "probe"
+            build = false
+        "#};
+        let manifest_path = Utf8Path::new("crates/probe/Cargo.toml");
+
+        // Act
+        let declared_targets = toml::from_str::<DeclaredTargets>(manifest)
+            .expect("the manifest declares its targets")
+            .paths(manifest_path);
+
+        // Assert
+        assert_eq!(declared_targets, Vec::new());
+    }
+
+    #[test]
+    fn declared_targets_custom_build_script_declares_resolved_path() {
+        // Arrange
+        let manifest = indoc! {r#"
+            [package]
+            name = "probe"
+            build = "tools/../generate.rs"
+        "#};
+        let manifest_path = Utf8Path::new("crates/probe/Cargo.toml");
+
+        // Act
+        let declared_targets = toml::from_str::<DeclaredTargets>(manifest)
+            .expect("the manifest declares its targets")
+            .paths(manifest_path);
+
+        // Assert
+        assert_eq!(
+            declared_targets,
+            vec![(
+                DeclaredPath(Utf8PathBuf::from("generate.rs")),
+                CrateTarget::Other
+            )]
+        );
+    }
+
+    #[test]
+    fn declared_targets_unknown_build_field_keeps_other_targets() {
+        // Arrange
+        let manifest = indoc! {r#"
+            [package]
+            name = "probe"
+            build = 1
+
+            [[bin]]
+            name = "probe-bin"
+            path = "bin/main.rs"
+        "#};
+        let manifest_path = Utf8Path::new("crates/probe/Cargo.toml");
+
+        // Act
+        let declared_targets = toml::from_str::<DeclaredTargets>(manifest)
+            .expect("the manifest declares its targets")
+            .paths(manifest_path);
+
+        // Assert
+        assert_eq!(
+            declared_targets,
+            vec![(
+                DeclaredPath(Utf8PathBuf::from("bin/main.rs")),
+                CrateTarget::Other
+            )]
+        );
+    }
+
+    #[test]
+    fn declared_targets_build_script_precedes_matching_target() {
+        // Arrange
+        let manifest = indoc! {r#"
+            [package]
+            name = "probe"
+            build = "examples/demo.rs"
+
+            [[example]]
+            name = "demo"
+            path = "examples/demo.rs"
+        "#};
+        let manifest_path = Utf8Path::new("crates/probe/Cargo.toml");
+
+        // Act
+        let declared_targets = toml::from_str::<DeclaredTargets>(manifest)
+            .expect("the manifest declares its targets")
+            .paths(manifest_path);
+
+        // Assert
+        assert_eq!(
+            declared_targets,
+            vec![
+                (
+                    DeclaredPath(Utf8PathBuf::from("examples/demo.rs")),
+                    CrateTarget::Other
+                ),
+                (
+                    DeclaredPath(Utf8PathBuf::from("examples/demo.rs")),
+                    CrateTarget::Example
+                ),
+            ]
+        );
+    }
+
+    #[rstest]
+    #[case("src", CrateTarget::Other)]
+    #[case("tests", CrateTarget::Other)]
+    #[case("examples", CrateTarget::Example)]
+    #[case("benches", CrateTarget::Bench)]
+    fn owned_target_file_in_target_directory_is_owned(
+        #[case] directory: &str,
+        #[case] expected: CrateTarget,
+    ) {
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = package_directory.join(directory).join("main.rs");
+        let target = owned_target(package_directory, &path, &[]);
+
+        assert_eq!(target, Some(expected));
+    }
+
+    #[test]
+    fn owned_target_declared_path_outside_target_directories_is_owned() {
+        // Arrange
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = Utf8Path::new("crates/probe/fuzz/parse.rs");
+        let declared_targets = [(
+            DeclaredPath(Utf8PathBuf::from("fuzz/parse.rs")),
+            CrateTarget::Other,
+        )];
+
+        // Act
+        let target = owned_target(package_directory, path, &declared_targets);
+
+        // Assert
+        assert_eq!(target, Some(CrateTarget::Other));
+    }
+
+    #[test]
+    fn owned_target_file_beside_declared_path_is_not_owned() {
+        // Arrange
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = Utf8Path::new("crates/probe/fuzz/helper.rs");
+        let declared_targets = [(
+            DeclaredPath(Utf8PathBuf::from("fuzz/parse.rs")),
+            CrateTarget::Other,
+        )];
+
+        // Act
+        let target = owned_target(package_directory, path, &declared_targets);
+
+        // Assert
+        assert_eq!(target, None);
+    }
+
+    #[test]
+    fn owned_target_declared_path_wins_over_its_directory() {
+        // Arrange
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = Utf8Path::new("crates/probe/src/demo.rs");
+        let declared_targets = [(
+            DeclaredPath(Utf8PathBuf::from("src/demo.rs")),
+            CrateTarget::Example,
+        )];
+
+        // Act
+        let target = owned_target(package_directory, path, &declared_targets);
+
+        // Assert
+        assert_eq!(target, Some(CrateTarget::Example));
+    }
+
+    #[test]
+    fn owned_target_two_matching_declarations_uses_the_first() {
+        // Arrange
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = Utf8Path::new("crates/probe/examples/demo.rs");
+        let declared_targets = [
+            (
+                DeclaredPath(Utf8PathBuf::from("examples/demo.rs")),
+                CrateTarget::Other,
+            ),
+            (
+                DeclaredPath(Utf8PathBuf::from("examples/demo.rs")),
+                CrateTarget::Example,
+            ),
+        ];
+
+        // Act
+        let target = owned_target(package_directory, path, &declared_targets);
+
+        // Assert
+        assert_eq!(target, Some(CrateTarget::Other));
+    }
+
+    #[test]
+    fn owned_target_manifest_is_owned() {
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = Utf8Path::new("crates/probe/Cargo.toml");
+        let target = owned_target(package_directory, path, &[]);
+
+        assert_eq!(target, Some(CrateTarget::Other));
+    }
+
+    #[test]
+    fn owned_target_undeclared_build_script_is_not_owned() {
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = Utf8Path::new("crates/probe/build.rs");
+        let target = owned_target(package_directory, path, &[]);
+
+        assert_eq!(target, None);
+    }
+
+    #[test]
+    fn owned_target_target_directory_itself_is_not_owned() {
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = Utf8Path::new("crates/probe/src");
+        let target = owned_target(package_directory, path, &[]);
+
+        assert_eq!(target, None);
+    }
+
+    #[test]
+    fn owned_target_lookalike_directory_is_not_owned() {
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = Utf8Path::new("crates/probe/srcs/lib.rs");
+        let target = owned_target(package_directory, path, &[]);
+
+        assert_eq!(target, None);
+    }
+
+    #[test]
+    fn owned_target_path_outside_package_is_not_owned() {
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = Utf8Path::new("crates/other/src/lib.rs");
+        let target = owned_target(package_directory, path, &[]);
+
+        assert_eq!(target, None);
+    }
+
+    #[test]
+    fn owned_target_package_directory_itself_is_not_owned() {
+        let package_directory = Utf8Path::new("crates/probe");
+        let path = Utf8Path::new("crates/probe");
+        let target = owned_target(package_directory, path, &[]);
+
+        assert_eq!(target, None);
+    }
 }
