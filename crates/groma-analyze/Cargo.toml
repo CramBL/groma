@@ -24,3 +24,7 @@ toml.workspace = true
 tracing.workspace = true
 tree-sitter.workspace = true
 tree-sitter-rust-orchard.workspace = true
+
+[dev-dependencies]
+indoc.workspace = true
+rstest.workspace = true
