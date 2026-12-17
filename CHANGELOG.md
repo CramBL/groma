@@ -8,6 +8,8 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-17
+
 ### Fixed
 
 - Only the build script Cargo runs counts as part of a crate: a `build.rs` in a package that names a different build script or sets `build = false` is no longer labelled.
