@@ -13,6 +13,7 @@ The section for a version is used as the body of its GitHub release, so it has t
 - Only the build script Cargo runs counts as part of a crate: a `build.rs` in a package that names a different build script or sets `build = false` is no longer labelled.
 - Paths a manifest declares are resolved against the package directory, so relative spellings such as `./tools/../generate.rs` count as part of their crate on every platform.
 - A `build` field that is neither a path nor a flag no longer costs a crate its other declared targets.
+- The icon that signs off the summary comment no longer has a dark box behind it: it is transparent and draws itself in the ink and gold of the page's color scheme.
 
 ## [0.5.0] - 2026-12-13
 

@@ -1,21 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="230 45 340 340" width="340" height="340" role="img" aria-label="groma">
   <title>groma</title>
-  <rect x="230" y="45" width="340" height="340" fill="#0f1218"/>
+  <!-- No background: the emblem is drawn in ink and gold that follow the color scheme, so the
+       icon reads on a light page and on a dark page without a box behind it. The attributes on
+       the elements are the light scheme, which is also what a renderer without CSS shows. -->
+  <style>
+    .ink { stroke: #161b22; }
+    .ink-fill { fill: #161b22; }
+    .gold { stroke: #b88c28; }
+    .gold-fill { fill: #b88c28; }
+    @media (prefers-color-scheme: dark) {
+      .ink { stroke: #f4f6f9; }
+      .ink-fill { fill: #f4f6f9; }
+      .gold { stroke: #d9b24c; }
+      .gold-fill { fill: #d9b24c; }
+    }
+  </style>
   <g id="groma-emblem">
     <!-- Outer Cross Frame -->
-    <path d="M 383,103 L 417,103 L 417,184 L 431,198 L 518,198 L 518,232 L 431,232 L 417,246 L 417,327 L 383,327 L 383,246 L 369,232 L 282,232 L 282,198 L 369,198 L 383,184 Z" fill="none" stroke="#f4f6f9" stroke-width="4.5" stroke-linejoin="miter"/>
+    <path class="ink" d="M 383,103 L 417,103 L 417,184 L 431,198 L 518,198 L 518,232 L 431,232 L 417,246 L 417,327 L 383,327 L 383,246 L 369,232 L 282,232 L 282,198 L 369,198 L 383,184 Z" fill="none" stroke="#161b22" stroke-width="4.5" stroke-linejoin="miter"/>
 
     <!-- Plumb Lines & Weights -->
-    <line x1="287" y1="232" x2="287" y2="283" stroke="#f4f6f9" stroke-width="2.6" stroke-linecap="round"/>
-    <circle cx="287" cy="285" r="3.2" fill="none" stroke="#f4f6f9" stroke-width="2.2"/>
-    <path d="M 287,287 C 293,291 295.5,295 294.5,299 L 287,311 L 279.5,299 C 278.5,295 281,291 287,287 Z" fill="#f4f6f9"/>
-    <line x1="513" y1="232" x2="513" y2="283" stroke="#f4f6f9" stroke-width="2.6" stroke-linecap="round"/>
-    <circle cx="513" cy="285" r="3.2" fill="none" stroke="#f4f6f9" stroke-width="2.2"/>
-    <path d="M 513,287 C 519,291 521.5,295 520.5,299 L 513,311 L 505.5,299 C 504.5,295 507,291 513,287 Z" fill="#f4f6f9"/>
+    <line class="ink" x1="287" y1="232" x2="287" y2="283" stroke="#161b22" stroke-width="2.6" stroke-linecap="round"/>
+    <circle class="ink" cx="287" cy="285" r="3.2" fill="none" stroke="#161b22" stroke-width="2.2"/>
+    <path class="ink-fill" d="M 287,287 C 293,291 295.5,295 294.5,299 L 287,311 L 279.5,299 C 278.5,295 281,291 287,287 Z" fill="#161b22"/>
+    <line class="ink" x1="513" y1="232" x2="513" y2="283" stroke="#161b22" stroke-width="2.6" stroke-linecap="round"/>
+    <circle class="ink" cx="513" cy="285" r="3.2" fill="none" stroke="#161b22" stroke-width="2.2"/>
+    <path class="ink-fill" d="M 513,287 C 519,291 521.5,295 520.5,299 L 513,311 L 505.5,299 C 504.5,295 507,291 513,287 Z" fill="#161b22"/>
 
     <!-- Golden Sighting Axes -->
-    <g stroke="#d9b24c" stroke-width="3.2" stroke-linecap="round">
+    <g class="gold" stroke="#b88c28" stroke-width="3.2" stroke-linecap="round">
       <line x1="400" y1="79" x2="400" y2="195"/>
       <line x1="400" y1="235" x2="400" y2="351"/>
       <line x1="258" y1="215" x2="380" y2="215"/>
@@ -23,7 +37,7 @@
     </g>
 
     <!-- Sighting Axis Endpoints -->
-    <g fill="#d9b24c">
+    <g class="gold-fill" fill="#b88c28">
       <circle cx="400" cy="79" r="5.5"/>
       <circle cx="400" cy="351" r="5.5"/>
       <circle cx="258" cy="215" r="5.5"/>
@@ -31,7 +45,7 @@
     </g>
 
     <!-- Center Concentric Rings -->
-    <circle cx="400" cy="215" r="20" fill="none" stroke="#d9b24c" stroke-width="3.6"/>
-    <circle cx="400" cy="215" r="9.5" fill="none" stroke="#f4f6f9" stroke-width="3.6"/>
+    <circle class="gold" cx="400" cy="215" r="20" fill="none" stroke="#b88c28" stroke-width="3.6"/>
+    <circle class="ink" cx="400" cy="215" r="9.5" fill="none" stroke="#161b22" stroke-width="3.6"/>
   </g>
 </svg>
