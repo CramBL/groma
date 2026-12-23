@@ -28,8 +28,8 @@ pub struct CreateRevisionRangeAnalyzerError;
 pub struct AnalyzeRevisionRangeError;
 
 #[derive(Er)]
-pub struct AnalyzeFileError {
-    pub change: FileChange,
+struct AnalyzeFileError {
+    change: FileChange,
 }
 
 impl RevisionRangeAnalyzer {
