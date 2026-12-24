@@ -1,4 +1,6 @@
-use groma_test_util::{GromaOutput, MockGitHub, MockPullRequest, MockStack, TestRepository};
+use groma_test_util::{
+    DEFAULT_CONFIG, GromaOutput, MockGitHub, MockPullRequest, MockStack, TestRepository,
+};
 use indoc::indoc;
 
 const REPOSITORY: &str = "example/project";
@@ -6,7 +8,7 @@ const REPOSITORY: &str = "example/project";
 fn stacked_repository() -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
-        .file(".groma.toml", "schema_version = 1\n")
+        .file(".groma.toml", DEFAULT_CONFIG)
         .file(
             "Cargo.toml",
             indoc! {r#"

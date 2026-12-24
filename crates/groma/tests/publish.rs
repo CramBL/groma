@@ -3,8 +3,8 @@ use std::{fs, io};
 
 use er::{Er, ErContextExt as _, ErResult, ErTest};
 use groma_test_util::{
-    GromaOutput, MockComment, MockCommentAuthor, MockGitHub, MockPullRequest, MockStack,
-    TestRepository,
+    DEFAULT_CONFIG, GromaOutput, MockComment, MockCommentAuthor, MockGitHub, MockPullRequest,
+    MockStack, TestRepository, config,
 };
 use indoc::indoc;
 use serde_json::{Value, json};
@@ -22,7 +22,7 @@ struct AnalyzedPullRequest {
 }
 
 fn analyzed_stacked_pull_request() -> AnalyzedPullRequest {
-    analyzed_stacked_pull_request_with_config("schema_version = 1\n")
+    analyzed_stacked_pull_request_with_config(DEFAULT_CONFIG)
 }
 
 fn analyzed_stacked_pull_request_with_config(config: &str) -> AnalyzedPullRequest {
@@ -112,12 +112,12 @@ async fn plans_no_crate_labels_when_the_trusted_config_disables_discovery() {
     let pull_request = analyzed_stacked_pull_request();
     pull_request.repository.file(
         ".groma.toml",
-        indoc! {r"
-            schema_version = 1
-
+        config!(
+            r#"
             [workspace]
             auto_discover_cargo = false
-            "},
+            "#
+        ),
     );
     let github = github_with_stacked_pull_request(&pull_request.head, "feature-a", vec![]).await;
     github.repository_labels(&[]).await;
@@ -234,7 +234,7 @@ async fn leaves_an_up_to_date_pull_request_untouched_when_run_again() {
         &first_run,
         &["--dry-run", "--format", "json"],
     )
-    .json_string("/publish_decision/plan/comment/body");
+    .comment();
 
     let rerun = github_with_stacked_pull_request(
         &pull_request.head,
@@ -266,12 +266,12 @@ async fn leaves_an_up_to_date_pull_request_untouched_when_run_again() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn skips_missing_tests_when_the_description_contains_the_opt_out_marker() {
-    let pull_request = analyzed_stacked_pull_request_with_config(indoc! {r"
-        schema_version = 1
-
+    let pull_request = analyzed_stacked_pull_request_with_config(config!(
+        r#"
         [rules.missing_tests]
         min_prod_lines = 1
-        "});
+        "#
+    ));
     let planned_labels = |body: &'static str| {
         let pull_request = &pull_request;
         async move {

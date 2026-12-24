@@ -1,11 +1,11 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{DEFAULT_CONFIG, TestRepository};
 use indoc::indoc;
 
 #[test]
 fn writes_analysis_artifact_for_a_stacked_pull_request() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
-        .file(".groma.toml", "schema_version = 1\n")
+        .file(".groma.toml", DEFAULT_CONFIG)
         .file(
             "Cargo.toml",
             indoc! {r#"
@@ -46,7 +46,7 @@ fn writes_analysis_artifact_for_a_stacked_pull_request() {
 fn reports_the_requested_range_when_the_base_does_not_exist() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
-        .file(".groma.toml", "schema_version = 1\n")
+        .file(".groma.toml", DEFAULT_CONFIG)
         .file("src/lib.rs", "pub fn widget() {}\n")
         .commit("base");
 

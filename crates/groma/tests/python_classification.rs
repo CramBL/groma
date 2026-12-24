@@ -1,11 +1,8 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{DEFAULT_CONFIG, TestRepository};
 use indoc::indoc;
 
 const LOCK_FILE: &str = indoc! {r"
     version = 1
-"};
-const DEFAULT_CONFIG: &str = indoc! {r"
-    schema_version = 1
 "};
 
 fn repository() -> TestRepository {
@@ -15,16 +12,6 @@ fn repository() -> TestRepository {
         .commit("base")
         .checkout_new_branch("feature");
     repository
-}
-
-fn lines_changed(repository: &TestRepository) -> String {
-    repository
-        .groma(["dry-run", "--color", "never"])
-        .stdout
-        .lines()
-        .find_map(|line| line.strip_prefix("Lines changed: "))
-        .unwrap_or_default()
-        .to_owned()
 }
 
 #[test]
@@ -51,7 +38,7 @@ fn separates_docstrings_and_comments_from_code() {
         .commit("add shapes");
 
     assert_eq!(
-        lines_changed(&repository),
+        repository.dry_run().text_after("Lines changed: "),
         "+3 / -0 prod | +0 / -0 tests | +5 / -0 docs | +1 / -0 comments | +3 / -0 blank"
     );
 }
@@ -72,7 +59,7 @@ fn finds_docstrings_below_comments_and_in_raw_or_joined_strings() {
         .commit("add shapes");
 
     assert_eq!(
-        lines_changed(&repository),
+        repository.dry_run().text_after("Lines changed: "),
         "+1 / -0 prod | +0 / -0 tests | +2 / -0 docs | +1 / -0 comments | +0 / -0 blank"
     );
 }
@@ -101,7 +88,7 @@ fn counts_other_strings_as_code() {
         .commit("add a query");
 
     assert_eq!(
-        lines_changed(&repository),
+        repository.dry_run().text_after("Lines changed: "),
         "+12 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments | +0 / -0 blank"
     );
 }
@@ -120,7 +107,7 @@ fn classifies_type_stubs() {
         .commit("add a stub");
 
     assert_eq!(
-        lines_changed(&repository),
+        repository.dry_run().text_after("Lines changed: "),
         "+1 / -0 prod | +0 / -0 tests | +0 / -0 docs | +1 / -0 comments | +0 / -0 blank"
     );
 }
@@ -140,7 +127,7 @@ fn separates_docstrings_from_code_in_test_files() {
         .commit("test shapes");
 
     assert_eq!(
-        lines_changed(&repository),
+        repository.dry_run().text_after("Lines changed: "),
         "+0 / -0 prod | +2 / -0 tests | +1 / -0 docs | +0 / -0 comments | +0 / -0 blank"
     );
 }
@@ -159,7 +146,7 @@ fn reports_syntax_errors_near_the_changed_lines() {
         .commit("add broken code");
 
     let parse_notices = repository
-        .groma(["dry-run", "--format", "json"])
+        .dry_run_json()
         .json_pretty("/report/files/0/content/parse_notices");
 
     assert!(
@@ -179,7 +166,7 @@ fn leaves_python_lock_files_out_of_the_size() {
         .commit("lock dependencies");
 
     assert_eq!(
-        lines_changed(&repository),
+        repository.dry_run().text_after("Lines changed: "),
         "+0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments | +0 / -0 blank"
     );
 }

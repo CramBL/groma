@@ -1,46 +1,27 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{DEFAULT_CONFIG, TestRepository, config, files};
 use indoc::indoc;
 use rstest::rstest;
 
-const DEFAULT_CONFIG: &str = "schema_version = 1\n";
-const COUNTING_CONFIG: &str = indoc! {r"
-    schema_version = 1
-
+const COUNTING_CONFIG: &str = config!(
+    r"
     [publish]
     count_blank_lines = true
-"};
+"
+);
 
 fn repository(config: &str) -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    repository.file(".groma.toml", config);
+    files!(repository, {
+        "Cargo.toml" => r#"
+            [package]
+            name = "widget"
+        "#,
+        "src/lib.rs" => "pub fn widget() {}\n",
+    })
+    .commit("base")
+    .checkout_new_branch("feature");
     repository
-        .file(".groma.toml", config)
-        .file(
-            "Cargo.toml",
-            indoc! {r#"
-                [package]
-                name = "widget"
-            "#},
-        )
-        .file("src/lib.rs", "pub fn widget() {}\n")
-        .commit("base")
-        .checkout_new_branch("feature");
-    repository
-}
-
-fn rendered_comment(repository: &TestRepository) -> String {
-    repository
-        .groma(["dry-run", "--format", "json"])
-        .json_string("/publish_decision/plan/comment/body")
-}
-
-fn dry_run_line(repository: &TestRepository, prefix: &str) -> String {
-    repository
-        .groma(["dry-run", "--color", "never"])
-        .stdout
-        .lines()
-        .find(|line| line.starts_with(prefix))
-        .unwrap_or_default()
-        .to_owned()
 }
 
 #[test]
@@ -58,7 +39,7 @@ fn leaves_blank_lines_out_of_the_table() {
         )
         .commit("add a gadget");
 
-    let comment = rendered_comment(&repository);
+    let comment = repository.dry_run_json().comment();
 
     assert!(
         comment.contains("| **Total** | **+1 / -0** | **0** | **0** | **+1 / -0** |"),
@@ -81,7 +62,7 @@ fn counts_blank_lines_under_other_when_configured() {
         )
         .commit("add a gadget");
 
-    let comment = rendered_comment(&repository);
+    let comment = repository.dry_run_json().comment();
 
     assert!(
         comment.contains("| **Total** | **+1 / -0** | **0** | **0** | **+3 / -0** |"),
@@ -93,25 +74,20 @@ fn counts_blank_lines_under_other_when_configured() {
 #[test]
 fn notes_blank_lines_and_ignored_files_together() {
     let repository = repository(DEFAULT_CONFIG);
-    repository
-        .file(
-            "src/gadget.rs",
-            indoc! {r"
+    files!(repository, {
+        "src/gadget.rs" => r"
 
 
-                pub fn gadget() {}
-            "},
-        )
-        .file(
-            "Cargo.lock",
-            indoc! {r"
-                # lock
+            pub fn gadget() {}
+        ",
+        "Cargo.lock" => r"
+            # lock
 
-            "},
-        )
-        .commit("add a gadget");
+        ",
+    })
+    .commit("add a gadget");
 
-    let comment = rendered_comment(&repository);
+    let comment = repository.dry_run_json().comment();
 
     assert!(
         comment.contains("- Not counted: 2 blank lines, `Cargo.lock`\n"),
@@ -132,7 +108,10 @@ fn counts_blank_lines_toward_size(#[case] config: &str, #[case] effective_size: 
         )
         .commit("add a gadget");
 
-    assert_eq!(dry_run_line(&repository, "Effective size:"), effective_size);
+    assert_eq!(
+        repository.dry_run().line_starting_with("Effective size:"),
+        effective_size
+    );
 }
 
 #[rstest]
@@ -153,7 +132,7 @@ fn recognizes_blank_lines_in_every_file_type(
         .commit("add blank lines");
 
     assert_eq!(
-        dry_run_line(&repository, "Lines changed:"),
+        repository.dry_run().line_starting_with("Lines changed:"),
         "Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments | +3 / -0 blank"
     );
 }
@@ -171,7 +150,7 @@ fn leaves_out_the_table_when_only_blank_lines_changed() {
         )
         .commit("add a blank line");
 
-    let comment = rendered_comment(&repository);
+    let comment = repository.dry_run_json().comment();
 
     assert!(!comment.contains("**Total**"), "{comment}");
     assert!(

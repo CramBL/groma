@@ -98,6 +98,41 @@ impl GromaOutput {
     }
 }
 
+impl GromaOutput {
+    /// The summary comment groma would post.
+    pub fn comment(&self) -> String {
+        self.json_string("/publish_decision/plan/comment/body")
+    }
+
+    /// The labels groma would create, add and remove, as pretty JSON.
+    pub fn label_plan(&self) -> String {
+        self.json_pretty("/publish_decision/plan/labels")
+    }
+
+    /// The files groma analyzed, as pretty JSON.
+    pub fn report_files(&self) -> String {
+        self.json_pretty("/report/files")
+    }
+
+    /// The first line of stdout that starts with `prefix`, or an empty string.
+    pub fn line_starting_with(&self, prefix: &str) -> String {
+        self.stdout
+            .lines()
+            .find(|line| line.starts_with(prefix))
+            .unwrap_or_default()
+            .to_owned()
+    }
+
+    /// What follows `prefix` on the first line of stdout that starts with it, or an empty string.
+    pub fn text_after(&self, prefix: &str) -> String {
+        self.stdout
+            .lines()
+            .find_map(|line| line.strip_prefix(prefix))
+            .unwrap_or_default()
+            .to_owned()
+    }
+}
+
 impl fmt::Display for GromaOutput {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let Self {

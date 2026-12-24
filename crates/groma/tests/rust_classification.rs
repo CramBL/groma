@@ -1,11 +1,11 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{DEFAULT_CONFIG, TestRepository, config, files};
 use indoc::indoc;
 
 #[test]
 fn classifies_each_rust_test_construct_and_survives_syntax_errors() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
-        .file(".groma.toml", "schema_version = 1\n")
+        .file(".groma.toml", DEFAULT_CONFIG)
         .file(
             "Cargo.toml",
             indoc! {r#"
@@ -15,109 +15,78 @@ fn classifies_each_rust_test_construct_and_survives_syntax_errors() {
         )
         .file("src/lib.rs", "pub fn widget() {}\n")
         .commit("base")
-        .checkout_new_branch("feature")
-        .file(
-            "src/cfg_all_test.rs",
-            indoc! {r#"
-                pub fn production() {}
+        .checkout_new_branch("feature");
+    files!(repository, {
+        "src/cfg_all_test.rs" => r#"
+            pub fn production() {}
 
-                #[cfg(all(test, feature = "std"))]
-                mod std_tests {
-                    #[test]
-                    fn works() {}
-                }
-                "#},
-        )
-        .file(
-            "src/cfg_any_test.rs",
-            indoc! {r#"
-                #[cfg(any(test, feature = "testing"))]
-                pub fn test_helper() {}
-                "#},
-        )
-        .file(
-            "src/cfg_not_test.rs",
-            indoc! {r"
-                #[cfg(not(test))]
-                pub fn production_only() {}
-                "},
-        )
-        .file(
-            "src/stacked_attributes.rs",
-            indoc! {r"
-                #[inline]
+            #[cfg(all(test, feature = "std"))]
+            mod std_tests {
                 #[test]
-                fn stacked_attributes() {}
-                "},
-        )
-        .file(
-            "src/configured_test_attribute.rs",
-            indoc! {r#"
-                #[tokio::test(flavor = "multi_thread")]
-                async fn async_test() {}
-                "#},
-        )
-        .file(
-            "src/inner_cfg_test.rs",
-            indoc! {r"
-                #![cfg(test)]
+                fn works() {}
+            }
+            "#,
+        "src/cfg_any_test.rs" => r#"
+            #[cfg(any(test, feature = "testing"))]
+            pub fn test_helper() {}
+            "#,
+        "src/cfg_not_test.rs" => r"
+            #[cfg(not(test))]
+            pub fn production_only() {}
+            ",
+        "src/stacked_attributes.rs" => r"
+            #[inline]
+            #[test]
+            fn stacked_attributes() {}
+            ",
+        "src/configured_test_attribute.rs" => r#"
+            #[tokio::test(flavor = "multi_thread")]
+            async fn async_test() {}
+            "#,
+        "src/inner_cfg_test.rs" => r"
+            #![cfg(test)]
 
-                fn helper() {}
-                "},
-        )
-        .file(
-            "src/doc_comments.rs",
-            indoc! {r"
-                //! Module docs
-                //! continued
+            fn helper() {}
+            ",
+        "src/doc_comments.rs" => r"
+            //! Module docs
+            //! continued
 
-                /// Item docs
-                pub fn documented() {}
-                "},
-        )
-        .file(
-            "src/broken_syntax.rs",
-            indoc! {r"
-                pub fn ok() {}
-                pub fn broken( {
-                    let value = 1;
-                }
-                "},
-        )
-        .commit("add one file per construct");
+            /// Item docs
+            pub fn documented() {}
+            ",
+        "src/broken_syntax.rs" => r"
+            pub fn ok() {}
+            pub fn broken( {
+                let value = 1;
+            }
+            ",
+    })
+    .commit("add one file per construct");
 
-    insta::assert_snapshot!(
-        repository
-            .groma(["dry-run", "--format", "json"])
-            .json_pretty("/report/files")
-    );
+    insta::assert_snapshot!(repository.dry_run_json().report_files());
 }
 
 #[test]
 fn matches_qualified_test_attributes_by_their_final_segment() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
-    repository
-        .file(".groma.toml", "schema_version = 1\n")
-        .file(
-            "Cargo.toml",
-            indoc! {r#"
-                [package]
-                name = "widget"
-            "#},
-        )
-        .file(
-            "src/lib.rs",
-            indoc! {r"
-                pub fn prod() -> u32 {
-                    1
-                }
-            "},
-        )
-        .commit("base")
-        .checkout_new_branch("feature")
-        .file(
-            "src/qualified.rs",
-            indoc! {r"
+    repository.file(".groma.toml", DEFAULT_CONFIG);
+    files!(repository, {
+        "Cargo.toml" => r#"
+            [package]
+            name = "widget"
+            "#,
+        "src/lib.rs" => r"
+            pub fn prod() -> u32 {
+                1
+            }
+            ",
+    })
+    .commit("base")
+    .checkout_new_branch("feature")
+    .file(
+        "src/qualified.rs",
+        indoc! {r"
                 #[rstest::rstest]
                 fn qualified_test() {
                     let x = prod();
@@ -145,49 +114,40 @@ fn matches_qualified_test_attributes_by_their_final_segment() {
                 #[derive(Debug)]
                 struct NotATest;
             "},
-        )
-        .commit("add qualified attributes");
+    )
+    .commit("add qualified attributes");
 
-    insta::assert_snapshot!(
-        repository
-            .groma(["dry-run", "--format", "json"])
-            .json_pretty("/report/files")
-    );
+    insta::assert_snapshot!(repository.dry_run_json().report_files());
 }
 
 #[test]
 fn matches_multi_segment_test_attributes_only_by_their_full_path() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
-    repository
-        .file(
-            ".groma.toml",
-            indoc! {r#"
-                schema_version = 1
-
+    repository.file(
+        ".groma.toml",
+        config!(
+            r#"
                 [rust]
                 test_attributes = ["my::test"]
-            "#},
-        )
-        .file(
-            "Cargo.toml",
-            indoc! {r#"
-                [package]
-                name = "widget"
-            "#},
-        )
-        .file(
-            "src/lib.rs",
-            indoc! {r"
-                pub fn prod() -> u32 {
-                    1
-                }
-            "},
-        )
-        .commit("base")
-        .checkout_new_branch("feature")
-        .file(
-            "src/qualified.rs",
-            indoc! {r"
+                "#
+        ),
+    );
+    files!(repository, {
+        "Cargo.toml" => r#"
+            [package]
+            name = "widget"
+            "#,
+        "src/lib.rs" => r"
+            pub fn prod() -> u32 {
+                1
+            }
+            ",
+    })
+    .commit("base")
+    .checkout_new_branch("feature")
+    .file(
+        "src/qualified.rs",
+        indoc! {r"
                 #[my::test]
                 fn exact() {}
 
@@ -197,14 +157,10 @@ fn matches_multi_segment_test_attributes_only_by_their_full_path() {
                 #[other::test]
                 fn other() {}
             "},
-        )
-        .commit("add qualified attributes");
+    )
+    .commit("add qualified attributes");
 
-    insta::assert_snapshot!(
-        repository
-            .groma(["dry-run", "--format", "json"])
-            .json_pretty("/report/files")
-    );
+    insta::assert_snapshot!(repository.dry_run_json().report_files());
 }
 
 const BROKEN_SOURCE: &str = indoc! {r"
@@ -229,7 +185,7 @@ const BROKEN_SOURCE: &str = indoc! {r"
 fn parse_notices_after_replacing(from: &str, to: &str) -> String {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
-        .file(".groma.toml", "schema_version = 1\n")
+        .file(".groma.toml", DEFAULT_CONFIG)
         .file(
             "Cargo.toml",
             indoc! {r#"
@@ -243,7 +199,7 @@ fn parse_notices_after_replacing(from: &str, to: &str) -> String {
         .file("src/lib.rs", BROKEN_SOURCE.replace(from, to))
         .commit("change");
     repository
-        .groma(["dry-run", "--format", "json"])
+        .dry_run_json()
         .json_pretty("/report/files/0/content/parse_notices")
 }
 
@@ -264,7 +220,7 @@ fn reports_syntax_errors_near_the_changed_lines() {
 fn classifies_attributes_on_fields_arms_and_elements() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
-        .file(".groma.toml", "schema_version = 1\n")
+        .file(".groma.toml", DEFAULT_CONFIG)
         .file(
             "Cargo.toml",
             indoc! {r#"
@@ -306,7 +262,7 @@ fn classifies_attributes_on_fields_arms_and_elements() {
 
     insta::assert_snapshot!(
         repository
-            .groma(["dry-run", "--format", "json"])
+            .dry_run_json()
             .json_pretty("/report/files/0/content")
     );
 }

@@ -1,4 +1,4 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{DEFAULT_CONFIG, TestRepository, config};
 use indoc::indoc;
 
 fn repository_touching_alpha(config: &str) -> TestRepository {
@@ -35,7 +35,7 @@ fn repository_touching_alpha(config: &str) -> TestRepository {
 
 #[test]
 fn removes_stale_managed_labels_and_leaves_manual_labels_untouched() {
-    let repository = repository_touching_alpha("schema_version = 1\n");
+    let repository = repository_touching_alpha(DEFAULT_CONFIG);
 
     insta::assert_snapshot!(
         repository
@@ -52,22 +52,18 @@ fn removes_stale_managed_labels_and_leaves_manual_labels_untouched() {
                 "--existing-label",
                 "bug",
             ])
-            .json_pretty("/publish_decision/plan/labels")
+            .label_plan()
     );
 }
 
 #[test]
 fn adds_missing_labels_without_creating_them_when_creation_is_disabled() {
-    let repository = repository_touching_alpha(indoc! {r"
-        schema_version = 1
-
+    let repository = repository_touching_alpha(config!(
+        r#"
         [publish]
         create_missing_labels = false
-        "});
+        "#
+    ));
 
-    insta::assert_snapshot!(
-        repository
-            .groma(["dry-run", "--format", "json"])
-            .json_pretty("/publish_decision/plan/labels")
-    );
+    insta::assert_snapshot!(repository.dry_run_json().label_plan());
 }

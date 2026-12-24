@@ -87,6 +87,31 @@ impl TestRepository {
         self.groma_in("", arguments)
     }
 
+    /// Runs `groma dry-run` with colors off.
+    pub fn dry_run(&self) -> GromaOutput {
+        self.groma(["dry-run", "--color", "never"])
+    }
+
+    /// Runs `groma dry-run` as JSON.
+    pub fn dry_run_json(&self) -> GromaOutput {
+        self.groma(["dry-run", "--format", "json"])
+    }
+
+    /// [`Self::dry_run`] against `base`.
+    pub fn dry_run_from(&self, base: &str) -> GromaOutput {
+        self.groma(["dry-run", "--color", "never", "--base", base])
+    }
+
+    /// [`Self::dry_run_json`] against `base`.
+    pub fn dry_run_json_from(&self, base: &str) -> GromaOutput {
+        self.groma(["dry-run", "--format", "json", "--base", base])
+    }
+
+    /// Runs `groma validate-config`.
+    pub fn validate_config(&self) -> GromaOutput {
+        self.groma(["validate-config"])
+    }
+
     pub fn groma_in<I, S>(&self, relative_working_directory: &str, arguments: I) -> GromaOutput
     where
         I: IntoIterator<Item = S>,

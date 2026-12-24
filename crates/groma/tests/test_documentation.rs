@@ -1,4 +1,4 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{TestRepository, config};
 use indoc::indoc;
 use rstest::rstest;
 
@@ -20,12 +20,12 @@ fn repository() -> TestRepository {
     repository
         .file(
             ".groma.toml",
-            indoc! {r#"
-                schema_version = 1
-
+            config!(
+                r#"
                 [paths]
                 tests = ["crates/test-util/**"]
-            "#},
+            "#
+            ),
         )
         .file(
             "Cargo.toml",
@@ -55,19 +55,9 @@ fn repository() -> TestRepository {
     repository
 }
 
-fn lines_changed(repository: &TestRepository) -> String {
-    repository
-        .groma(["dry-run", "--color", "never"])
-        .stdout
-        .lines()
-        .find(|line| line.starts_with("Lines changed:"))
-        .unwrap_or_default()
-        .to_owned()
-}
-
 fn has_label(repository: &TestRepository, label: &str) -> bool {
     repository
-        .groma(["dry-run", "--format", "json"])
+        .dry_run_json()
         .json_pretty("/evaluation/desired_labels")
         .contains(&format!("\"{label}\""))
 }
@@ -89,7 +79,7 @@ fn separates_comments_from_code_in_test_files(#[values(TEST_PATH, TEST_MODULE)] 
         .commit("add a fixture");
 
     assert_eq!(
-        lines_changed(&repository),
+        repository.dry_run().line_starting_with("Lines changed:"),
         "Lines changed: +0 / -0 prod | +1 / -0 tests | +1 / -0 docs | +1 / -0 comments | +1 / -0 blank"
     );
 }
@@ -119,7 +109,7 @@ fn separates_comments_from_code_in_inline_test_modules() {
         .commit("add a test helper");
 
     assert_eq!(
-        lines_changed(&repository),
+        repository.dry_run().line_starting_with("Lines changed:"),
         "Lines changed: +0 / -0 prod | +1 / -0 tests | +1 / -0 docs | +1 / -0 comments | +1 / -0 blank"
     );
     assert!(has_label(&repository, "tests-only"));

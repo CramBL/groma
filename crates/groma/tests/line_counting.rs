@@ -1,10 +1,10 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{DEFAULT_CONFIG, TestRepository};
 use indoc::indoc;
 
 fn root_package_repository() -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
-        .file(".groma.toml", "schema_version = 1\n")
+        .file(".groma.toml", DEFAULT_CONFIG)
         .file(
             "Cargo.toml",
             indoc! {r#"
@@ -55,5 +55,5 @@ fn counts_documentation_and_comment_lines_toward_size() {
         )
         .commit("document widget");
 
-    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
+    insta::assert_snapshot!(repository.dry_run_json());
 }

@@ -1,4 +1,4 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{TestRepository, config};
 use indoc::indoc;
 
 const SPEC_EXAMPLE_CONFIG: &str = indoc! {r#"
@@ -64,16 +64,16 @@ fn prefers_github_directory_config_over_root_config() {
     repository
         .file(
             ".github/groma.toml",
-            indoc! {r"
-                schema_version = 1
-
+            config!(
+                r"
                 [rules.composition]
                 enabled = false
-                "},
+                "
+            ),
         )
         .file(".groma.toml", "not valid toml");
 
-    insta::assert_snapshot!(repository.groma(["validate-config"]));
+    insta::assert_snapshot!(repository.validate_config());
 }
 
 #[test]
@@ -81,20 +81,20 @@ fn reports_invalid_value_with_its_location_in_the_config() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository.file(
         ".groma.toml",
-        indoc! {r##"
-            schema_version = 1
-
+        config!(
+            r##"
             [workspace]
             crate_label_color = "#1d76db"
-            "##},
+            "##
+        ),
     );
 
-    insta::assert_snapshot!(repository.groma(["validate-config"]));
+    insta::assert_snapshot!(repository.validate_config());
 }
 
 #[test]
 fn reports_searched_paths_when_no_config_is_found() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
 
-    insta::assert_snapshot!(repository.groma(["validate-config"]));
+    insta::assert_snapshot!(repository.validate_config());
 }
