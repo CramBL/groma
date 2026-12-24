@@ -1,25 +1,24 @@
 use groma_test_util::TestRepository;
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
 
 const CRATES: [&str; 3] = ["alpha", "beta", "gamma"];
 
 /// A configuration with the label rules off, so only the area labels are left to assert on.
 fn config(groups: &str) -> String {
-    format!(
-        "schema_version = 1
+    formatdoc! {r"
+        schema_version = 1
 
-{groups}
+        {groups}
 
-[rules.size]
-enabled = false
+        [rules.size]
+        enabled = false
 
-[rules.composition]
-enabled = false
+        [rules.composition]
+        enabled = false
 
-[rules.missing_tests]
-enabled = false
-"
-    )
+        [rules.missing_tests]
+        enabled = false
+    "}
 }
 
 /// A Cargo workspace of three crates, each with a file to change.
@@ -36,7 +35,10 @@ fn repository(config: &str) -> TestRepository {
         repository
             .file(
                 &format!("crates/{name}/Cargo.toml"),
-                format!("[package]\nname = \"{name}\"\n"),
+                formatdoc! {r#"
+                    [package]
+                    name = "{name}"
+                "#},
             )
             .file(&format!("crates/{name}/src/lib.rs"), "pub fn value() {}\n");
     }
@@ -47,7 +49,13 @@ fn repository(config: &str) -> TestRepository {
 /// The labels groma wants for a change that only adds a function to `path`.
 fn labels_after_adding(repository: &TestRepository, path: &str) -> Vec<String> {
     repository
-        .file(path, "pub fn value() {}\npub fn added() {}\n")
+        .file(
+            path,
+            indoc! {r"
+                pub fn value() {}
+                pub fn added() {}
+            "},
+        )
         .commit("add a function");
     repository
         .groma(["dry-run", "--format", "json", "--base", "HEAD~1"])
@@ -143,42 +151,50 @@ fn collapses_the_members_of_a_group_into_one_row() {
 
 #[test]
 fn names_the_group_rows_that_did_not_fit() {
-    let repository = repository(
-        "schema_version = 1
+    let repository = repository(indoc! {r#"
+        schema_version = 1
 
-[[workspace.groups]]
-label = \"area:core\"
-members = [\"alpha\"]
+        [[workspace.groups]]
+        label = "area:core"
+        members = ["alpha"]
 
-[[workspace.groups]]
-label = \"area:forge\"
-members = [\"beta\"]
+        [[workspace.groups]]
+        label = "area:forge"
+        members = ["beta"]
 
-[publish]
-max_table_rows = 1
+        [publish]
+        max_table_rows = 1
 
-[rules.size]
-enabled = false
+        [rules.size]
+        enabled = false
 
-[rules.composition]
-enabled = false
+        [rules.composition]
+        enabled = false
 
-[rules.missing_tests]
-enabled = false
-",
-    );
+        [rules.missing_tests]
+        enabled = false
+    "#});
     repository
         .file(
             "crates/alpha/src/lib.rs",
-            "pub fn value() {}\npub fn alpha() {}\n",
+            indoc! {r"
+                pub fn value() {}
+                pub fn alpha() {}
+            "},
         )
         .file(
             "crates/beta/src/lib.rs",
-            "pub fn value() {}\npub fn beta() {}\n",
+            indoc! {r"
+                pub fn value() {}
+                pub fn beta() {}
+            "},
         )
         .file(
             "crates/gamma/src/lib.rs",
-            "pub fn value() {}\npub fn gamma() {}\n",
+            indoc! {r"
+                pub fn value() {}
+                pub fn gamma() {}
+            "},
         )
         .file("docs/guide.md", "# Guide\n")
         .commit("change two groups, a crate and a file");
@@ -192,7 +208,10 @@ fn reports_group_labels_as_the_areas_touched() {
     repository
         .file(
             "crates/alpha/src/lib.rs",
-            "pub fn value() {}\npub fn alpha() {}\n",
+            indoc! {r"
+                pub fn value() {}
+                pub fn alpha() {}
+            "},
         )
         .commit("change a grouped crate");
 
@@ -226,7 +245,13 @@ fn labels_python_projects_by_group() {
         .file("packages/shapes/square.py", "value = 1\n")
         .commit("base")
         .checkout_new_branch("feature")
-        .file("packages/shapes/square.py", "value = 1\nside = 2\n")
+        .file(
+            "packages/shapes/square.py",
+            indoc! {r"
+                value = 1
+                side = 2
+            "},
+        )
         .commit("change the project");
 
     assert_eq!(
@@ -243,7 +268,10 @@ fn removes_a_group_label_no_member_needs_anymore() {
     repository
         .file(
             "crates/gamma/src/lib.rs",
-            "pub fn value() {}\npub fn gamma() {}\n",
+            indoc! {r"
+                pub fn value() {}
+                pub fn gamma() {}
+            "},
         )
         .commit("change a crate outside the group");
 
@@ -274,7 +302,10 @@ fn creates_a_group_label_with_its_configured_color_and_description() {
     repository
         .file(
             "crates/alpha/src/lib.rs",
-            "pub fn value() {}\npub fn alpha() {}\n",
+            indoc! {r"
+                pub fn value() {}
+                pub fn alpha() {}
+            "},
         )
         .commit("change a grouped crate");
 

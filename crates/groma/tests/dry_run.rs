@@ -1,14 +1,15 @@
 use groma_test_util::TestRepository;
 use indoc::indoc;
 
-const CONFIG: &str = r#"schema_version = 1
+const CONFIG: &str = indoc! {r#"
+    schema_version = 1
 
-[paths]
-ignore_for_size = ["**/Cargo.lock", "**/*.h5"]
+    [paths]
+    ignore_for_size = ["**/Cargo.lock", "**/*.h5"]
 
-[rules.missing_tests]
-min_prod_lines = 2
-"#;
+    [rules.missing_tests]
+    min_prod_lines = 2
+"#};
 
 fn workspace_repository() -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));

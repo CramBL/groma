@@ -14,7 +14,13 @@ fn repository(config: &str) -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", config)
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+            "#},
+        )
         .file("src/lib.rs", "pub fn widget() {}\n")
         .commit("base")
         .checkout_new_branch("feature");
@@ -41,7 +47,15 @@ fn dry_run_line(repository: &TestRepository, prefix: &str) -> String {
 fn leaves_blank_lines_out_of_the_table() {
     let repository = repository(DEFAULT_CONFIG);
     repository
-        .file("src/gadget.rs", "// A gadget.\n\n\npub fn gadget() {}\n")
+        .file(
+            "src/gadget.rs",
+            indoc! {r"
+                // A gadget.
+
+
+                pub fn gadget() {}
+            "},
+        )
         .commit("add a gadget");
 
     let comment = rendered_comment(&repository);
@@ -56,7 +70,15 @@ fn leaves_blank_lines_out_of_the_table() {
 fn counts_blank_lines_under_other_when_configured() {
     let repository = repository(COUNTING_CONFIG);
     repository
-        .file("src/gadget.rs", "// A gadget.\n\n\npub fn gadget() {}\n")
+        .file(
+            "src/gadget.rs",
+            indoc! {r"
+                // A gadget.
+
+
+                pub fn gadget() {}
+            "},
+        )
         .commit("add a gadget");
 
     let comment = rendered_comment(&repository);
@@ -72,8 +94,21 @@ fn counts_blank_lines_under_other_when_configured() {
 fn notes_blank_lines_and_ignored_files_together() {
     let repository = repository(DEFAULT_CONFIG);
     repository
-        .file("src/gadget.rs", "\n\npub fn gadget() {}\n")
-        .file("Cargo.lock", "# lock\n\n")
+        .file(
+            "src/gadget.rs",
+            indoc! {r"
+
+
+                pub fn gadget() {}
+            "},
+        )
+        .file(
+            "Cargo.lock",
+            indoc! {r"
+                # lock
+
+            "},
+        )
         .commit("add a gadget");
 
     let comment = rendered_comment(&repository);
@@ -127,7 +162,13 @@ fn recognizes_blank_lines_in_every_file_type(
 fn leaves_out_the_table_when_only_blank_lines_changed() {
     let repository = repository(DEFAULT_CONFIG);
     repository
-        .file("src/lib.rs", "\npub fn widget() {}\n")
+        .file(
+            "src/lib.rs",
+            indoc! {r"
+
+                pub fn widget() {}
+            "},
+        )
         .commit("add a blank line");
 
     let comment = rendered_comment(&repository);

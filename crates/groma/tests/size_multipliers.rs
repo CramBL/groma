@@ -1,12 +1,18 @@
 use groma_test_util::TestRepository;
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
 use rstest::rstest;
 
 fn repository(config: &str) -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", config)
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+            "#},
+        )
         .file("src/lib.rs", "pub fn widget() {}\n")
         .commit("base")
         .checkout_new_branch("feature");
@@ -94,9 +100,11 @@ fn rounds_the_weighted_total() {
 #[case("examples", "examples/gadget.txt")]
 #[case("benches", "benches/gadget.txt")]
 fn weighs_files_by_their_category(#[case] multiplier: &str, #[case] path: &str) {
-    let repository = repository(&format!(
-        "schema_version = 1\n[rules.size.multipliers]\n{multiplier} = 5\n"
-    ));
+    let repository = repository(&formatdoc! {r"
+        schema_version = 1
+        [rules.size.multipliers]
+        {multiplier} = 5
+    "});
     repository.file(path, "content\n").commit("add a file");
 
     assert_eq!(
@@ -114,7 +122,13 @@ fn weighs_comments() {
         multipliers = { comments = 0 }
     "});
     repository
-        .file("src/gadget.rs", "// A gadget.\npub fn gadget() {}\n")
+        .file(
+            "src/gadget.rs",
+            indoc! {r"
+                // A gadget.
+                pub fn gadget() {}
+            "},
+        )
         .commit("add a gadget");
 
     assert_eq!(
@@ -135,7 +149,14 @@ fn weighs_blank_lines_when_they_count() {
         count_blank_lines = true
     "});
     repository
-        .file("src/gadget.rs", "\n\npub fn gadget() {}\n")
+        .file(
+            "src/gadget.rs",
+            indoc! {r"
+
+
+                pub fn gadget() {}
+            "},
+        )
         .commit("add a gadget");
 
     assert_eq!(
@@ -153,7 +174,14 @@ fn ignores_the_blank_line_multiplier_when_they_do_not_count() {
         multipliers = { blank_lines = 5 }
     "});
     repository
-        .file("src/gadget.rs", "\n\npub fn gadget() {}\n")
+        .file(
+            "src/gadget.rs",
+            indoc! {r"
+
+
+                pub fn gadget() {}
+            "},
+        )
         .commit("add a gadget");
 
     assert_eq!(effective_size(&repository), "1 changed line -> size/XS");
@@ -161,9 +189,11 @@ fn ignores_the_blank_line_multiplier_when_they_do_not_count() {
 
 #[rstest]
 fn rejects_invalid_multipliers(#[values("-1", "nan", "inf")] multiplier: &str) {
-    let repository = repository(&format!(
-        "schema_version = 1\n[rules.size.multipliers]\ntests = {multiplier}\n"
-    ));
+    let repository = repository(&formatdoc! {r"
+        schema_version = 1
+        [rules.size.multipliers]
+        tests = {multiplier}
+    "});
 
     let output = repository.groma(["validate-config"]);
 

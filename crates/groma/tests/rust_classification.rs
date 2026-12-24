@@ -98,8 +98,21 @@ fn matches_qualified_test_attributes_by_their_final_segment() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", "schema_version = 1\n")
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
-        .file("src/lib.rs", "pub fn prod() -> u32 {\n    1\n}\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+            "#},
+        )
+        .file(
+            "src/lib.rs",
+            indoc! {r"
+                pub fn prod() -> u32 {
+                    1
+                }
+            "},
+        )
         .commit("base")
         .checkout_new_branch("feature")
         .file(
@@ -148,10 +161,28 @@ fn matches_multi_segment_test_attributes_only_by_their_full_path() {
     repository
         .file(
             ".groma.toml",
-            "schema_version = 1\n\n[rust]\ntest_attributes = [\"my::test\"]\n",
+            indoc! {r#"
+                schema_version = 1
+
+                [rust]
+                test_attributes = ["my::test"]
+            "#},
         )
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
-        .file("src/lib.rs", "pub fn prod() -> u32 {\n    1\n}\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+            "#},
+        )
+        .file(
+            "src/lib.rs",
+            indoc! {r"
+                pub fn prod() -> u32 {
+                    1
+                }
+            "},
+        )
         .commit("base")
         .checkout_new_branch("feature")
         .file(
