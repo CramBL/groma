@@ -1583,6 +1583,7 @@ dependencies = [
  "indoc",
  "insta",
  "jiff",
+ "rstest",
  "serde",
  "serde_json",
  "tokio",

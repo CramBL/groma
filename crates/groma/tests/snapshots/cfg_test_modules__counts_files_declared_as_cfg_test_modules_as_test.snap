@@ -41,15 +41,19 @@ exit code: 0
               "deleted": 0
             },
             "test": {
-              "added": 5,
+              "added": 4,
               "deleted": 0
             },
             "documentation": {
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "test_documentation": {
               "added": 0,
+              "deleted": 0
+            },
+            "comment_or_blank": {
+              "added": 1,
               "deleted": 0
             }
           },
@@ -78,15 +82,19 @@ exit code: 0
               "deleted": 0
             },
             "test": {
-              "added": 5,
+              "added": 4,
               "deleted": 0
             },
             "documentation": {
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "test_documentation": {
               "added": 0,
+              "deleted": 0
+            },
+            "comment_or_blank": {
+              "added": 1,
               "deleted": 0
             }
           },
@@ -115,15 +123,19 @@ exit code: 0
               "deleted": 0
             },
             "test": {
-              "added": 5,
+              "added": 4,
               "deleted": 0
             },
             "documentation": {
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "test_documentation": {
               "added": 0,
+              "deleted": 0
+            },
+            "comment_or_blank": {
+              "added": 1,
               "deleted": 0
             }
           },
@@ -156,6 +168,10 @@ exit code: 0
               "deleted": 0
             },
             "documentation": {
+              "added": 0,
+              "deleted": 0
+            },
+            "test_documentation": {
               "added": 0,
               "deleted": 0
             },
@@ -196,6 +212,10 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
+            "test_documentation": {
+              "added": 0,
+              "deleted": 0
+            },
             "comment_or_blank": {
               "added": 1,
               "deleted": 0
@@ -226,15 +246,19 @@ exit code: 0
               "deleted": 0
             },
             "test": {
-              "added": 5,
+              "added": 4,
               "deleted": 0
             },
             "documentation": {
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "test_documentation": {
               "added": 0,
+              "deleted": 0
+            },
+            "comment_or_blank": {
+              "added": 1,
               "deleted": 0
             }
           },
@@ -290,7 +314,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:widget` | +8 / -0 | +20 / -0 | 0 | +2 / -0 |\n| **Total** | **+8 / -0** | **+20 / -0** | **0** | **+2 / -0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:widget` | +8 / -0 | +16 / -0 | 0 | +6 / -0 |\n| **Total** | **+8 / -0** | **+16 / -0** | **0** | **+6 / -0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

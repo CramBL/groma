@@ -1,6 +1,5 @@
 ---
 source: crates/groma/tests/change_table.rs
-assertion_line: 70
 expression: output
 ---
 exit code: 0
@@ -44,6 +43,10 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
+            "test_documentation": {
+              "added": 0,
+              "deleted": 0
+            },
             "comment_or_blank": {
               "added": 0,
               "deleted": 0
@@ -76,6 +79,10 @@ exit code: 0
               "added": 3,
               "deleted": 0
             },
+            "test_documentation": {
+              "added": 0,
+              "deleted": 0
+            },
             "comment_or_blank": {
               "added": 0,
               "deleted": 0
@@ -105,6 +112,10 @@ exit code: 0
               "deleted": 0
             },
             "documentation": {
+              "added": 0,
+              "deleted": 0
+            },
+            "test_documentation": {
               "added": 0,
               "deleted": 0
             },

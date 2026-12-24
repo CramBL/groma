@@ -20,28 +20,23 @@ pub(super) fn leading_attributes(node: Node<'_>) -> Option<Node<'_>> {
         .filter(|child| child.kind() == "attributes")
 }
 
-/// The row of the first attribute when any of them is test-only; doc comments above it stay
-/// documentation.
+/// The row where the attributes start, doc comments included, when any of them is test-only.
 pub(super) fn test_only_attributes_start_row(
     attributes: Node<'_>,
     source: &[u8],
     test_attributes: &[AttributePath],
 ) -> Option<usize> {
     let mut cursor = attributes.walk();
-    let attribute_items: Vec<Node<'_>> = attributes
+    attributes
         .named_children(&mut cursor)
         .filter(|child| child.kind() == "attribute_item")
-        .collect();
-    let is_test_only = attribute_items.iter().any(|attribute_item| {
-        matches!(
-            attribute_meaning(*attribute_item, source, test_attributes),
-            AttributeMeaning::TestOnly
-        )
-    });
-    is_test_only
-        .then(|| attribute_items.first())
-        .flatten()
-        .map(|first| first.start_position().row)
+        .any(|attribute_item| {
+            matches!(
+                attribute_meaning(attribute_item, source, test_attributes),
+                AttributeMeaning::TestOnly
+            )
+        })
+        .then(|| attributes.start_position().row)
 }
 
 pub(super) fn attribute_meaning(

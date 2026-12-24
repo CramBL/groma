@@ -12,7 +12,7 @@ pub trait FileAnalyzer: Send + Sync + std::fmt::Debug {
 }
 
 /// Whether each side of a file is included through a `cfg(test)` `mod` declaration, in which
-/// case its lines count as test lines regardless of their content.
+/// case its code and documentation count as test code and test documentation.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ModuleGates {
     pub base_test_only: bool,
@@ -60,12 +60,14 @@ fn delta_for(line_counts: &mut LineCounts, line_kind: LineKind) -> &mut LineDelt
         production,
         test,
         documentation,
+        test_documentation,
         comment_or_blank,
     } = line_counts;
     match line_kind {
         LineKind::Production => production,
         LineKind::Test => test,
         LineKind::Documentation => documentation,
+        LineKind::TestDocumentation => test_documentation,
         LineKind::CommentOrBlank => comment_or_blank,
     }
 }

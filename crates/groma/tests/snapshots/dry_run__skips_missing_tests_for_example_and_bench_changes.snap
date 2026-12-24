@@ -1,6 +1,5 @@
 ---
 source: crates/groma/tests/dry_run.rs
-assertion_line: 245
 expression: "repository.groma([\"dry-run\", \"--format\", \"json\"])"
 ---
 exit code: 0
@@ -44,6 +43,10 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
+            "test_documentation": {
+              "added": 0,
+              "deleted": 0
+            },
             "comment_or_blank": {
               "added": 0,
               "deleted": 0
@@ -73,6 +76,10 @@ exit code: 0
               "deleted": 0
             },
             "documentation": {
+              "added": 0,
+              "deleted": 0
+            },
+            "test_documentation": {
               "added": 0,
               "deleted": 0
             },
