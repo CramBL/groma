@@ -20,7 +20,7 @@ pub use config::{
     DuplicateManagedLabelError, GlobPattern, InvalidAttributePathError, InvalidBodyMarkerError,
     InvalidCommentMarkerError, InvalidGlobPatternError, InvalidSizeMultiplierError,
     InvalidSizeThresholdsError, MissingTestsRule, PackageLabels, ParseConfigError, PathPatterns,
-    PublishConfig, RulesConfig, RustConfig, SchemaVersion, Severity, SizeMultiplier,
+    PublishConfig, PythonConfig, RulesConfig, RustConfig, SchemaVersion, Severity, SizeMultiplier,
     SizeMultipliers, SizeRule, SizeThresholds, UnsupportedSchemaVersionError, WorkspaceConfig,
 };
 pub use diff::{DiffContent, FileChange, FileDiff, LineNumber};

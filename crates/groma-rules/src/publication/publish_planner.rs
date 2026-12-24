@@ -32,6 +32,7 @@ pub fn build_publish_plan(
         workspace: _,
         paths: _,
         rust: _,
+        python: _,
         rules: _,
         publish:
             PublishConfig {

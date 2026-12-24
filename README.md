@@ -4,7 +4,7 @@
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo-light.svg">
   <img alt="groma" src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo.svg">
 </picture>
-<p><strong>groma: AST-aware PR summaries and smart labels for Rust repositories.</strong></p>
+<p><strong>groma: AST-aware PR summaries and smart labels for Rust and Python repositories.</strong></p>
 <p>
   <a href="https://crates.io/crates/groma"><img alt="crates.io" src="https://img.shields.io/crates/v/groma"></a>
   <a href="https://github.com/CramBL/groma/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/CramBL/groma/total"></a>
@@ -14,9 +14,9 @@
 </p>
 </div>
 
-A CLI tool that analyzes Rust pull request diffs using tree-sitter and maintains PR labels and a single summary comment on GitHub.
+A CLI tool that analyzes Rust and Python pull request diffs using tree-sitter and maintains PR labels and a single summary comment on GitHub.
 
-`groma` reads the diff directly from git, classifies every added and deleted line of Rust code into production, test, documentation, comment or blank lines, and derives:
+`groma` reads the diff directly from git, classifies every added and deleted line of Rust and Python code into production, test, documentation, comment or blank lines, and derives:
 
 - **Labels:** touched workspace crates (`crate:<name>`, for the files a crate builds or tests), size tiers (`size/XS`–`size/XXL`), single-category labels (`docs-only`, `tests-only`, `ci-only`, `tooling-only`), and `needs-tests` when production code changes without test changes.
 - **Summary comment:** a single comment updated in place on each push.
@@ -44,7 +44,8 @@ Example summary comment rendered on a pull request:
 
 ## Design
 
-- **Dual-revision AST parsing:** Both the base and head revisions of modified Rust files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
+- **Dual-revision AST parsing:** Both the base and head revisions of modified Rust and Python files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
+- **Python tests:** `conftest.py`, `tests.py`, `test_*.py` and `*_test.py` are test files anywhere. The nearest pytest configuration in `pytest.toml` or `pyproject.toml` adds its `python_files` patterns and the helpers in its `testpaths`. Packages, projects and the uv `module-root` inside `testpaths` stay production, since many projects point it at their own code. `python.detect_tests = false` leaves only `paths.tests`. Docstrings count as documentation.
 - **Crate ownership:** a file belongs to a crate when it sits under the crate's `src/`, `tests/`, `examples/` or `benches/`, is its `Cargo.toml` or build script, or is a target path the crate's manifest declares. Files under a crate's `examples/` or `benches/`, and declared `[[example]]` and `[[bench]]` targets, count as that crate's examples and benches.
 - **Ranked change table:** the summary comment lists one row per crate and one row per file that belongs to no crate, largest change first. Rows beyond `publish.max_table_rows` are folded into a single `N more …` row, and the total always covers every counted file.
 - **Explained labels:** a collapsed section under the table lists what went into the labels: the size with any multipliers, the `needs-tests` threshold, and which blank lines and files were not counted.
@@ -165,7 +166,7 @@ crate_label_prefix = "crate:"
 crate_label_color = "1d76db"
 
 [paths]
-ignore_for_size = ["**/Cargo.lock"]
+ignore_for_size = ["**/Cargo.lock", "**/uv.lock", "**/poetry.lock", "**/pylock.toml", "**/pylock.*.toml"]
 tests = ["**/tests/**", "**/tests.rs"]
 docs = ["docs/**", "**/*.md"]
 ci = [".github/**", ".gitlab-ci.yml", ".forgejo/**"]
@@ -175,6 +176,9 @@ tooling = ["scripts/**"]
 
 [rust]
 test_attributes = ["proptest", "rstest", "tokio::test", "test_case", "wasm_bindgen_test", "serial_test::serial", "test_log::test"]
+
+[python]
+detect_tests = true             # find test files by pytest's conventions and configuration
 
 [rules.size]
 enabled = true

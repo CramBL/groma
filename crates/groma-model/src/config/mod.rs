@@ -1,6 +1,7 @@
 mod package_labels;
 mod paths;
 mod publish;
+mod python;
 mod root;
 mod rules;
 mod rust;
@@ -10,6 +11,7 @@ mod workspace;
 pub use package_labels::PackageLabels;
 pub use paths::{GlobPattern, InvalidGlobPatternError, PathPatterns};
 pub use publish::{CommentMarker, InvalidCommentMarkerError, PublishConfig};
+pub use python::PythonConfig;
 pub use root::{Config, DuplicateManagedLabelError, ParseConfigError};
 pub use rules::{
     BodyMarker, BoundedSizeThreshold, CompositionRule, InvalidBodyMarkerError,

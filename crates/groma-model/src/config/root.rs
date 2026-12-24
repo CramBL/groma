@@ -4,8 +4,8 @@ use er::{Er, ErContextExt as _, ErResult, er_all, er_bail};
 use serde::Deserialize;
 
 use super::{
-    CompositionRule, MissingTestsRule, PathPatterns, PublishConfig, RulesConfig, RustConfig,
-    SchemaVersion, SizeRule, WorkspaceConfig,
+    CompositionRule, MissingTestsRule, PathPatterns, PublishConfig, PythonConfig, RulesConfig,
+    RustConfig, SchemaVersion, SizeRule, WorkspaceConfig,
 };
 use crate::{LabelDefinition, LabelName};
 
@@ -19,6 +19,8 @@ pub struct Config {
     pub paths: PathPatterns,
     #[serde(default)]
     pub rust: RustConfig,
+    #[serde(default)]
+    pub python: PythonConfig,
     #[serde(default)]
     pub rules: RulesConfig,
     #[serde(default)]
@@ -74,6 +76,7 @@ impl Config {
             workspace: _,
             paths: _,
             rust: _,
+            python: _,
             publish: _,
         } = self;
         let unstyled = |name: &LabelName| LabelDefinition {

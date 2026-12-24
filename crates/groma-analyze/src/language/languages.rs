@@ -3,6 +3,7 @@ use er::ErResult;
 use groma_model::{Config, RevisionId};
 use groma_vcs::VcsProvider;
 
+use super::python::PythonLanguage;
 use super::rust::RustLanguage;
 use super::{Language, PackageFile, ResolvePackageError, ResolveTestOnlyError};
 
@@ -15,7 +16,10 @@ pub(crate) struct Languages {
 impl Languages {
     pub(crate) fn new(config: &Config) -> Self {
         Self {
-            languages: vec![Box::new(RustLanguage::new(config))],
+            languages: vec![
+                Box::new(RustLanguage::new(config)),
+                Box::new(PythonLanguage::new(config)),
+            ],
         }
     }
 
