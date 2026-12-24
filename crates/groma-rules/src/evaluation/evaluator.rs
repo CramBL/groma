@@ -32,16 +32,16 @@ pub fn evaluate(
         range: _,
         files,
     } = report;
-    let counted_lines = report
-        .line_totals_counted_for_size()
-        .changed_lines(publish.count_blank_lines);
+    let line_totals = report.line_totals_counted_for_size();
     let mut desired_labels = area_labels(workspace, files).er(())?;
     let mut findings = Vec::new();
 
-    let size = assess_size(size, counted_lines).map(|(size_assessment, size_label)| {
-        desired_labels.push(size_label);
-        size_assessment
-    });
+    let size = assess_size(size, line_totals, publish.count_blank_lines).map(
+        |(size_assessment, size_label)| {
+            desired_labels.push(size_label);
+            size_assessment
+        },
+    );
     desired_labels.extend(composition_label(composition, files));
     if let Some((finding, label)) = missing_tests_finding(missing_tests, files, review_metadata) {
         findings.push(finding);

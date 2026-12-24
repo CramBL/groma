@@ -86,6 +86,7 @@ exit code: 0
     ],
     "size": {
       "counted_lines": 4,
+      "weighted_lines": 4,
       "label": "size/XS"
     },
     "findings": []
@@ -124,7 +125,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | 0 | +4 / -0 | 0 | 0 |\n| **Total** | **0** | **+4 / -0** | **0** | **0** |\n\n_Not counted: 1 blank line_\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | 0 | +4 / -0 | 0 | 0 |\n| **Total** | **0** | **+4 / -0** | **0** | **0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 4 changed lines\n- Not counted: 1 blank line\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

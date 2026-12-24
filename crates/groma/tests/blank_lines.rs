@@ -38,7 +38,7 @@ fn dry_run_line(repository: &TestRepository, prefix: &str) -> String {
 }
 
 #[test]
-fn notes_blank_lines_below_the_table() {
+fn leaves_blank_lines_out_of_the_table() {
     let repository = repository(DEFAULT_CONFIG);
     repository
         .file("src/gadget.rs", "// A gadget.\n\n\npub fn gadget() {}\n")
@@ -47,7 +47,7 @@ fn notes_blank_lines_below_the_table() {
     let comment = rendered_comment(&repository);
 
     assert!(
-        comment.contains("| **Total** | **+1 / -0** | **0** | **0** | **+1 / -0** |\n\n_Not counted: 2 blank lines_\n"),
+        comment.contains("| **Total** | **+1 / -0** | **0** | **0** | **+1 / -0** |"),
         "{comment}"
     );
 }
@@ -65,7 +65,7 @@ fn counts_blank_lines_under_other_when_configured() {
         comment.contains("| **Total** | **+1 / -0** | **0** | **0** | **+3 / -0** |"),
         "{comment}"
     );
-    assert!(!comment.contains("blank line"), "{comment}");
+    assert!(!comment.contains("Not counted"), "{comment}");
 }
 
 #[test]
@@ -79,7 +79,7 @@ fn notes_blank_lines_and_ignored_files_together() {
     let comment = rendered_comment(&repository);
 
     assert!(
-        comment.contains("_Not counted: 2 blank lines, `Cargo.lock`_"),
+        comment.contains("- Not counted: 2 blank lines, `Cargo.lock`\n"),
         "{comment}"
     );
 }
@@ -133,5 +133,8 @@ fn leaves_out_the_table_when_only_blank_lines_changed() {
     let comment = rendered_comment(&repository);
 
     assert!(!comment.contains("**Total**"), "{comment}");
-    assert!(comment.contains("_Not counted: 1 blank line_"), "{comment}");
+    assert!(
+        comment.contains("- Not counted: 1 blank line\n"),
+        "{comment}"
+    );
 }

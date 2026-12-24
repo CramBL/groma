@@ -13,4 +13,11 @@ expression: rendered_comment(&repository)
 | `crates/disabled/build.rs` | +1 / -0 | 0 | 0 | 0 |
 | **Total** | **+5 / -0** | **0** | **0** | **0** |
 
+<details>
+<summary>How this was counted</summary>
+
+- `size/XS`: 5 changed lines
+
+</details>
+
 <a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>

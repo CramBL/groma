@@ -1,12 +1,14 @@
 use er::Er;
 use serde::Deserialize;
 
+use super::SizeMultipliers;
 use crate::{HexColor, LabelDefinition, LabelName};
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SizeRule {
     pub enabled: bool,
+    pub multipliers: SizeMultipliers,
     pub thresholds: SizeThresholds,
 }
 
@@ -14,6 +16,7 @@ impl Default for SizeRule {
     fn default() -> Self {
         Self {
             enabled: true,
+            multipliers: SizeMultipliers::default(),
             thresholds: SizeThresholds::default(),
         }
     }

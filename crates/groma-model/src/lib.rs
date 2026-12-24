@@ -18,10 +18,10 @@ pub use artifact::{
 pub use config::{
     AttributePath, BodyMarker, BoundedSizeThreshold, CommentMarker, CompositionRule, Config,
     DuplicateManagedLabelError, GlobPattern, InvalidAttributePathError, InvalidBodyMarkerError,
-    InvalidCommentMarkerError, InvalidGlobPatternError, InvalidSizeThresholdsError,
-    MissingTestsRule, ParseConfigError, PathPatterns, PublishConfig, RulesConfig, RustConfig,
-    SchemaVersion, Severity, SizeRule, SizeThresholds, UnsupportedSchemaVersionError,
-    WorkspaceConfig,
+    InvalidCommentMarkerError, InvalidGlobPatternError, InvalidSizeMultiplierError,
+    InvalidSizeThresholdsError, MissingTestsRule, ParseConfigError, PathPatterns, PublishConfig,
+    RulesConfig, RustConfig, SchemaVersion, Severity, SizeMultiplier, SizeMultipliers, SizeRule,
+    SizeThresholds, UnsupportedSchemaVersionError, WorkspaceConfig,
 };
 pub use diff::{DiffContent, FileChange, FileDiff, LineNumber};
 pub use label::{

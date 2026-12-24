@@ -8,6 +8,11 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+### Added
+
+- `rules.size.multipliers` sets how much each kind of line counts toward the size label, for example `{ production = 2, tests = 0.3 }`.
+- A collapsed section in the summary comment explains the size label, its multipliers, the `needs-tests` threshold and what was not counted.
+
 ### Fixed
 
 - Doc comments and plain comments in Rust test code no longer count as test lines, and a comment in a test no longer satisfies `needs-tests`.
@@ -15,7 +20,7 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ### Changed
 
-- Blank lines no longer count in the summary table or toward size labels; a line below the table says what is not counted, ignored files included. `publish.count_blank_lines = true` counts them.
+- Blank lines no longer count in the summary table or toward size labels. `publish.count_blank_lines = true` counts them.
 - Analysis artifacts are now schema version 3, so use the same groma version for analyze and publish.
 
 ## [0.5.1] - 2026-12-17

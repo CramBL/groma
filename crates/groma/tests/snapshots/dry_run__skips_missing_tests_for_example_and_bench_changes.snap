@@ -111,6 +111,7 @@ exit code: 0
     ],
     "size": {
       "counted_lines": 6,
+      "weighted_lines": 6,
       "label": "size/XS"
     },
     "findings": []
@@ -137,7 +138,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `benches/throughput.rs` | 0 | 0 | 0 | +3 / -0 |\n| `examples/demo.rs` | 0 | 0 | 0 | +3 / -0 |\n| **Total** | **0** | **0** | **0** | **+6 / -0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `benches/throughput.rs` | 0 | 0 | 0 | +3 / -0 |\n| `examples/demo.rs` | 0 | 0 | 0 | +3 / -0 |\n| **Total** | **0** | **0** | **0** | **+6 / -0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 6 changed lines\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

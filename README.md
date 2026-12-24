@@ -33,14 +33,22 @@ Example summary comment rendered on a pull request:
 > | `docs/guide.md`     |           0 |     0 |     +1 / -0 |           0 |
 > | **Total**           | **+4 / -0** | **0** | **+2 / -0** | **+1 / -0** |
 >
-> _Not counted: 2 blank lines, `Cargo.lock`_
+> <details open>
+> <summary>How this was counted</summary>
+>
+> - `size/XS`: 7 changed lines
+> - `needs-tests`: more than 3 production lines changed without test changes
+> - Not counted: 2 blank lines, `Cargo.lock`
+>
+> </details>
 
 ## Design
 
 - **Dual-revision AST parsing:** Both the base and head revisions of modified Rust files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
 - **Crate ownership:** a file belongs to a crate when it sits under the crate's `src/`, `tests/`, `examples/` or `benches/`, is its `Cargo.toml` or build script, or is a target path the crate's manifest declares. Files under a crate's `examples/` or `benches/`, and declared `[[example]]` and `[[bench]]` targets, count as that crate's examples and benches.
 - **Ranked change table:** the summary comment lists one row per crate and one row per file that belongs to no crate, largest change first. Rows beyond `publish.max_table_rows` are folded into a single `N more …` row, and the total always covers every counted file.
-- **Every line with content counts:** the size tier counts production, test, documentation, comment, CI, tooling, example and bench lines alike; only blank lines, binary files and paths matching `paths.ignore_for_size` stay out. Blank lines are noted below the table instead; `publish.count_blank_lines = true` counts them, under Other. CI, tooling, example and bench lines are shown under Other rather than as production, and never trigger `needs-tests`.
+- **Explained labels:** a collapsed section under the table lists what went into the labels: the size with any multipliers, the `needs-tests` threshold, and which blank lines and files were not counted.
+- **Every line with content counts:** the size tier counts production, test, documentation, comment, CI, tooling, example and bench lines alike; only blank lines, binary files and paths matching `paths.ignore_for_size` stay out. Blank lines are noted under the table instead; `publish.count_blank_lines = true` counts them, under Other. CI, tooling, example and bench lines are shown under Other rather than as production, and never trigger `needs-tests`.
 - **Repository tooling:** files matching `paths.tooling` (the root `scripts/` directory by default) are neither production nor tests. They never trigger `needs-tests`, and a pull request that only changes them gets `tooling-only`. Add your own conventions, such as `tools/**` or `xtask/**`; a tooling file inside a crate still counts toward that crate.
 - **Fork-safe two-phase execution:** Analysis runs with read-only permissions and emits only measured facts (`groma-analysis.json`). Publishing runs from the default branch with write permissions, verifies the commit SHA against GitHub, and recomputes labels and comment text from the trusted config.
 - **Stacked PR support:** Each PR in a stack is diffed against its parent branch rather than the default branch. Stale analysis runs from an older base or commit are skipped during publish.
@@ -104,7 +112,7 @@ Effective size: 7 changed lines -> size/XS
     (threshold: >3). Add tests or apply `no-tests-needed` / `[skip-tests]`.
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 515 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 816 / 60,000 bytes)
 ```
 
 </details>
@@ -142,6 +150,7 @@ Common options and environment variables:
 Only keys that differ from defaults need to be specified in `.groma.toml`.
 
 - Size labels count every changed line: production, test, documentation, comments, CI, tooling, examples and benches. Blank lines (unless `publish.count_blank_lines` is set), binary files and paths matching `paths.ignore_for_size` are excluded.
+- `rules.size.multipliers` weighs kinds of lines differently toward the size label. For example, `multipliers = { production = 2, tests = 0.3 }` suits a project where small changes come with many test lines. `0` leaves a kind out. The total is rounded to whole lines, and the summary table keeps showing actual line counts. `blank_lines` only applies with `publish.count_blank_lines = true`.
 - Unknown keys and invalid values are rejected during config parsing, with line and column diagnostics where applicable.
 
 <details>
@@ -169,6 +178,8 @@ test_attributes = ["proptest", "rstest", "tokio::test", "test_case", "wasm_bindg
 
 [rules.size]
 enabled = true
+# How much a changed line of each kind counts toward the size label
+multipliers = { production = 1.0, tests = 1.0, docs = 1.0, comments = 1.0, ci = 1.0, tooling = 1.0, examples = 1.0, benches = 1.0, blank_lines = 1.0 }
 thresholds = [
   { label = "size/XS",  max_lines = 25,   color = "009900", description = "Up to 25 changed lines" },
   { label = "size/S",   max_lines = 100,  color = "77bb00", description = "26-100 changed lines" },

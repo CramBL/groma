@@ -205,6 +205,7 @@ fn analysis_summary(
     let effective_size = match size {
         Some(SizeAssessment {
             counted_lines,
+            weighted_lines,
             label,
         }) => {
             let noun = if *counted_lines == 1 {
@@ -212,7 +213,11 @@ fn analysis_summary(
             } else {
                 "changed lines"
             };
-            format!("{counted_lines} {noun} -> {label}")
+            if weighted_lines == counted_lines {
+                format!("{counted_lines} {noun} -> {label}")
+            } else {
+                format!("{counted_lines} {noun}, {weighted_lines} after multipliers -> {label}")
+            }
         }
         None => "size rule disabled".to_owned(),
     };

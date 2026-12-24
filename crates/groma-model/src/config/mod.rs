@@ -11,7 +11,8 @@ pub use publish::{CommentMarker, InvalidCommentMarkerError, PublishConfig};
 pub use root::{Config, DuplicateManagedLabelError, ParseConfigError};
 pub use rules::{
     BodyMarker, BoundedSizeThreshold, CompositionRule, InvalidBodyMarkerError,
-    InvalidSizeThresholdsError, MissingTestsRule, RulesConfig, Severity, SizeRule, SizeThresholds,
+    InvalidSizeMultiplierError, InvalidSizeThresholdsError, MissingTestsRule, RulesConfig,
+    Severity, SizeMultiplier, SizeMultipliers, SizeRule, SizeThresholds,
 };
 pub use rust::{AttributePath, InvalidAttributePathError, RustConfig};
 pub use schema_version::{SchemaVersion, UnsupportedSchemaVersionError};
