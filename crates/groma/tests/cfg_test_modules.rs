@@ -13,7 +13,13 @@ fn repository_with_declarations(lib_rs: &str) -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", "schema_version = 1\n")
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+            "#},
+        )
         .file("src/lib.rs", lib_rs)
         .commit("base")
         .checkout_new_branch("feature");
@@ -67,7 +73,13 @@ fn classifies_each_side_by_its_own_module_declaration() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", "schema_version = 1\n")
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+            "#},
+        )
         .file(
             "src/lib.rs",
             indoc! {r"
@@ -125,7 +137,13 @@ fn counts_deleted_lines_of_a_gated_module_as_test() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", "schema_version = 1\n")
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+            "#},
+        )
         .file(
             "src/lib.rs",
             indoc! {r"
@@ -155,8 +173,20 @@ fn stops_the_lookup_at_the_crate_root() {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
         .file(".groma.toml", "schema_version = 1\n")
-        .file("Cargo.toml", "[workspace]\nmembers = [\"crates/*\"]\n")
-        .file("crates/alpha/Cargo.toml", "[package]\nname = \"alpha\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [workspace]
+                members = ["crates/*"]
+            "#},
+        )
+        .file(
+            "crates/alpha/Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "alpha"
+            "#},
+        )
         .file(
             "crates/alpha/src/lib.rs",
             indoc! {r"
@@ -164,7 +194,13 @@ fn stops_the_lookup_at_the_crate_root() {
                 mod shared;
             "},
         )
-        .file("crates/beta/Cargo.toml", "[package]\nname = \"beta\"\n")
+        .file(
+            "crates/beta/Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "beta"
+            "#},
+        )
         .file(
             "crates/beta/src/lib.rs",
             indoc! {r"

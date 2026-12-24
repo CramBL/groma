@@ -27,7 +27,13 @@ fn repository() -> TestRepository {
                 tests = ["crates/test-util/**"]
             "#},
         )
-        .file("Cargo.toml", "[package]\nname = \"widget\"\n")
+        .file(
+            "Cargo.toml",
+            indoc! {r#"
+                [package]
+                name = "widget"
+            "#},
+        )
         .file(
             "src/lib.rs",
             indoc! {r"

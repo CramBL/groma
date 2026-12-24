@@ -1,14 +1,15 @@
 use groma_test_util::TestRepository;
 use indoc::indoc;
 
-const CONFIG: &str = r#"schema_version = 1
+const CONFIG: &str = indoc! {r#"
+    schema_version = 1
 
-[paths]
-ignore_for_size = ["**/Cargo.lock"]
+    [paths]
+    ignore_for_size = ["**/Cargo.lock"]
 
-[rules.missing_tests]
-min_prod_lines = 3
-"#;
+    [rules.missing_tests]
+    min_prod_lines = 3
+"#};
 
 #[test]
 fn reports_planned_label_and_comment_actions_for_a_feature_branch() {

@@ -1,7 +1,7 @@
 use std::fmt::Write as _;
 
 use groma_test_util::TestRepository;
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
 
 /// A repository whose root manifest is a package, so every path sits inside a package directory.
 fn root_package_repository(config: &str) -> TestRepository {
@@ -125,7 +125,10 @@ fn attributes_build_rs_to_a_crate_only_when_cargo_runs_it() {
         repository
             .file(
                 &format!("crates/{name}/Cargo.toml"),
-                format!("[package]\nname = \"{name}\"\n{build}"),
+                formatdoc! {r#"
+                    [package]
+                    name = "{name}"
+                    {build}"#},
             )
             .file(&format!("crates/{name}/src/lib.rs"), "");
     }
