@@ -1,9 +1,6 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{DEFAULT_CONFIG, TestRepository, config, files};
 use indoc::{formatdoc, indoc};
 
-const DEFAULT_CONFIG: &str = indoc! {r"
-    schema_version = 1
-"};
 const NO_LABELS: [&str; 0] = [];
 const PYTHON_CODE: &str = indoc! {r"
     value = 1
@@ -45,9 +42,7 @@ fn package_labels(repository: &TestRepository, path: &str, content: &str) -> Vec
         .commit("set up")
         .file(path, content)
         .commit("add a file");
-    repository
-        .groma(["dry-run", "--format", "json", "--base", "HEAD~1"])
-        .package_labels()
+    repository.dry_run_json_from("HEAD~1").package_labels()
 }
 
 #[test]
@@ -189,12 +184,12 @@ fn labels_crates_and_projects_side_by_side_in_a_monorepo() {
 
 #[test]
 fn requests_a_label_once_when_the_languages_share_a_prefix() {
-    let repository = repository_with_config(indoc! {r#"
-        schema_version = 1
-
+    let repository = repository_with_config(config!(
+        r#"
         [python]
         package_label_prefix = "crate:"
-    "#});
+        "#
+    ));
     repository
         .file("Cargo.toml", rust_crate("shapes"))
         .file("pyproject.toml", python_project("shapes"))
@@ -202,9 +197,7 @@ fn requests_a_label_once_when_the_languages_share_a_prefix() {
         .file("shapes/main.py", PYTHON_CODE)
         .commit("add both sides");
 
-    let labels = repository
-        .groma(["dry-run", "--format", "json"])
-        .package_labels();
+    let labels = repository.dry_run_json().package_labels();
 
     assert_eq!(labels, ["crate:shapes"]);
 }
@@ -215,30 +208,23 @@ fn counts_each_language_by_its_own_rules() {
     repository
         .file("Cargo.toml", rust_crate("shapes"))
         .file("pyproject.toml", python_project("shapes"))
-        .commit("set up")
-        .file(
-            "src/lib.rs",
-            indoc! {r"
-                /// Documented.
-                pub fn value() {}
-            "},
-        )
-        .file(
-            "shapes/main.py",
-            indoc! {r"
-                # Commented.
-                value = 1
-            "},
-        )
-        .file(
-            "shapes/test_main.py",
-            indoc! {r"
-                assert True
-            "},
-        )
-        .commit("change both sides");
+        .commit("set up");
+    files!(repository, {
+        "src/lib.rs" => r"
+            /// Documented.
+            pub fn value() {}
+            ",
+        "shapes/main.py" => r"
+            # Commented.
+            value = 1
+            ",
+        "shapes/test_main.py" => r"
+            assert True
+            ",
+    })
+    .commit("change both sides");
 
-    let output = repository.groma(["dry-run", "--color", "never", "--base", "HEAD~1"]);
+    let output = repository.dry_run_from("HEAD~1");
 
     assert!(
         output.stdout.contains(

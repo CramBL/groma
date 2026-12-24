@@ -1,9 +1,5 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{DEFAULT_CONFIG, TestRepository, config};
 use indoc::indoc;
-
-const DEFAULT_CONFIG: &str = indoc! {r"
-    schema_version = 1
-"};
 const NO_LABELS: [&str; 0] = [];
 const CODE: &str = indoc! {r"
     value = 1
@@ -45,9 +41,7 @@ fn package_labels(repository: &TestRepository, path: &str) -> Vec<String> {
         .commit("set up")
         .file(path, CODE)
         .commit("add a file");
-    repository
-        .groma(["dry-run", "--format", "json", "--base", "HEAD~1"])
-        .package_labels()
+    repository.dry_run_json_from("HEAD~1").package_labels()
 }
 
 #[test]
@@ -92,12 +86,12 @@ fn labels_nothing_for_files_that_are_not_python() {
 
 #[test]
 fn labels_nothing_when_discovery_is_off() {
-    let config = indoc! {r"
-        schema_version = 1
-
+    let config = config!(
+        r#"
         [python]
         discover_packages = false
-    "};
+    "#
+    );
     let repository = repository_with_config(config, SHAPES);
 
     assert_eq!(package_labels(&repository, "square.py"), NO_LABELS);

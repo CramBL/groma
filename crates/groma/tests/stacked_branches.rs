@@ -1,10 +1,10 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{DEFAULT_CONFIG, TestRepository};
 use indoc::indoc;
 
 fn three_level_stack() -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
     repository
-        .file(".groma.toml", "schema_version = 1\n")
+        .file(".groma.toml", DEFAULT_CONFIG)
         .file("src/main.rs", "fn main() {}\n")
         .commit("base")
         .checkout_new_branch("feature-a")
@@ -54,7 +54,7 @@ fn measures_stacked_branch_against_its_parent_from_gh_stack_metadata() {
         .gh_stack_metadata(&gh_stack_metadata(&[]))
         .checkout("feature-b");
 
-    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
+    insta::assert_snapshot!(repository.dry_run_json());
 }
 
 #[test]
@@ -64,7 +64,7 @@ fn measures_stacked_branch_against_its_parent_from_gh_merge_base_config() {
         .git_config("branch.feature-c.gh-merge-base", "feature-b")
         .checkout("feature-c");
 
-    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
+    insta::assert_snapshot!(repository.dry_run_json());
 }
 
 #[test]
@@ -84,7 +84,7 @@ fn measures_against_trunk_once_the_parent_is_squash_merged_and_restacked() {
         ])
         .gh_stack_metadata(&gh_stack_metadata(&["feature-a"]));
 
-    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json"]));
+    insta::assert_snapshot!(repository.dry_run_json());
 }
 
 #[test]
@@ -94,5 +94,5 @@ fn explicit_base_overrides_stack_metadata() {
         .gh_stack_metadata(&gh_stack_metadata(&[]))
         .checkout("feature-b");
 
-    insta::assert_snapshot!(repository.groma(["dry-run", "--format", "json", "--base", "main"]));
+    insta::assert_snapshot!(repository.dry_run_json_from("main"));
 }

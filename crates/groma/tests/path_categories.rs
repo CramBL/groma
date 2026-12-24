@@ -1,37 +1,29 @@
 use er::{Er, ErContextExt as _, ErResult, ErSaveExt as _, ErTest, er_bail};
-use groma_test_util::{GromaOutput, TestRepository};
+use groma_test_util::{DEFAULT_CONFIG, GromaOutput, TestRepository, config, files};
 use indoc::indoc;
 use serde_json::Value;
 
 fn repository(config: &str) -> TestRepository {
     let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
-    repository
-        .file(".groma.toml", config)
-        .file(
-            "Cargo.toml",
-            indoc! {r#"
-                [workspace]
-                members = ["crates/*", "xtask"]
-                "#},
-        )
-        .file(
-            "crates/alpha/Cargo.toml",
-            indoc! {r#"
-                [package]
-                name = "alpha"
-                "#},
-        )
-        .file("crates/alpha/src/lib.rs", "pub fn alpha() {}\n")
-        .file(
-            "xtask/Cargo.toml",
-            indoc! {r#"
-                [package]
-                name = "xtask"
-                "#},
-        )
-        .file("xtask/src/main.rs", "fn main() {}\n")
-        .commit("base")
-        .checkout_new_branch("feature");
+    repository.file(".groma.toml", config);
+    files!(repository, {
+        "Cargo.toml" => r#"
+            [workspace]
+            members = ["crates/*", "xtask"]
+            "#,
+        "crates/alpha/Cargo.toml" => r#"
+            [package]
+            name = "alpha"
+            "#,
+        "crates/alpha/src/lib.rs" => "pub fn alpha() {}\n",
+        "xtask/Cargo.toml" => r#"
+            [package]
+            name = "xtask"
+            "#,
+        "xtask/src/main.rs" => "fn main() {}\n",
+    })
+    .commit("base")
+    .checkout_new_branch("feature");
     repository
 }
 
@@ -68,7 +60,7 @@ struct ReadOutcomeError {
 
 /// The parts of a dry run these tests assert on: each file's category, the labels and findings.
 fn outcome(repository: &TestRepository) -> ErResult<String, ReadOutcomeError> {
-    let output = repository.groma(["dry-run", "--format", "json"]);
+    let output = repository.dry_run_json();
     let stdout = dry_run_stdout(output).er("run groma dry-run")?;
 
     let json: Value = serde_json::from_str(&stdout).er("parse dry-run output")?;
@@ -119,7 +111,7 @@ enum ReadLinesChangedError {
 }
 
 fn lines_changed(repository: &TestRepository) -> ErResult<String, ReadLinesChangedError> {
-    let output = repository.groma(["dry-run", "--color", "never"]);
+    let output = repository.dry_run();
     let stdout = dry_run_stdout(output).er(ReadLinesChangedError::command)?;
 
     stdout
@@ -131,7 +123,7 @@ fn lines_changed(repository: &TestRepository) -> ErResult<String, ReadLinesChang
 
 #[test]
 fn labels_script_only_changes_tooling_only_without_needing_tests() -> ErTest {
-    let repository = repository("schema_version = 1\n");
+    let repository = repository(DEFAULT_CONFIG);
     repository
         .file("scripts/release.sh", script(30))
         .commit("add release script");
@@ -146,7 +138,7 @@ fn labels_script_only_changes_tooling_only_without_needing_tests() -> ErTest {
 
 #[test]
 fn reports_tooling_lines_outside_production() -> ErTest {
-    let repository = repository("schema_version = 1\n");
+    let repository = repository(DEFAULT_CONFIG);
     repository
         .file("scripts/release.sh", script(2))
         .commit("add release script");
@@ -157,7 +149,7 @@ fn reports_tooling_lines_outside_production() -> ErTest {
 
 #[test]
 fn gives_no_composition_label_to_tooling_mixed_with_docs() -> ErTest {
-    let repository = repository("schema_version = 1\n");
+    let repository = repository(DEFAULT_CONFIG);
     repository
         .file("scripts/release.sh", script(2))
         .file("docs/release.md", "# Releasing\n")
@@ -174,7 +166,7 @@ fn gives_no_composition_label_to_tooling_mixed_with_docs() -> ErTest {
 
 #[test]
 fn keeps_nested_scripts_directories_as_source() -> ErTest {
-    let repository = repository("schema_version = 1\n");
+    let repository = repository(DEFAULT_CONFIG);
     repository
         .file("crates/alpha/src/scripts/mod.rs", "pub fn run() {}\n")
         .commit("add a scripts module");
@@ -189,12 +181,12 @@ fn keeps_nested_scripts_directories_as_source() -> ErTest {
 
 #[test]
 fn attributes_configured_tooling_to_the_crate_it_belongs_to() -> ErTest {
-    let repository = repository(indoc! {r#"
-        schema_version = 1
-
+    let repository = repository(config!(
+        r#"
         [paths]
         tooling = ["xtask/**"]
-        "#});
+        "#
+    ));
     repository
         .file(
             "xtask/src/main.rs",
@@ -226,7 +218,7 @@ fn rust_lines(line_count: usize) -> String {
 
 #[test]
 fn classifies_a_crates_own_examples_and_benches_without_needing_tests() -> ErTest {
-    let repository = repository("schema_version = 1\n");
+    let repository = repository(DEFAULT_CONFIG);
     repository
         .file("crates/alpha/examples/demo.rs", rust_lines(20))
         .file("crates/alpha/benches/throughput.rs", rust_lines(20))
@@ -243,7 +235,7 @@ fn classifies_a_crates_own_examples_and_benches_without_needing_tests() -> ErTes
 
 #[test]
 fn reports_example_and_bench_lines_outside_production() -> ErTest {
-    let repository = repository("schema_version = 1\n");
+    let repository = repository(DEFAULT_CONFIG);
     repository
         .file("crates/alpha/examples/demo.rs", rust_lines(2))
         .file("crates/alpha/benches/throughput.rs", rust_lines(3))
@@ -255,7 +247,7 @@ fn reports_example_and_bench_lines_outside_production() -> ErTest {
 
 #[test]
 fn keeps_an_examples_module_as_source() -> ErTest {
-    let repository = repository("schema_version = 1\n");
+    let repository = repository(DEFAULT_CONFIG);
     repository
         .file("crates/alpha/src/examples/mod.rs", "pub fn run() {}\n")
         .commit("add an examples module");
@@ -270,26 +262,24 @@ fn keeps_an_examples_module_as_source() -> ErTest {
 
 #[test]
 fn classifies_declared_example_and_bench_targets_wherever_they_live() -> ErTest {
-    let repository = repository("schema_version = 1\n");
-    repository
-        .file(
-            "crates/alpha/Cargo.toml",
-            indoc! {r#"
-                [package]
-                name = "alpha"
+    let repository = repository(DEFAULT_CONFIG);
+    files!(repository, {
+        "crates/alpha/Cargo.toml" => r#"
+            [package]
+            name = "alpha"
 
-                [[example]]
-                name = "demo"
-                path = "demos/demo.rs"
+            [[example]]
+            name = "demo"
+            path = "demos/demo.rs"
 
-                [[bench]]
-                name = "throughput"
-                path = "perf/throughput.rs"
-                "#},
-        )
-        .file("crates/alpha/demos/demo.rs", "fn main() {}\n")
-        .file("crates/alpha/perf/throughput.rs", "fn main() {}\n")
-        .commit("declare an example and a bench");
+            [[bench]]
+            name = "throughput"
+            path = "perf/throughput.rs"
+            "#,
+        "crates/alpha/demos/demo.rs" => "fn main() {}\n",
+        "crates/alpha/perf/throughput.rs" => "fn main() {}\n",
+    })
+    .commit("declare an example and a bench");
 
     insta::assert_snapshot!(outcome(&repository)?, @r#"
     crates/alpha/Cargo.toml: source ["alpha"]

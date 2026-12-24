@@ -1659,6 +1659,7 @@ name = "groma-test-util"
 version = "0.6.0"
 dependencies = [
  "bon",
+ "indoc",
  "regex",
  "serde_json",
  "tempfile",

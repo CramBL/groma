@@ -1,10 +1,6 @@
-use groma_test_util::TestRepository;
+use groma_test_util::{DEFAULT_CONFIG, TestRepository, config};
 use indoc::indoc;
 use rstest::rstest;
-
-const DEFAULT_CONFIG: &str = indoc! {r"
-    schema_version = 1
-"};
 const CODE: &str = indoc! {r"
     value = 1
 "};
@@ -32,7 +28,7 @@ fn repository_with_pyproject(pyproject: &str) -> TestRepository {
 fn is_test(repository: &TestRepository, path: &str) -> bool {
     repository.file(path, CODE).commit("add a file");
     repository
-        .groma(["dry-run", "--color", "never", "--base", "HEAD~1"])
+        .dry_run_from("HEAD~1")
         .stdout
         .contains("| +1 / -0 tests |")
 }
@@ -59,24 +55,24 @@ fn leaves_other_names_alone(
 
 #[test]
 fn recognizes_conventional_names_next_to_custom_test_paths() {
-    let repository = repository(indoc! {r#"
-        schema_version = 1
-
+    let repository = repository(config!(
+        r#"
         [paths]
         tests = ["checks/**"]
-    "#});
+    "#
+    ));
 
     assert!(is_test(&repository, "test_shapes.py"));
 }
 
 #[test]
 fn only_uses_the_configured_paths_when_detection_is_off() {
-    let repository = repository(indoc! {r"
-        schema_version = 1
-
+    let repository = repository(config!(
+        r#"
         [python]
         detect_tests = false
-    "});
+    "#
+    ));
 
     assert!(!is_test(&repository, "test_shapes.py"));
     assert!(is_test(&repository, "tests/helpers.py"));
