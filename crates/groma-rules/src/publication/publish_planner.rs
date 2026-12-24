@@ -40,6 +40,7 @@ pub fn build_publish_plan(
                 max_comment_bytes: _,
                 max_table_rows: _,
                 show_logo: _,
+                count_blank_lines: _,
             },
     } = trusted_config;
 

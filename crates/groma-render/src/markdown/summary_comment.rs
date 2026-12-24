@@ -55,6 +55,7 @@ pub fn render_summary_comment(
                 max_comment_bytes,
                 max_table_rows,
                 show_logo,
+                count_blank_lines,
             },
     } = config;
 
@@ -70,10 +71,18 @@ pub fn render_summary_comment(
         })
         .collect();
     sections.extend(
-        sections::change_table(files, crate_label_prefix, *max_table_rows)
-            .map(|table| (Importance::Supporting, table)),
+        sections::change_table(
+            files,
+            crate_label_prefix,
+            *max_table_rows,
+            *count_blank_lines,
+        )
+        .map(|table| (Importance::Supporting, table)),
     );
-    sections.extend(sections::excluded_from_size(files).map(|line| (Importance::Supporting, line)));
+    sections.extend(
+        sections::not_counted(report, *count_blank_lines)
+            .map(|line| (Importance::Supporting, line)),
+    );
     sections.extend(
         sections::parse_notices(files, capabilities).map(|notices| (Importance::Optional, notices)),
     );

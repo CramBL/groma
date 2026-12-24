@@ -15,7 +15,8 @@ pub struct ChangeLineCounts {
     pub tooling: LineDelta,
     pub examples: LineDelta,
     pub benches: LineDelta,
-    pub comment_or_blank: LineDelta,
+    pub comment: LineDelta,
+    pub blank: LineDelta,
 }
 
 impl ChangeLineCounts {
@@ -27,12 +28,14 @@ impl ChangeLineCounts {
             test,
             documentation,
             test_documentation,
-            comment_or_blank,
+            comment,
+            blank,
         } = line_counts;
         let mut counts = Self {
             test,
             documentation: documentation + test_documentation,
-            comment_or_blank,
+            comment,
+            blank,
             ..Self::default()
         };
         let production_bucket = match path_category {
@@ -48,7 +51,7 @@ impl ChangeLineCounts {
         counts
     }
 
-    fn buckets(self) -> [LineDelta; 8] {
+    fn buckets(self) -> [LineDelta; 9] {
         let Self {
             production,
             test,
@@ -57,7 +60,8 @@ impl ChangeLineCounts {
             tooling,
             examples,
             benches,
-            comment_or_blank,
+            comment,
+            blank,
         } = self;
         [
             production,
@@ -67,23 +71,22 @@ impl ChangeLineCounts {
             tooling,
             examples,
             benches,
-            comment_or_blank,
+            comment,
+            blank,
         ]
     }
 
-    /// Added plus deleted lines across every bucket.
+    /// Added plus deleted lines across every bucket, with blank lines only when they count.
     #[must_use]
-    pub fn changed_lines(self) -> u32 {
-        self.buckets()
-            .into_iter()
-            .map(|LineDelta { added, deleted }| added.saturating_add(deleted))
-            .fold(0, u32::saturating_add)
+    pub fn changed_lines(self, count_blank_lines: bool) -> u32 {
+        (self.production + self.test + self.documentation + self.other(count_blank_lines))
+            .changed_lines()
     }
 
-    /// Everything that is neither production, test nor documentation: comments, blank lines, CI,
-    /// tooling, examples and benches.
+    /// Everything that is neither production, test nor documentation: comments, CI, tooling,
+    /// examples and benches, and blank lines when they count.
     #[must_use]
-    pub fn other(self) -> LineDelta {
+    pub fn other(self, count_blank_lines: bool) -> LineDelta {
         let Self {
             production: _,
             test: _,
@@ -92,9 +95,15 @@ impl ChangeLineCounts {
             tooling,
             examples,
             benches,
-            comment_or_blank,
+            comment,
+            blank,
         } = self;
-        comment_or_blank + ci + tooling + examples + benches
+        let other = comment + ci + tooling + examples + benches;
+        if count_blank_lines {
+            other + blank
+        } else {
+            other
+        }
     }
 }
 
@@ -114,7 +123,8 @@ impl Add for ChangeLineCounts {
             tooling,
             examples,
             benches,
-            comment_or_blank,
+            comment,
+            blank,
         ] = sums;
         Self {
             production,
@@ -124,7 +134,8 @@ impl Add for ChangeLineCounts {
             tooling,
             examples,
             benches,
-            comment_or_blank,
+            comment,
+            blank,
         }
     }
 }

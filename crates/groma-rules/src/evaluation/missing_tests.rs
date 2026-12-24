@@ -3,8 +3,6 @@ use groma_model::{
     MissingTestsRule, PathCategory, ReviewMetadata,
 };
 
-use super::line_totals::changed_lines;
-
 pub(super) fn missing_tests_finding(
     MissingTestsRule {
         enabled,
@@ -26,15 +24,16 @@ pub(super) fn missing_tests_finding(
         test,
         documentation: _,
         test_documentation: _,
-        comment_or_blank: _,
+        comment: _,
+        blank: _,
     } = line_totals_for_missing_tests(files);
     let opted_out = labels.iter().any(|label| opt_out_labels.contains(label))
         || opt_out_body_markers
             .iter()
             .any(|marker| body.contains(marker.as_str()));
     let triggered = *enabled
-        && changed_lines(production) > *min_prod_lines
-        && changed_lines(test) == 0
+        && production.changed_lines() > *min_prod_lines
+        && test.changed_lines() == 0
         && !opted_out;
     triggered.then(|| {
         (
@@ -80,7 +79,8 @@ fn line_totals_for_missing_tests(files: &[FileAnalysis]) -> LineCounts {
                     test,
                     documentation,
                     test_documentation,
-                    comment_or_blank,
+                    comment,
+                    blank,
                 } = line_counts;
                 let production = match path_category {
                     PathCategory::Source => production,
@@ -97,7 +97,8 @@ fn line_totals_for_missing_tests(files: &[FileAnalysis]) -> LineCounts {
                         test,
                         documentation,
                         test_documentation,
-                        comment_or_blank,
+                        comment,
+                        blank,
                     }
             },
         )

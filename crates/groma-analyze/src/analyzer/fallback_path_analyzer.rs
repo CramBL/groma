@@ -1,18 +1,14 @@
 use camino::Utf8Path;
-use groma_model::{LineKind, LineNumber, PathCategory};
+use groma_model::{LineKind, PathCategory};
 
-use super::{FileAnalyzer, LineClassification, LineClassificationInput, SourceLines};
+use super::{FileAnalyzer, LineClassification, LineClassificationInput};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FallbackPathAnalyzer;
 
 impl FallbackPathAnalyzer {
     #[must_use]
-    pub fn line_kind(
-        path_category: PathCategory,
-        source: SourceLines<'_>,
-        line_number: LineNumber,
-    ) -> LineKind {
+    pub fn line_kind(path_category: PathCategory) -> LineKind {
         match path_category {
             PathCategory::Test => LineKind::Test,
             PathCategory::Documentation => LineKind::Documentation,
@@ -20,13 +16,7 @@ impl FallbackPathAnalyzer {
             | PathCategory::Ci
             | PathCategory::Example
             | PathCategory::Bench
-            | PathCategory::Tooling => {
-                if source.is_blank(line_number) {
-                    LineKind::CommentOrBlank
-                } else {
-                    LineKind::Production
-                }
-            }
+            | PathCategory::Tooling => LineKind::Production,
         }
     }
 }
@@ -55,12 +45,10 @@ impl FileAnalyzer for FallbackPathAnalyzer {
             line_counts: LineClassification::count()
                 .deleted_base_lines(deleted_base_lines)
                 .added_head_lines(added_head_lines)
-                .base_line_kind(|line_number| {
-                    Self::line_kind(path_category, base_source, line_number)
-                })
-                .head_line_kind(|line_number| {
-                    Self::line_kind(path_category, head_source, line_number)
-                })
+                .base_source(base_source)
+                .head_source(head_source)
+                .base_line_kind(|_| Self::line_kind(path_category))
+                .head_line_kind(|_| Self::line_kind(path_category))
                 .call(),
             parse_notices: Vec::new(),
         }

@@ -10,11 +10,12 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ### Fixed
 
-- Doc comments, plain comments and blank lines in Rust test code no longer count as test lines, and a comment in a test no longer satisfies `needs-tests`.
+- Doc comments and plain comments in Rust test code no longer count as test lines, and a comment in a test no longer satisfies `needs-tests`.
 - Documentation inside test code fits both `tests-only` and `docs-only`, and gets `tests-only` on its own.
 
 ### Changed
 
+- Blank lines no longer count in the summary table or toward size labels; a line below the table says what is not counted, ignored files included. `publish.count_blank_lines = true` counts them.
 - Analysis artifacts are now schema version 3, so use the same groma version for analyze and publish.
 
 ## [0.5.1] - 2026-12-17

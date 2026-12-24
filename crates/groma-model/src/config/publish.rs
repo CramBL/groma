@@ -15,6 +15,8 @@ pub struct PublishConfig {
     /// Rows the change table shows before the rest is folded into a single row.
     pub max_table_rows: NonZeroUsize,
     pub show_logo: bool,
+    /// Whether blank lines count in the change table, under Other, and toward the size label.
+    pub count_blank_lines: bool,
 }
 
 impl Default for PublishConfig {
@@ -25,6 +27,7 @@ impl Default for PublishConfig {
             max_comment_bytes: DEFAULT_MAX_COMMENT_BYTES,
             max_table_rows: DEFAULT_MAX_TABLE_ROWS,
             show_logo: true,
+            count_blank_lines: false,
         }
     }
 }

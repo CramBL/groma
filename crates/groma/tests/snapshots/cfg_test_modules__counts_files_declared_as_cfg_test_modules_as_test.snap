@@ -52,7 +52,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 1,
               "deleted": 0
             }
@@ -93,7 +97,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 1,
               "deleted": 0
             }
@@ -134,7 +142,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 1,
               "deleted": 0
             }
@@ -175,7 +187,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 1,
               "deleted": 0
             }
@@ -216,7 +232,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 1,
               "deleted": 0
             }
@@ -257,7 +277,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 1,
               "deleted": 0
             }
@@ -275,14 +299,14 @@ exit code: 0
         "description": "Touches widget"
       },
       {
-        "name": "size/S",
-        "color": "77bb00",
-        "description": "26-100 changed lines"
+        "name": "size/XS",
+        "color": "009900",
+        "description": "Up to 25 changed lines"
       }
     ],
     "size": {
-      "counted_lines": 30,
-      "label": "size/S"
+      "counted_lines": 24,
+      "label": "size/XS"
     },
     "findings": []
   },
@@ -297,14 +321,14 @@ exit code: 0
             "description": "Touches widget"
           },
           {
-            "name": "size/S",
-            "color": "77bb00",
-            "description": "26-100 changed lines"
+            "name": "size/XS",
+            "color": "009900",
+            "description": "Up to 25 changed lines"
           }
         ],
         "to_add": [
           "crate:widget",
-          "size/S"
+          "size/XS"
         ],
         "to_remove": [],
         "kept_managed": [],
@@ -314,7 +338,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:widget` | +8 / -0 | +16 / -0 | 0 | +6 / -0 |\n| **Total** | **+8 / -0** | **+16 / -0** | **0** | **+6 / -0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:widget` | +8 / -0 | +16 / -0 | 0 | 0 |\n| **Total** | **+8 / -0** | **+16 / -0** | **0** | **0** |\n\n_Not counted: 6 blank lines_\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

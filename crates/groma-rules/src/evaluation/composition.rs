@@ -3,8 +3,6 @@ use groma_model::{
     PathCategory,
 };
 
-use super::line_totals::changed_lines;
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum FileComposition {
     Neutral,
@@ -96,13 +94,14 @@ fn file_composition(
                 test,
                 documentation,
                 test_documentation,
-                comment_or_blank: _,
+                comment: _,
+                blank: _,
             } = *line_counts;
             match (
-                changed_lines(production),
-                changed_lines(test),
-                changed_lines(documentation),
-                changed_lines(test_documentation),
+                production.changed_lines(),
+                test.changed_lines(),
+                documentation.changed_lines(),
+                test_documentation.changed_lines(),
             ) {
                 (0, 0, 0, 0) => FileComposition::Neutral,
                 (0, 0, 0, _) => FileComposition::TestDocumentation,

@@ -18,7 +18,11 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
       "analyzer": "rust-tree-sitter",
       "kind": "text",
       "line_counts": {
-        "comment_or_blank": {
+        "blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "comment": {
           "added": 0,
           "deleted": 0
         },
@@ -64,8 +68,12 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
       "analyzer": "rust-tree-sitter",
       "kind": "text",
       "line_counts": {
-        "comment_or_blank": {
+        "blank": {
           "added": 1,
+          "deleted": 0
+        },
+        "comment": {
+          "added": 0,
           "deleted": 0
         },
         "documentation": {
@@ -105,7 +113,11 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
       "analyzer": "rust-tree-sitter",
       "kind": "text",
       "line_counts": {
-        "comment_or_blank": {
+        "blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "comment": {
           "added": 0,
           "deleted": 0
         },
@@ -146,7 +158,11 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
       "analyzer": "rust-tree-sitter",
       "kind": "text",
       "line_counts": {
-        "comment_or_blank": {
+        "blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "comment": {
           "added": 0,
           "deleted": 0
         },
@@ -187,7 +203,11 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
       "analyzer": "rust-tree-sitter",
       "kind": "text",
       "line_counts": {
-        "comment_or_blank": {
+        "blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "comment": {
           "added": 0,
           "deleted": 0
         },
@@ -228,8 +248,12 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
       "analyzer": "rust-tree-sitter",
       "kind": "text",
       "line_counts": {
-        "comment_or_blank": {
+        "blank": {
           "added": 1,
+          "deleted": 0
+        },
+        "comment": {
+          "added": 0,
           "deleted": 0
         },
         "documentation": {
@@ -269,8 +293,12 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
       "analyzer": "rust-tree-sitter",
       "kind": "text",
       "line_counts": {
-        "comment_or_blank": {
+        "blank": {
           "added": 1,
+          "deleted": 0
+        },
+        "comment": {
+          "added": 0,
           "deleted": 0
         },
         "documentation": {
@@ -310,7 +338,11 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
       "analyzer": "rust-tree-sitter",
       "kind": "text",
       "line_counts": {
-        "comment_or_blank": {
+        "blank": {
+          "added": 0,
+          "deleted": 0
+        },
+        "comment": {
           "added": 0,
           "deleted": 0
         },
