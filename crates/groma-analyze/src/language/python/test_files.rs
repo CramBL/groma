@@ -6,6 +6,7 @@ use er::{Er, ErContextExt as _, ErResult};
 use groma_model::RevisionId;
 use groma_vcs::{ReadFileAtError, VcsProvider};
 
+use super::project_manifest::PYPROJECT;
 use super::pytest_config::{PYTEST_CONFIG_FILES, PytestConfig};
 use crate::language::ResolveTestOnlyError;
 
@@ -127,7 +128,7 @@ fn is_in_package_or_nested_project(
         .skip(1)
         .take_while(|directory| directory.starts_with(testpath));
     for directory in directories {
-        for marker in ["__init__.py", "pyproject.toml"] {
+        for marker in ["__init__.py", PYPROJECT] {
             let marker = config.directory.join(directory).join(marker);
             if vcs.read_file_at(revision, &marker)?.is_some() {
                 return Ok(true);

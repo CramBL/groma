@@ -46,7 +46,7 @@ impl RevisionRangeAnalyzer {
         let file_diffs = vcs
             .diff_files(&range.merge_base.id, &range.head.id)
             .er(())?;
-        let mut languages = Languages::new(&self.config);
+        let mut languages = Languages::new(&self.config, &self.path_classifier);
         let mut files = Vec::with_capacity(file_diffs.len());
         for file_diff in file_diffs {
             files.push(

@@ -46,6 +46,8 @@ Example summary comment rendered on a pull request:
 
 - **Dual-revision AST parsing:** Both the base and head revisions of modified Rust and Python files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
 - **Python tests:** `conftest.py`, `tests.py`, `test_*.py` and `*_test.py` are test files anywhere. The nearest pytest configuration in `pytest.toml` or `pyproject.toml` adds its `python_files` patterns and the helpers in its `testpaths`. Packages, projects and the uv `module-root` inside `testpaths` stay production, since many projects point it at their own code. `python.detect_tests = false` leaves only `paths.tests`. Docstrings count as documentation.
+- **Python packages:** A project with a named `pyproject.toml` owns the Python files below it and gets a `py:<name>` label. In a uv workspace only the root and the directories `members` matches are packages. Projects among the tests of another Python project, or in directories such as `tests/fixtures`, are test data and belong to whatever encloses them.
+- **Mixed repositories:** Rust files belong to their crate and Python files to their project, so a maturin repository has both a `crate:` and a `py:` label, and a Python QA project inside a Rust repository gets its own. Loose scripts in a repository without a Python project get no label, except below a crate's own directories such as `tests/`.
 - **Crate ownership:** a file belongs to a crate when it sits under the crate's `src/`, `tests/`, `examples/` or `benches/`, is its `Cargo.toml` or build script, or is a target path the crate's manifest declares. Files under a crate's `examples/` or `benches/`, and declared `[[example]]` and `[[bench]]` targets, count as that crate's examples and benches.
 - **Ranked change table:** the summary comment lists one row per crate and one row per file that belongs to no crate, largest change first. Rows beyond `publish.max_table_rows` are folded into a single `N more …` row, and the total always covers every counted file.
 - **Explained labels:** a collapsed section under the table lists what went into the labels: the size with any multipliers, the `needs-tests` threshold, and which blank lines and files were not counted.
@@ -179,6 +181,9 @@ test_attributes = ["proptest", "rstest", "tokio::test", "test_case", "wasm_bindg
 
 [python]
 detect_tests = true             # find test files by pytest's conventions and configuration
+discover_packages = true        # one label per Python project
+package_label_prefix = "py:"
+package_label_color = "3572a5"
 
 [rules.size]
 enabled = true

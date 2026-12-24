@@ -11,6 +11,7 @@ The section for a version is used as the body of its GitHub release, so it has t
 ### Added
 
 - Python support: docstrings, comments and code are told apart, and test files are found by pytest's naming conventions and configuration. Turn the latter off with `python.detect_tests = false`.
+- `py:<name>` labels for Python projects, including uv workspaces and repositories that mix Rust and Python. Turn them off with `python.discover_packages = false`.
 - `uv.lock`, `poetry.lock` and `pylock.toml` are left out of the size by default, like `Cargo.lock`.
 - `rules.size.multipliers` sets how much each kind of line counts toward the size label, for example `{ production = 2, tests = 0.3 }`.
 - A collapsed section in the summary comment explains the size label, its multipliers, the `needs-tests` threshold and what was not counted.
