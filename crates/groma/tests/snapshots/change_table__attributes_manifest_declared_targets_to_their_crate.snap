@@ -52,7 +52,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 0,
               "deleted": 0
             }
@@ -93,7 +97,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 0,
               "deleted": 0
             }
@@ -129,7 +137,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 0,
               "deleted": 0
             }

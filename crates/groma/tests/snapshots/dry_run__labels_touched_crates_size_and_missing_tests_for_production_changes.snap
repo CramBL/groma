@@ -52,7 +52,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 1,
               "deleted": 0
             }
@@ -93,7 +97,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 0,
               "deleted": 0
             }
@@ -134,7 +142,11 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
-            "comment_or_blank": {
+            "comment": {
+              "added": 0,
+              "deleted": 0
+            },
+            "blank": {
               "added": 0,
               "deleted": 0
             }
@@ -168,7 +180,7 @@ exit code: 0
       }
     ],
     "size": {
-      "counted_lines": 8,
+      "counted_lines": 7,
       "label": "size/XS"
     },
     "findings": [
@@ -231,7 +243,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n> [!WARNING]\n> **Missing tests:** `+6 / -1` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:alpha` | +3 / -0 | 0 | 0 | +1 / -0 |\n| `crate:beta` | +3 / -1 | 0 | 0 | 0 |\n| **Total** | **+6 / -1** | **0** | **0** | **+1 / -0** |\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n> [!WARNING]\n> **Missing tests:** `+6 / -1` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:beta` | +3 / -1 | 0 | 0 | 0 |\n| `crate:alpha` | +3 / -0 | 0 | 0 | 0 |\n| **Total** | **+6 / -1** | **0** | **0** | **0** |\n\n_Not counted: 1 blank line_\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

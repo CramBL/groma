@@ -1,6 +1,5 @@
 ---
 source: crates/groma/tests/publish.rs
-assertion_line: 102
 expression: output
 ---
 exit code: 0
@@ -15,7 +14,7 @@ Dialect: github
 [Analysis Summary]
 Files changed: 1
 Areas touched: crate:widget
-Lines changed: +2 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments/blank
+Lines changed: +2 / -0 prod | +0 / -0 tests | +0 / -0 docs | +0 / -0 comments | +0 / -0 blank
 Effective size: 2 changed lines -> size/XS
 
 [Planned Label Actions]

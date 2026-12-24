@@ -6,8 +6,12 @@ expression: "repository.groma([\"dry-run\", \"--format\",\n\"json\"]).json_prett
   "analyzer": "rust-tree-sitter",
   "kind": "text",
   "line_counts": {
-    "comment_or_blank": {
+    "blank": {
       "added": 1,
+      "deleted": 0
+    },
+    "comment": {
+      "added": 0,
       "deleted": 0
     },
     "documentation": {

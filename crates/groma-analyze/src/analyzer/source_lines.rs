@@ -1,5 +1,3 @@
-use groma_model::LineNumber;
-
 #[derive(Clone, Copy, Debug)]
 pub struct SourceLines<'source> {
     source: &'source [u8],
@@ -16,15 +14,11 @@ impl<'source> SourceLines<'source> {
         self.source
     }
 
-    #[must_use]
-    pub fn line(&self, LineNumber(line_number): LineNumber) -> Option<&'source [u8]> {
-        let index = usize::try_from(line_number.get() - 1).ok()?;
-        self.source.split(|byte| *byte == b'\n').nth(index)
-    }
-
-    #[must_use]
-    pub fn is_blank(&self, line_number: LineNumber) -> bool {
-        self.line(line_number)
-            .is_none_or(|line| line.iter().all(u8::is_ascii_whitespace))
+    /// Whether each line, in order, is empty or only holds whitespace.
+    pub(super) fn blank_lines(&self) -> Vec<bool> {
+        self.source
+            .split(|byte| *byte == b'\n')
+            .map(|line| line.iter().all(u8::is_ascii_whitespace))
+            .collect()
     }
 }

@@ -2,8 +2,9 @@ use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
 
 use groma_model::{
-    AnalyzedContent, Area, BodyMarker, CalloutSyntax, ChangeLineCounts, FileAnalysis, Finding,
-    LabelName, LabelPrefix, ParseNotice, RenderCapabilities, RevisionSide, Severity,
+    AnalysisReport, AnalyzedContent, Area, BodyMarker, CalloutSyntax, ChangeLineCounts,
+    FileAnalysis, Finding, LabelName, LabelPrefix, LineDelta, ParseNotice, RenderCapabilities,
+    RevisionSide, Severity,
 };
 
 use super::formatting::{code_span, either_or, line_delta};
@@ -122,11 +123,13 @@ impl RowName {
 ///
 /// Only `max_rows` rows are listed; whatever is left is folded into a single row, so the table
 /// stays readable on a pull request that touches dozens of files. The total always covers every
-/// counted file, including the folded ones.
+/// counted file, including the folded ones. A row is left out when only blank lines changed in it
+/// and they do not count.
 pub(super) fn change_table(
     files: &[FileAnalysis],
     crate_label_prefix: &LabelPrefix,
     max_rows: NonZeroUsize,
+    count_blank_lines: bool,
 ) -> Option<String> {
     let mut rows: BTreeMap<RowName, ChangeLineCounts> = BTreeMap::new();
     let mut total = ChangeLineCounts::default();
@@ -154,6 +157,9 @@ pub(super) fn change_table(
             *row = *row + line_counts;
         }
     }
+    rows.retain(|_, counts| {
+        counts.changed_lines(count_blank_lines) > 0 || counts.blank == LineDelta::default()
+    });
     if rows.is_empty() {
         return None;
     }
@@ -161,8 +167,8 @@ pub(super) fn change_table(
     let mut rows: Vec<(RowName, ChangeLineCounts)> = rows.into_iter().collect();
     rows.sort_by(|(left_name, left_counts), (right_name, right_counts)| {
         right_counts
-            .changed_lines()
-            .cmp(&left_counts.changed_lines())
+            .changed_lines(count_blank_lines)
+            .cmp(&left_counts.changed_lines(count_blank_lines))
             .then_with(|| left_name.cmp(right_name))
     });
     let (shown, folded) = rows.split_at(rows.len().min(max_rows.get()));
@@ -173,7 +179,7 @@ pub(super) fn change_table(
             line_delta(counts.production),
             line_delta(counts.test),
             line_delta(counts.documentation),
-            line_delta(counts.other())
+            line_delta(counts.other(count_blank_lines))
         )
     };
     let mut lines = vec![
@@ -198,7 +204,7 @@ pub(super) fn change_table(
         line_delta(total.production),
         line_delta(total.test),
         line_delta(total.documentation),
-        line_delta(total.other())
+        line_delta(total.other(count_blank_lines))
     ));
     Some(lines.join("\n"))
 }
@@ -228,14 +234,23 @@ fn more(count: usize, noun: &str) -> String {
     }
 }
 
-pub(super) fn excluded_from_size(files: &[FileAnalysis]) -> Option<String> {
-    let excluded: Vec<String> = files
+/// What the change table and the size label leave out, for example
+/// ``_Not counted: 2 blank lines, `Cargo.lock`_``.
+pub(super) fn not_counted(report: &AnalysisReport, count_blank_lines: bool) -> Option<String> {
+    let blank_lines = report.line_totals_counted_for_size().blank.changed_lines();
+    let blank_lines = match blank_lines {
+        _ if count_blank_lines => None,
+        0 => None,
+        1 => Some("1 blank line".to_owned()),
+        count => Some(format!("{count} blank lines")),
+    };
+    let excluded_files = report
+        .files
         .iter()
         .filter(|file| file.excluded_from_size)
-        .map(|file| code_span(file.change.current_path().as_str()))
-        .collect();
-    (!excluded.is_empty())
-        .then(|| format!("_Excluded from size calculation: {}_", excluded.join(", ")))
+        .map(|file| code_span(file.change.current_path().as_str()));
+    let not_counted: Vec<String> = blank_lines.into_iter().chain(excluded_files).collect();
+    (!not_counted.is_empty()).then(|| format!("_Not counted: {}_", not_counted.join(", ")))
 }
 
 pub(super) fn parse_notices(

@@ -181,7 +181,8 @@ fn analysis_summary(
         tooling,
         examples,
         benches,
-        comment_or_blank,
+        comment,
+        blank,
     } = report.line_totals_counted_for_size();
     let shown_when_changed = [
         ("ci", ci),
@@ -198,7 +199,7 @@ fn analysis_summary(
     ]
     .into_iter()
     .chain(shown_when_changed)
-    .chain([("comments/blank", comment_or_blank)])
+    .chain([("comments", comment), ("blank", blank)])
     .map(|(name, delta)| format!("{} {name}", signed(delta)))
     .collect();
     let effective_size = match size {
@@ -401,6 +402,7 @@ fn comment_action(
         max_comment_bytes,
         max_table_rows: _,
         show_logo: _,
+        count_blank_lines: _,
     }: &PublishConfig,
 ) -> Vec<String> {
     let action = match action {

@@ -84,7 +84,7 @@ fn separates_comments_from_code_in_test_files(#[values(TEST_PATH, TEST_MODULE)] 
 
     assert_eq!(
         lines_changed(&repository),
-        "Lines changed: +0 / -0 prod | +1 / -0 tests | +1 / -0 docs | +2 / -0 comments/blank"
+        "Lines changed: +0 / -0 prod | +1 / -0 tests | +1 / -0 docs | +1 / -0 comments | +1 / -0 blank"
     );
 }
 
@@ -114,7 +114,7 @@ fn separates_comments_from_code_in_inline_test_modules() {
 
     assert_eq!(
         lines_changed(&repository),
-        "Lines changed: +0 / -0 prod | +1 / -0 tests | +1 / -0 docs | +2 / -0 comments/blank"
+        "Lines changed: +0 / -0 prod | +1 / -0 tests | +1 / -0 docs | +1 / -0 comments | +1 / -0 blank"
     );
     assert!(has_label(&repository, "tests-only"));
 }

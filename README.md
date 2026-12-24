@@ -16,7 +16,7 @@
 
 A CLI tool that analyzes Rust pull request diffs using tree-sitter and maintains PR labels and a single summary comment on GitHub.
 
-`groma` reads the diff directly from git, classifies every added and deleted line of Rust code into production, test, documentation, or comment/blank lines, and derives:
+`groma` reads the diff directly from git, classifies every added and deleted line of Rust code into production, test, documentation, comment or blank lines, and derives:
 
 - **Labels:** touched workspace crates (`crate:<name>`, for the files a crate builds or tests), size tiers (`size/XS`–`size/XXL`), single-category labels (`docs-only`, `tests-only`, `ci-only`, `tooling-only`), and `needs-tests` when production code changes without test changes.
 - **Summary comment:** a single comment updated in place on each push.
@@ -29,18 +29,18 @@ Example summary comment rendered on a pull request:
 >
 > |                     |        Prod | Tests |        Docs |       Other |
 > | ------------------- | ----------: | ----: | ----------: | ----------: |
-> | `crate:chunk-cache` |     +4 / -0 |     0 |     +1 / -0 |     +2 / -0 |
-> | `docs/guide.md`     |           0 |     0 |     +2 / -0 |           0 |
-> | **Total**           | **+4 / -0** | **0** | **+3 / -0** | **+2 / -0** |
+> | `crate:chunk-cache` |     +4 / -0 |     0 |     +1 / -0 |     +1 / -0 |
+> | `docs/guide.md`     |           0 |     0 |     +1 / -0 |           0 |
+> | **Total**           | **+4 / -0** | **0** | **+2 / -0** | **+1 / -0** |
 >
-> _Excluded from size calculation: `Cargo.lock`_
+> _Not counted: 2 blank lines, `Cargo.lock`_
 
 ## Design
 
 - **Dual-revision AST parsing:** Both the base and head revisions of modified Rust files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
 - **Crate ownership:** a file belongs to a crate when it sits under the crate's `src/`, `tests/`, `examples/` or `benches/`, is its `Cargo.toml` or build script, or is a target path the crate's manifest declares. Files under a crate's `examples/` or `benches/`, and declared `[[example]]` and `[[bench]]` targets, count as that crate's examples and benches.
 - **Ranked change table:** the summary comment lists one row per crate and one row per file that belongs to no crate, largest change first. Rows beyond `publish.max_table_rows` are folded into a single `N more …` row, and the total always covers every counted file.
-- **Every changed line counts:** the size tier counts production, test, documentation, comment/blank, CI, tooling, example and bench lines alike; only binary files and paths matching `paths.ignore_for_size` stay out. CI, tooling, example and bench lines are shown under Other rather than as production, and never trigger `needs-tests`.
+- **Every line with content counts:** the size tier counts production, test, documentation, comment, CI, tooling, example and bench lines alike; only blank lines, binary files and paths matching `paths.ignore_for_size` stay out. Blank lines are noted below the table instead; `publish.count_blank_lines = true` counts them, under Other. CI, tooling, example and bench lines are shown under Other rather than as production, and never trigger `needs-tests`.
 - **Repository tooling:** files matching `paths.tooling` (the root `scripts/` directory by default) are neither production nor tests. They never trigger `needs-tests`, and a pull request that only changes them gets `tooling-only`. Add your own conventions, such as `tools/**` or `xtask/**`; a tooling file inside a crate still counts toward that crate.
 - **Fork-safe two-phase execution:** Analysis runs with read-only permissions and emits only measured facts (`groma-analysis.json`). Publishing runs from the default branch with write permissions, verifies the commit SHA against GitHub, and recomputes labels and comment text from the trusted config.
 - **Stacked PR support:** Each PR in a stack is diffed against its parent branch rather than the default branch. Stale analysis runs from an older base or commit are skipped during publish.
@@ -86,8 +86,8 @@ Dialect: github
 [Analysis Summary]
 Files changed: 3 (1 excluded from size: Cargo.lock)
 Areas touched: crate:chunk-cache
-Lines changed: +4 / -0 prod | +0 / -0 tests | +3 / -0 docs | +0 / -0 ci | +2 / -0 comments/blank
-Effective size: 9 changed lines -> size/XS
+Lines changed: +4 / -0 prod | +0 / -0 tests | +2 / -0 docs | +0 / -0 ci | +1 / -0 comments | +2 / -0 blank
+Effective size: 7 changed lines -> size/XS
 
 [Planned Label Actions]
   ~ CREATE     crate:chunk-cache    (#1d76db - "Touches chunk-cache")
@@ -104,7 +104,7 @@ Effective size: 9 changed lines -> size/XS
     (threshold: >3). Add tests or apply `no-tests-needed` / `[skip-tests]`.
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 519 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 515 / 60,000 bytes)
 ```
 
 </details>
@@ -141,7 +141,7 @@ Common options and environment variables:
 
 Only keys that differ from defaults need to be specified in `.groma.toml`.
 
-- Size labels count every changed line: production, test, documentation, comment/blank, CI, tooling, examples and benches. Binary files and paths matching `paths.ignore_for_size` are excluded.
+- Size labels count every changed line: production, test, documentation, comments, CI, tooling, examples and benches. Blank lines (unless `publish.count_blank_lines` is set), binary files and paths matching `paths.ignore_for_size` are excluded.
 - Unknown keys and invalid values are rejected during config parsing, with line and column diagnostics where applicable.
 
 <details>
@@ -199,6 +199,7 @@ create_missing_labels = true
 max_comment_bytes = 60000
 max_table_rows = 10
 show_logo = true
+count_blank_lines = false       # true counts them under Other and toward the size label
 ```
 
 </details>

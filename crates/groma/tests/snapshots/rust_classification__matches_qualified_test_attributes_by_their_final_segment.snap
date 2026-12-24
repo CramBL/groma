@@ -18,8 +18,12 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
       "analyzer": "rust-tree-sitter",
       "kind": "text",
       "line_counts": {
-        "comment_or_blank": {
+        "blank": {
           "added": 6,
+          "deleted": 0
+        },
+        "comment": {
+          "added": 0,
           "deleted": 0
         },
         "documentation": {

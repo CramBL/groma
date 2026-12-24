@@ -1,5 +1,5 @@
-use std::fs;
 use std::path::PathBuf;
+use std::{fs, io};
 
 use er::{Er, ErContextExt as _, ErResult, ErTest};
 use groma_test_util::{
@@ -319,10 +319,18 @@ fn rewrite_artifact_schema_version(
     fs::write(&path, artifact.to_string()).er(error_context("write artifact"))
 }
 
+/// Renames the comment counts to the field that artifacts before schema version 3 have.
+fn use_combined_comment_and_blank_counts(pull_request: &AnalyzedPullRequest) -> io::Result<()> {
+    let path = pull_request.repository.path().join("groma-analysis.json");
+    let artifact = fs::read_to_string(&path)?.replace("\"comment\":", "\"comment_or_blank\":");
+    fs::write(&path, artifact)
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn publishes_artifacts_from_an_older_analyze() -> ErTest {
     let pull_request = analyzed_stacked_pull_request();
     rewrite_artifact_schema_version(&pull_request, 1)?;
+    use_combined_comment_and_blank_counts(&pull_request)?;
 
     let github = github_with_stacked_pull_request(&pull_request.head, "feature-a", vec![]).await;
     github.repository_labels(&[]).await;

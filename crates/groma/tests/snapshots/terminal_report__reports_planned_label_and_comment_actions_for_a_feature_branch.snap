@@ -1,6 +1,5 @@
 ---
 source: crates/groma/tests/terminal_report.rs
-assertion_line: 61
 expression: "repository.groma([\"dry-run\", \"--existing-label\", \"size/L\", \"--existing-label\",\n\"bug\",])"
 ---
 exit code: 0
@@ -14,8 +13,8 @@ Dialect: github
 [Analysis Summary]
 Files changed: 3 (1 excluded from size: Cargo.lock)
 Areas touched: crate:chunk-cache
-Lines changed: +4 / -0 prod | +0 / -0 tests | +3 / -0 docs | +2 / -0 comments/blank
-Effective size: 9 changed lines -> size/XS
+Lines changed: +4 / -0 prod | +0 / -0 tests | +2 / -0 docs | +1 / -0 comments | +2 / -0 blank
+Effective size: 7 changed lines -> size/XS
 
 [Planned Label Actions]
   ~ CREATE     crate:chunk-cache    (#1d76db - "Touches chunk-cache")
@@ -32,7 +31,7 @@ Effective size: 9 changed lines -> size/XS
     (threshold: >3). Add tests or apply `no-tests-needed` / `[skip-tests]`.
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 653 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 649 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- groma:summary -->
@@ -43,11 +42,11 @@ Effective size: 9 changed lines -> size/XS
 
 | | Prod | Tests | Docs | Other |
 |---|---:|---:|---:|---:|
-| `crate:chunk-cache` | +4 / -0 | 0 | +1 / -0 | +2 / -0 |
-| `docs/guide.md` | 0 | 0 | +2 / -0 | 0 |
-| **Total** | **+4 / -0** | **0** | **+3 / -0** | **+2 / -0** |
+| `crate:chunk-cache` | +4 / -0 | 0 | +1 / -0 | +1 / -0 |
+| `docs/guide.md` | 0 | 0 | +1 / -0 | 0 |
+| **Total** | **+4 / -0** | **0** | **+2 / -0** | **+1 / -0** |
 
-_Excluded from size calculation: `Cargo.lock`_
+_Not counted: 2 blank lines, `Cargo.lock`_
 
 <a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>
 --- End Comment Preview ---

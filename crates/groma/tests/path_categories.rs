@@ -151,7 +151,7 @@ fn reports_tooling_lines_outside_production() -> ErTest {
         .file("scripts/release.sh", script(2))
         .commit("add release script");
 
-    insta::assert_snapshot!(lines_changed(&repository)?, @"Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +3 / -0 tooling | +0 / -0 comments/blank");
+    insta::assert_snapshot!(lines_changed(&repository)?, @"Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +3 / -0 tooling | +0 / -0 comments | +0 / -0 blank");
     Ok(())
 }
 
@@ -249,7 +249,7 @@ fn reports_example_and_bench_lines_outside_production() -> ErTest {
         .file("crates/alpha/benches/throughput.rs", rust_lines(3))
         .commit("add an example and a bench");
 
-    insta::assert_snapshot!(lines_changed(&repository)?, @"Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +2 / -0 examples | +3 / -0 benches | +0 / -0 comments/blank");
+    insta::assert_snapshot!(lines_changed(&repository)?, @"Lines changed: +0 / -0 prod | +0 / -0 tests | +0 / -0 docs | +2 / -0 examples | +3 / -0 benches | +0 / -0 comments | +0 / -0 blank");
     Ok(())
 }
 

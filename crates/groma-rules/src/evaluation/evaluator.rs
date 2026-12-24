@@ -23,7 +23,7 @@ pub fn evaluate(
                 composition,
                 missing_tests,
             },
-        publish: _,
+        publish,
     }: &Config,
     review_metadata: &ReviewMetadata,
 ) -> ErResult<EvaluationPlan, EvaluateError> {
@@ -32,11 +32,13 @@ pub fn evaluate(
         range: _,
         files,
     } = report;
-    let line_totals = report.line_totals_counted_for_size();
+    let counted_lines = report
+        .line_totals_counted_for_size()
+        .changed_lines(publish.count_blank_lines);
     let mut desired_labels = area_labels(workspace, files).er(())?;
     let mut findings = Vec::new();
 
-    let size = assess_size(size, line_totals).map(|(size_assessment, size_label)| {
+    let size = assess_size(size, counted_lines).map(|(size_assessment, size_label)| {
         desired_labels.push(size_label);
         size_assessment
     });

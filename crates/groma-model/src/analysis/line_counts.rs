@@ -9,7 +9,8 @@ pub enum LineKind {
     Test,
     Documentation,
     TestDocumentation,
-    CommentOrBlank,
+    Comment,
+    Blank,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,7 +27,19 @@ pub struct LineCounts {
     /// Documentation inside test code, which reports show together with other documentation.
     #[serde(default)]
     pub test_documentation: LineDelta,
-    pub comment_or_blank: LineDelta,
+    /// Artifacts before schema version 3 count blank lines here too.
+    #[serde(alias = "comment_or_blank")]
+    pub comment: LineDelta,
+    #[serde(default)]
+    pub blank: LineDelta,
+}
+
+impl LineDelta {
+    #[must_use]
+    pub fn changed_lines(self) -> u32 {
+        let Self { added, deleted } = self;
+        added.saturating_add(deleted)
+    }
 }
 
 impl Add for LineDelta {
@@ -54,21 +67,24 @@ impl Add for LineCounts {
             test,
             documentation,
             test_documentation,
-            comment_or_blank,
+            comment,
+            blank,
         } = self;
         let Self {
             production: other_production,
             test: other_test,
             documentation: other_documentation,
             test_documentation: other_test_documentation,
-            comment_or_blank: other_comment_or_blank,
+            comment: other_comment,
+            blank: other_blank,
         } = other;
         Self {
             production: production + other_production,
             test: test + other_test,
             documentation: documentation + other_documentation,
             test_documentation: test_documentation + other_test_documentation,
-            comment_or_blank: comment_or_blank + other_comment_or_blank,
+            comment: comment + other_comment,
+            blank: blank + other_blank,
         }
     }
 }

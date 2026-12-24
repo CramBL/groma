@@ -1,19 +1,15 @@
-use groma_model::{
-    BoundedSizeThreshold, ChangeLineCounts, LabelDefinition, SizeAssessment, SizeRule,
-};
+use groma_model::{BoundedSizeThreshold, LabelDefinition, SizeAssessment, SizeRule};
 
 pub(super) fn assess_size(
     SizeRule {
         enabled,
         thresholds,
     }: &SizeRule,
-    line_totals: ChangeLineCounts,
+    counted_lines: u32,
 ) -> Option<(SizeAssessment, LabelDefinition)> {
     if !enabled {
         return None;
     }
-    // Every changed line counts, whatever it is: code, documentation, comments and CI alike.
-    let counted_lines = line_totals.changed_lines();
     let label = thresholds
         .bounded()
         .iter()

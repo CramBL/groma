@@ -24,7 +24,7 @@ impl ClassifiedSource {
         usize::try_from(line_number.get() - 1)
             .ok()
             .and_then(|row| self.line_kinds.get(row).copied())
-            .unwrap_or(LineKind::CommentOrBlank)
+            .unwrap_or(LineKind::Comment)
     }
 
     pub(super) fn first_syntax_error_near(
@@ -89,7 +89,7 @@ pub(super) fn classify_rust_source(
                 (true, true, false) => LineKind::TestDocumentation,
                 (false, true, _) => LineKind::Documentation,
                 (false, false, true) => LineKind::Production,
-                (_, false, false) => LineKind::CommentOrBlank,
+                (_, false, false) => LineKind::Comment,
             },
         )
         .collect();

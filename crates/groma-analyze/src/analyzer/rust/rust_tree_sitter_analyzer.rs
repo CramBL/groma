@@ -107,10 +107,9 @@ impl FileAnalyzer for RustTreeSitterAnalyzer {
         );
         let line_kind = |path_category: PathCategory,
                          classified: Option<&ClassifiedSource>,
-                         source: SourceLines<'_>,
                          line_number: LineNumber| {
             classified.map_or_else(
-                || FallbackPathAnalyzer::line_kind(path_category, source, line_number),
+                || FallbackPathAnalyzer::line_kind(path_category),
                 |classified| match (path_category, classified.line_kind(line_number)) {
                     (PathCategory::Test, LineKind::Production) => LineKind::Test,
                     (PathCategory::Test, LineKind::Documentation) => LineKind::TestDocumentation,
@@ -122,12 +121,10 @@ impl FileAnalyzer for RustTreeSitterAnalyzer {
             line_counts: LineClassification::count()
                 .deleted_base_lines(deleted_base_lines)
                 .added_head_lines(added_head_lines)
-                .base_line_kind(|line_number| {
-                    line_kind(base_category, base.as_ref(), base_source, line_number)
-                })
-                .head_line_kind(|line_number| {
-                    line_kind(head_category, head.as_ref(), head_source, line_number)
-                })
+                .base_source(base_source)
+                .head_source(head_source)
+                .base_line_kind(|line_number| line_kind(base_category, base.as_ref(), line_number))
+                .head_line_kind(|line_number| line_kind(head_category, head.as_ref(), line_number))
                 .call(),
             parse_notices,
         }
