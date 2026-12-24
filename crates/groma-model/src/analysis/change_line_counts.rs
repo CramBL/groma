@@ -26,11 +26,12 @@ impl ChangeLineCounts {
             production,
             test,
             documentation,
+            test_documentation,
             comment_or_blank,
         } = line_counts;
         let mut counts = Self {
             test,
-            documentation,
+            documentation: documentation + test_documentation,
             comment_or_blank,
             ..Self::default()
         };

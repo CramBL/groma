@@ -25,6 +25,7 @@ pub(super) fn missing_tests_finding(
         production,
         test,
         documentation: _,
+        test_documentation: _,
         comment_or_blank: _,
     } = line_totals_for_missing_tests(files);
     let opted_out = labels.iter().any(|label| opt_out_labels.contains(label))
@@ -78,6 +79,7 @@ fn line_totals_for_missing_tests(files: &[FileAnalysis]) -> LineCounts {
                     production,
                     test,
                     documentation,
+                    test_documentation,
                     comment_or_blank,
                 } = line_counts;
                 let production = match path_category {
@@ -94,6 +96,7 @@ fn line_totals_for_missing_tests(files: &[FileAnalysis]) -> LineCounts {
                         production,
                         test,
                         documentation,
+                        test_documentation,
                         comment_or_blank,
                     }
             },

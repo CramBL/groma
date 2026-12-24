@@ -1,5 +1,7 @@
 use camino::Utf8Path;
-use groma_model::{AttributePath, LineNumber, ParseNotice, PathCategory, RevisionSide, RustConfig};
+use groma_model::{
+    AttributePath, LineKind, LineNumber, ParseNotice, PathCategory, RevisionSide, RustConfig,
+};
 
 use super::source_classification::{ClassifiedSource, classify_rust_source};
 use crate::{
@@ -28,12 +30,7 @@ impl RustTreeSitterAnalyzer {
         changed_lines: &[LineNumber],
         parse_notices: &mut Vec<ParseNotice>,
     ) -> Option<ClassifiedSource> {
-        if changed_lines.is_empty()
-            || matches!(
-                path_category,
-                PathCategory::Test | PathCategory::Documentation
-            )
-        {
+        if changed_lines.is_empty() || path_category == PathCategory::Documentation {
             return None;
         }
         let classified = match classify_rust_source(source.as_bytes(), &self.test_attributes) {
@@ -114,7 +111,11 @@ impl FileAnalyzer for RustTreeSitterAnalyzer {
                          line_number: LineNumber| {
             classified.map_or_else(
                 || FallbackPathAnalyzer::line_kind(path_category, source, line_number),
-                |classified| classified.line_kind(line_number),
+                |classified| match (path_category, classified.line_kind(line_number)) {
+                    (PathCategory::Test, LineKind::Production) => LineKind::Test,
+                    (PathCategory::Test, LineKind::Documentation) => LineKind::TestDocumentation,
+                    (_, line_kind) => line_kind,
+                },
             )
         };
         LineClassification {

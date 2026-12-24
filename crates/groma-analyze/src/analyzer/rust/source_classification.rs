@@ -85,10 +85,11 @@ pub(super) fn classify_rust_source(
                  documentation,
                  test,
              }| match (test, documentation, code) {
-                (true, _, _) => LineKind::Test,
+                (true, _, true) => LineKind::Test,
+                (true, true, false) => LineKind::TestDocumentation,
                 (false, true, _) => LineKind::Documentation,
                 (false, false, true) => LineKind::Production,
-                (false, false, false) => LineKind::CommentOrBlank,
+                (_, false, false) => LineKind::CommentOrBlank,
             },
         )
         .collect();

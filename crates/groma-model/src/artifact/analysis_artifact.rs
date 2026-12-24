@@ -16,6 +16,8 @@ pub enum ArtifactSchemaVersion {
     V1,
     /// Adds the `tooling` path category.
     V2,
+    /// Counts documentation inside test code separately.
+    V3,
 }
 
 #[derive(Er)]
@@ -31,9 +33,10 @@ impl TryFrom<u32> for ArtifactSchemaVersion {
         match schema_version {
             1 => Ok(Self::V1),
             2 => Ok(Self::V2),
+            3 => Ok(Self::V3),
             _ => Err(UnsupportedArtifactSchemaVersionError::new(
                 schema_version,
-                &[1, 2],
+                &[1, 2, 3],
             )),
         }
     }
@@ -44,6 +47,7 @@ impl From<ArtifactSchemaVersion> for u32 {
         match schema_version {
             ArtifactSchemaVersion::V1 => 1,
             ArtifactSchemaVersion::V2 => 2,
+            ArtifactSchemaVersion::V3 => 3,
         }
     }
 }

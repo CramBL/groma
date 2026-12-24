@@ -8,6 +8,15 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+### Fixed
+
+- Doc comments, plain comments and blank lines in Rust test code no longer count as test lines, and a comment in a test no longer satisfies `needs-tests`.
+- Documentation inside test code fits both `tests-only` and `docs-only`, and gets `tests-only` on its own.
+
+### Changed
+
+- Analysis artifacts are now schema version 3, so use the same groma version for analyze and publish.
+
 ## [0.5.1] - 2026-12-17
 
 ### Fixed

@@ -33,6 +33,10 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
         "test": {
           "added": 18,
           "deleted": 0
+        },
+        "test_documentation": {
+          "added": 0,
+          "deleted": 0
         }
       },
       "parse_notices": []

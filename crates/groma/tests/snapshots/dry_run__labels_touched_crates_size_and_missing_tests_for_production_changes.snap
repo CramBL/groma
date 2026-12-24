@@ -48,6 +48,10 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
+            "test_documentation": {
+              "added": 0,
+              "deleted": 0
+            },
             "comment_or_blank": {
               "added": 1,
               "deleted": 0
@@ -85,6 +89,10 @@ exit code: 0
               "added": 0,
               "deleted": 0
             },
+            "test_documentation": {
+              "added": 0,
+              "deleted": 0
+            },
             "comment_or_blank": {
               "added": 0,
               "deleted": 0
@@ -119,6 +127,10 @@ exit code: 0
               "deleted": 0
             },
             "documentation": {
+              "added": 0,
+              "deleted": 0
+            },
+            "test_documentation": {
               "added": 0,
               "deleted": 0
             },
