@@ -1,0 +1,63 @@
+use camino::Utf8Path;
+use er::ErResult;
+use groma_model::{Config, RevisionId};
+use groma_vcs::VcsProvider;
+
+use super::rust::RustLanguage;
+use super::{Language, PackageFile, ResolvePackageError, ResolveTestOnlyError};
+
+/// Every language groma supports.
+#[derive(Debug)]
+pub(crate) struct Languages {
+    languages: Vec<Box<dyn Language>>,
+}
+
+impl Languages {
+    pub(crate) fn new(config: &Config) -> Self {
+        Self {
+            languages: vec![Box::new(RustLanguage::new(config))],
+        }
+    }
+
+    pub(crate) fn find_language_by_source_path(&self, path: &Utf8Path) -> Option<&dyn Language> {
+        self.languages
+            .iter()
+            .map(AsRef::as_ref)
+            .find(|language| language.is_source_file(path))
+    }
+
+    pub(crate) fn is_test_only(
+        &mut self,
+        vcs: &dyn VcsProvider,
+        revision: &RevisionId,
+        path: &Utf8Path,
+    ) -> ErResult<bool, ResolveTestOnlyError> {
+        self.languages
+            .iter_mut()
+            .find(|language| language.is_source_file(path))
+            .map_or(Ok(false), |language| {
+                language.is_test_only(vcs, revision, path)
+            })
+    }
+
+    /// The package that owns `path`. A source file belongs to a package of its own language when
+    /// there is one, so a directory can hold a package in each of several languages.
+    pub(crate) fn resolve_owning_package(
+        &mut self,
+        vcs: &dyn VcsProvider,
+        revision: &RevisionId,
+        path: &Utf8Path,
+    ) -> ErResult<Option<PackageFile>, ResolvePackageError> {
+        let (own, others): (Vec<_>, Vec<_>) = self
+            .languages
+            .iter_mut()
+            .partition(|language| language.is_source_file(path));
+        for language in own.into_iter().chain(others) {
+            let package_file = language.resolve_owning_package(vcs, revision, path)?;
+            if package_file.is_some() {
+                return Ok(package_file);
+            }
+        }
+        Ok(None)
+    }
+}

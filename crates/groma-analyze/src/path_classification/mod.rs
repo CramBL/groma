@@ -1,3 +1,3 @@
 mod path_classifier;
 
-pub use path_classifier::{CompilePathPatternsError, PathClassifier};
+pub(crate) use path_classifier::PathClassifier;

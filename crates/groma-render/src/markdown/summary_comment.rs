@@ -1,6 +1,5 @@
 use groma_model::{
     AnalysisReport, Config, EvaluationPlan, PublishConfig, RenderCapabilities, ReviewMetadata,
-    WorkspaceConfig,
 };
 
 use super::sections;
@@ -39,12 +38,7 @@ pub fn render_summary_comment(
     } = review_metadata;
     let Config {
         schema_version: _,
-        workspace:
-            WorkspaceConfig {
-                auto_discover_cargo: _,
-                crate_label_prefix,
-                crate_label_color: _,
-            },
+        workspace: _,
         paths: _,
         rust: _,
         rules,
@@ -71,13 +65,8 @@ pub fn render_summary_comment(
         })
         .collect();
     sections.extend(
-        sections::change_table(
-            files,
-            crate_label_prefix,
-            *max_table_rows,
-            *count_blank_lines,
-        )
-        .map(|table| (Importance::Supporting, table)),
+        sections::change_table(files, config, *max_table_rows, *count_blank_lines)
+            .map(|table| (Importance::Supporting, table)),
     );
     sections.extend(
         sections::counting_explanation(report, evaluation, rules, *count_blank_lines, capabilities)

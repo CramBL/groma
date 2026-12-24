@@ -1,5 +1,5 @@
-mod crate_labels;
 mod evaluation;
+mod package_labels;
 mod publication;
 
 pub use evaluation::{EvaluateError, evaluate};

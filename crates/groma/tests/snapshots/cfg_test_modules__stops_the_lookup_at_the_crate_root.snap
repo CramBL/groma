@@ -6,8 +6,9 @@ expression: "repository.groma([\"dry-run\", \"--format\", \"json\"]).json_pretty
   {
     "areas": [
       {
-        "crate_name": "beta",
-        "kind": "crate"
+        "kind": "package",
+        "language": "rust",
+        "name": "beta"
       }
     ],
     "change": {

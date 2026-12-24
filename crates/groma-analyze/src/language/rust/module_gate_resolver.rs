@@ -6,7 +6,8 @@ use er::{Er, ErContextExt as _, ErResult};
 use groma_model::{AttributePath, RevisionId};
 use groma_vcs::{ReadFileAtError, VcsProvider};
 
-use crate::ModuleDeclarations;
+use super::module_declaration::ModuleDeclarations;
+use crate::language::ResolveTestOnlyError;
 
 /// Resolves whether a Rust file is included through a `cfg(test)` `mod` declaration.
 ///
@@ -29,11 +30,6 @@ enum ReadDeclarationsError {
     },
 }
 
-#[derive(Er)]
-pub(super) struct ResolveModuleGateError {
-    path: Utf8PathBuf,
-}
-
 impl ModuleGateResolver {
     pub(super) fn new(test_attributes: Vec<AttributePath>) -> Self {
         Self {
@@ -45,13 +41,10 @@ impl ModuleGateResolver {
 
     pub(super) fn test_only(
         &mut self,
-        vcs: &impl VcsProvider,
+        vcs: &dyn VcsProvider,
         revision: &RevisionId,
-        path: Option<&Utf8Path>,
-    ) -> ErResult<bool, ResolveModuleGateError> {
-        let Some(path) = path else {
-            return Ok(false);
-        };
+        path: &Utf8Path,
+    ) -> ErResult<bool, ResolveTestOnlyError> {
         let (Some(module_name), Some(directory)) = (module_name(path), path.parent()) else {
             return Ok(false);
         };
@@ -73,7 +66,7 @@ impl ModuleGateResolver {
 
     fn declarations_at(
         &mut self,
-        vcs: &impl VcsProvider,
+        vcs: &dyn VcsProvider,
         revision: &RevisionId,
         path: &Utf8Path,
     ) -> ErResult<Option<&ModuleDeclarations>, ReadDeclarationsError> {
@@ -98,7 +91,7 @@ impl ModuleGateResolver {
 
     fn has_manifest(
         &mut self,
-        vcs: &impl VcsProvider,
+        vcs: &dyn VcsProvider,
         revision: &RevisionId,
         directory: &Utf8Path,
     ) -> ErResult<bool, ReadFileAtError> {

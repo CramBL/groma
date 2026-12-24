@@ -1,3 +1,4 @@
+mod package_labels;
 mod paths;
 mod publish;
 mod root;
@@ -6,6 +7,7 @@ mod rust;
 mod schema_version;
 mod workspace;
 
+pub use package_labels::PackageLabels;
 pub use paths::{GlobPattern, InvalidGlobPatternError, PathPatterns};
 pub use publish::{CommentMarker, InvalidCommentMarkerError, PublishConfig};
 pub use root::{Config, DuplicateManagedLabelError, ParseConfigError};

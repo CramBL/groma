@@ -1595,7 +1595,6 @@ dependencies = [
 name = "groma-analyze"
 version = "0.5.1"
 dependencies = [
- "bon",
  "camino",
  "er",
  "globset",

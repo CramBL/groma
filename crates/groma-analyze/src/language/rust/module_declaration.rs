@@ -2,8 +2,7 @@ use er::{Er, ErContextExt as _, ErResult};
 use groma_model::AttributePath;
 use tree_sitter::Node;
 
-use super::parser::parse_rust;
-
+use super::rust_language::parse_rust;
 use super::test_attribute::{
     AttributeMeaning, attribute_meaning, leading_attributes, test_only_attributes_start_row,
 };

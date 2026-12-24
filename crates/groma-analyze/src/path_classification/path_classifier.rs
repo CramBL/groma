@@ -4,16 +4,16 @@ use globset::{Glob, GlobSet};
 use groma_model::{GlobPattern, PathCategory, PathPatterns};
 
 #[derive(Debug)]
-pub struct PathClassifier {
+pub(crate) struct PathClassifier {
     ignored_for_size: GlobSet,
     categories: [(PathCategory, GlobSet); 6],
 }
 
 #[derive(Er)]
-pub struct CompilePathPatternsError;
+pub(crate) struct CompilePathPatternsError;
 
 impl PathClassifier {
-    pub fn new(
+    pub(crate) fn new(
         PathPatterns {
             ignore_for_size,
             tests,
@@ -52,7 +52,7 @@ impl PathClassifier {
     }
 
     #[must_use]
-    pub fn category(&self, path: &Utf8Path) -> PathCategory {
+    pub(crate) fn category(&self, path: &Utf8Path) -> PathCategory {
         self.categories
             .iter()
             .find(|(_, glob_set)| glob_set.is_match(path))
@@ -64,7 +64,7 @@ impl PathClassifier {
     /// CI and documentation files describe the repository rather than a crate, so a change to
     /// one is never reported as a change to the crate it happens to sit next to.
     #[must_use]
-    pub fn claims_crate_area(&self, path: &Utf8Path) -> bool {
+    pub(crate) fn can_belong_to_package(&self, path: &Utf8Path) -> bool {
         !matches!(
             self.category(path),
             PathCategory::Ci | PathCategory::Documentation
@@ -72,7 +72,7 @@ impl PathClassifier {
     }
 
     #[must_use]
-    pub fn is_ignored_for_size(&self, path: &Utf8Path) -> bool {
+    pub(crate) fn is_ignored_for_size(&self, path: &Utf8Path) -> bool {
         self.ignored_for_size.is_match(path)
     }
 }

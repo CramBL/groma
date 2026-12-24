@@ -88,7 +88,7 @@ fn outcome(repository: &TestRepository) -> ErResult<String, ReadOutcomeError> {
 
         let mut areas = Vec::new();
         for area in file["areas"].as_array().er("read file areas")? {
-            areas.push(area["crate_name"].as_str().er("read area crate_name")?);
+            areas.push(area["name"].as_str().er("read area name")?);
         }
         lines.push(format!("{path}: {category} {areas:?}"));
     }

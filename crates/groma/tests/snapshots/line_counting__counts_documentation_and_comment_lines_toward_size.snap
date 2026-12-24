@@ -27,8 +27,9 @@ exit code: 0
         "path_category": "source",
         "areas": [
           {
-            "kind": "crate",
-            "crate_name": "widget"
+            "kind": "package",
+            "language": "rust",
+            "name": "widget"
           }
         ],
         "excluded_from_size": false,
