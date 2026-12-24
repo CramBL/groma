@@ -22,7 +22,10 @@ pub struct ChangeLineCounts {
 impl ChangeLineCounts {
     /// Buckets the counted lines of a file by its path category.
     #[must_use]
-    pub fn of_file(path_category: PathCategory, line_counts: LineCounts) -> Self {
+    pub fn from_path_category_and_line_counts(
+        path_category: PathCategory,
+        line_counts: LineCounts,
+    ) -> Self {
         let LineCounts {
             production,
             test,

@@ -2,9 +2,9 @@ use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
 
 use groma_model::{
-    AnalysisReport, AnalyzedContent, Area, BodyMarker, CalloutSyntax, ChangeLineCounts,
-    EvaluationPlan, FileAnalysis, Finding, LabelName, LabelPrefix, LineDelta, ParseNotice,
-    RenderCapabilities, RevisionSide, RulesConfig, Severity, SizeAssessment, SizeMultiplier,
+    AnalysisReport, AnalyzedContent, BodyMarker, CalloutSyntax, ChangeLineCounts, Config,
+    EvaluationPlan, FileAnalysis, Finding, LabelName, LineDelta, ParseNotice, RenderCapabilities,
+    RevisionSide, RulesConfig, Severity, SizeAssessment, SizeMultiplier,
 };
 
 use super::formatting::{code_span, either_or, line_delta};
@@ -102,18 +102,18 @@ fn callout(callouts: CalloutSyntax, severity: Severity, lines: &[String]) -> Str
     }
 }
 
-/// What a row of the change table stands for: a crate, aggregating every file it owns, or a
-/// single file that no crate owns.
+/// What a row of the change table stands for: a package, aggregating every file it owns, or a
+/// single file that no package owns.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum RowName {
-    Crate(String),
+    Package(String),
     File(String),
 }
 
 impl RowName {
     fn rendered(&self) -> String {
         match self {
-            Self::Crate(label) => code_span(label),
+            Self::Package(label) => code_span(label),
             Self::File(path) => code_span(path),
         }
     }
@@ -127,7 +127,7 @@ impl RowName {
 /// and they do not count.
 pub(super) fn change_table(
     files: &[FileAnalysis],
-    crate_label_prefix: &LabelPrefix,
+    config: &Config,
     max_rows: NonZeroUsize,
     count_blank_lines: bool,
 ) -> Option<String> {
@@ -147,12 +147,8 @@ pub(super) fn change_table(
             *row = *row + line_counts;
         }
         for area in &file.areas {
-            let Area::Crate { crate_name } = area;
             let row = rows
-                .entry(RowName::Crate(format!(
-                    "{}{crate_name}",
-                    crate_label_prefix.as_str()
-                )))
+                .entry(RowName::Package(config.area_name(area)))
                 .or_default();
             *row = *row + line_counts;
         }
@@ -213,7 +209,7 @@ pub(super) fn change_table(
 fn folded_label(folded: &[(RowName, ChangeLineCounts)]) -> String {
     let crates = folded
         .iter()
-        .filter(|(name, _)| matches!(name, RowName::Crate(_)))
+        .filter(|(name, _)| matches!(name, RowName::Package(_)))
         .count();
     let files = folded.len() - crates;
     let mut parts = Vec::new();
@@ -253,7 +249,7 @@ pub(super) fn counting_explanation(
         Finding::MissingTests { min_prod_lines, .. } => format!(
             "{}: more than {} changed without test changes",
             code_span(rules.missing_tests.label.as_str()),
-            count_of(*min_prod_lines, "production line")
+            format_count(*min_prod_lines, "production line")
         ),
     });
     let explanations: Vec<String> = size
@@ -274,7 +270,7 @@ fn size_explanation(
     multipliers: Vec<(&'static str, SizeMultiplier)>,
 ) -> String {
     let label = code_span(label.as_str());
-    let changed_lines = count_of(*counted_lines, "changed line");
+    let changed_lines = format_count(*counted_lines, "changed line");
     if multipliers.is_empty() {
         return format!("{label}: {changed_lines}");
     }
@@ -298,14 +294,14 @@ fn not_counted(report: &AnalysisReport, count_blank_lines: bool) -> Option<Strin
         .filter(|file| file.excluded_from_size)
         .map(|file| code_span(file.change.current_path().as_str()));
     let not_counted: Vec<String> = (blank_lines > 0 && !count_blank_lines)
-        .then(|| count_of(blank_lines, "blank line"))
+        .then(|| format_count(blank_lines, "blank line"))
         .into_iter()
         .chain(excluded_files)
         .collect();
     (!not_counted.is_empty()).then(|| format!("Not counted: {}", not_counted.join(", ")))
 }
 
-fn count_of(count: u32, noun: &str) -> String {
+fn format_count(count: u32, noun: &str) -> String {
     if count == 1 {
         format!("{count} {noun}")
     } else {

@@ -10,7 +10,7 @@ mod revision;
 
 pub use analysis::{
     AnalysisReport, AnalyzedContent, Area, ChangeLineCounts, FileAnalysis, LineCounts, LineDelta,
-    LineKind, ParseNotice, PathCategory,
+    LineKind, PackageLanguage, ParseNotice, PathCategory,
 };
 pub use artifact::{
     AnalysisArtifact, ArtifactSchemaVersion, UnsupportedArtifactSchemaVersionError,
@@ -19,9 +19,9 @@ pub use config::{
     AttributePath, BodyMarker, BoundedSizeThreshold, CommentMarker, CompositionRule, Config,
     DuplicateManagedLabelError, GlobPattern, InvalidAttributePathError, InvalidBodyMarkerError,
     InvalidCommentMarkerError, InvalidGlobPatternError, InvalidSizeMultiplierError,
-    InvalidSizeThresholdsError, MissingTestsRule, ParseConfigError, PathPatterns, PublishConfig,
-    RulesConfig, RustConfig, SchemaVersion, Severity, SizeMultiplier, SizeMultipliers, SizeRule,
-    SizeThresholds, UnsupportedSchemaVersionError, WorkspaceConfig,
+    InvalidSizeThresholdsError, MissingTestsRule, PackageLabels, ParseConfigError, PathPatterns,
+    PublishConfig, RulesConfig, RustConfig, SchemaVersion, Severity, SizeMultiplier,
+    SizeMultipliers, SizeRule, SizeThresholds, UnsupportedSchemaVersionError, WorkspaceConfig,
 };
 pub use diff::{DiffContent, FileChange, FileDiff, LineNumber};
 pub use label::{

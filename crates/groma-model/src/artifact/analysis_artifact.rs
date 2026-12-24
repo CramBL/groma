@@ -16,7 +16,8 @@ pub enum ArtifactSchemaVersion {
     V1,
     /// Adds the `tooling` path category.
     V2,
-    /// Counts documentation inside test code and blank lines separately.
+    /// Counts documentation inside test code and blank lines separately, and gives areas a
+    /// language.
     V3,
 }
 

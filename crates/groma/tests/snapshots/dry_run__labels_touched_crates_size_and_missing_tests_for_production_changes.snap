@@ -27,8 +27,9 @@ exit code: 0
         "path_category": "source",
         "areas": [
           {
-            "kind": "crate",
-            "crate_name": "alpha"
+            "kind": "package",
+            "language": "rust",
+            "name": "alpha"
           }
         ],
         "excluded_from_size": false,
@@ -72,8 +73,9 @@ exit code: 0
         "path_category": "source",
         "areas": [
           {
-            "kind": "crate",
-            "crate_name": "beta"
+            "kind": "package",
+            "language": "rust",
+            "name": "beta"
           }
         ],
         "excluded_from_size": false,
@@ -117,8 +119,9 @@ exit code: 0
         "path_category": "source",
         "areas": [
           {
-            "kind": "crate",
-            "crate_name": "beta"
+            "kind": "package",
+            "language": "rust",
+            "name": "beta"
           }
         ],
         "excluded_from_size": false,

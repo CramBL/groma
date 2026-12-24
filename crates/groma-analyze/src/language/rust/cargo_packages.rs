@@ -2,12 +2,14 @@ use std::collections::HashMap;
 
 use camino::{Utf8Component, Utf8Path, Utf8PathBuf};
 use er::{Er, ErContextExt as _, ErResult};
-use groma_model::{Area, RevisionId};
+use groma_model::{Area, PackageLanguage, RevisionId};
 use groma_vcs::VcsProvider;
 use serde::Deserialize;
 
+use crate::language::{PackageFile, PackageTarget, ResolvePackageError};
+
 #[derive(Debug, Default)]
-pub struct CargoCrateAreas {
+pub(super) struct CargoPackages {
     manifest_by_directory: HashMap<(RevisionId, Utf8PathBuf), DirectoryManifest>,
 }
 
@@ -17,28 +19,8 @@ enum DirectoryManifest {
     WithoutPackage,
     Package {
         crate_name: String,
-        declared_targets: Vec<(DeclaredPath, CrateTarget)>,
+        declared_targets: Vec<(DeclaredPath, PackageTarget)>,
     },
-}
-
-/// What a file owned by a crate is to Cargo.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum CrateTarget {
-    Example,
-    Bench,
-    Other,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CrateFile {
-    pub area: Area,
-    pub target: CrateTarget,
-}
-
-#[derive(Er)]
-pub struct ResolveCrateAreaError {
-    pub revision: RevisionId,
-    pub path: Utf8PathBuf,
 }
 
 #[derive(Er)]
@@ -171,7 +153,7 @@ impl TargetList {
 }
 
 impl DeclaredTargets {
-    fn paths(&self, manifest_path: &Utf8Path) -> Vec<(DeclaredPath, CrateTarget)> {
+    fn paths(&self, manifest_path: &Utf8Path) -> Vec<(DeclaredPath, PackageTarget)> {
         let Self {
             package,
             lib,
@@ -187,15 +169,15 @@ impl DeclaredTargets {
         };
         // `owned_target` takes the first match, so the build script comes before a target it also is.
         build_script
-            .map(|path| (path, CrateTarget::Other))
+            .map(|path| (path, PackageTarget::Other))
             .into_iter()
             .chain(
                 [
-                    (lib, CrateTarget::Other),
-                    (bin, CrateTarget::Other),
-                    (example, CrateTarget::Example),
-                    (test, CrateTarget::Other),
-                    (bench, CrateTarget::Bench),
+                    (lib, PackageTarget::Other),
+                    (bin, PackageTarget::Other),
+                    (example, PackageTarget::Example),
+                    (test, PackageTarget::Other),
+                    (bench, PackageTarget::Bench),
                 ]
                 .into_iter()
                 .flat_map(|(list, target)| {
@@ -211,14 +193,14 @@ impl DeclaredTargets {
     }
 }
 
-impl CargoCrateAreas {
+impl CargoPackages {
     /// The crate that owns `path` and what the file is to Cargo, or `None` when no crate owns it.
-    pub fn crate_file(
+    pub(super) fn resolve_owning_package(
         &mut self,
-        vcs: &impl VcsProvider,
+        vcs: &dyn VcsProvider,
         revision: &RevisionId,
         path: &Utf8Path,
-    ) -> ErResult<Option<CrateFile>, ResolveCrateAreaError> {
+    ) -> ErResult<Option<PackageFile>, ResolvePackageError> {
         for directory in path.ancestors().skip(1) {
             match self
                 .directory_manifest(vcs, revision, directory)
@@ -231,9 +213,14 @@ impl CargoCrateAreas {
                     declared_targets,
                 } => {
                     return Ok(
-                        owned_target(directory, path, &declared_targets).map(|target| CrateFile {
-                            area: Area::Crate { crate_name },
-                            target,
+                        owned_target(directory, path, &declared_targets).map(|target| {
+                            PackageFile {
+                                area: Area::Package {
+                                    language: PackageLanguage::Rust,
+                                    name: crate_name,
+                                },
+                                target,
+                            }
                         }),
                     );
                 }
@@ -244,7 +231,7 @@ impl CargoCrateAreas {
 
     fn directory_manifest(
         &mut self,
-        vcs: &impl VcsProvider,
+        vcs: &dyn VcsProvider,
         revision: &RevisionId,
         directory: &Utf8Path,
     ) -> ErResult<DirectoryManifest, ReadDirectoryManifestError> {
@@ -298,8 +285,8 @@ impl CargoCrateAreas {
 fn owned_target(
     package_directory: &Utf8Path,
     path: &Utf8Path,
-    declared_targets: &[(DeclaredPath, CrateTarget)],
-) -> Option<CrateTarget> {
+    declared_targets: &[(DeclaredPath, PackageTarget)],
+) -> Option<PackageTarget> {
     let relative_path = path.strip_prefix(package_directory).ok()?;
     if let Some((_, target)) = declared_targets.iter().find(|(declared, _)| {
         declared
@@ -313,17 +300,17 @@ fn owned_target(
     let first = components.next();
     let has_more = components.next().is_some();
     let directory_target = [
-        ("src", CrateTarget::Other),
-        ("tests", CrateTarget::Other),
-        ("examples", CrateTarget::Example),
-        ("benches", CrateTarget::Bench),
+        ("src", PackageTarget::Other),
+        ("tests", PackageTarget::Other),
+        ("examples", PackageTarget::Example),
+        ("benches", PackageTarget::Bench),
     ]
     .into_iter()
     .find(|(directory, _)| first == Some(Utf8Component::Normal(directory)) && has_more)
     .map(|(_, target)| target);
     directory_target.or_else(|| {
         (first == Some(Utf8Component::Normal("Cargo.toml")) && !has_more)
-            .then_some(CrateTarget::Other)
+            .then_some(PackageTarget::Other)
     })
 }
 
@@ -359,7 +346,9 @@ mod tests {
     use indoc::indoc;
     use rstest::rstest;
 
-    use super::{CrateTarget, DeclaredPath, DeclaredTargets, Utf8Path, Utf8PathBuf, owned_target};
+    use super::{
+        DeclaredPath, DeclaredTargets, PackageTarget, Utf8Path, Utf8PathBuf, owned_target,
+    };
 
     #[rstest]
     #[case("build.rs", "build.rs")]
@@ -434,7 +423,7 @@ mod tests {
         // Assert
         assert_eq!(
             declared_targets,
-            vec![(DeclaredPath::build_script(), CrateTarget::Other)]
+            vec![(DeclaredPath::build_script(), PackageTarget::Other)]
         );
     }
 
@@ -477,7 +466,7 @@ mod tests {
             declared_targets,
             vec![(
                 DeclaredPath(Utf8PathBuf::from("generate.rs")),
-                CrateTarget::Other
+                PackageTarget::Other
             )]
         );
     }
@@ -506,7 +495,7 @@ mod tests {
             declared_targets,
             vec![(
                 DeclaredPath(Utf8PathBuf::from("bin/main.rs")),
-                CrateTarget::Other
+                PackageTarget::Other
             )]
         );
     }
@@ -536,24 +525,24 @@ mod tests {
             vec![
                 (
                     DeclaredPath(Utf8PathBuf::from("examples/demo.rs")),
-                    CrateTarget::Other
+                    PackageTarget::Other
                 ),
                 (
                     DeclaredPath(Utf8PathBuf::from("examples/demo.rs")),
-                    CrateTarget::Example
+                    PackageTarget::Example
                 ),
             ]
         );
     }
 
     #[rstest]
-    #[case("src", CrateTarget::Other)]
-    #[case("tests", CrateTarget::Other)]
-    #[case("examples", CrateTarget::Example)]
-    #[case("benches", CrateTarget::Bench)]
+    #[case("src", PackageTarget::Other)]
+    #[case("tests", PackageTarget::Other)]
+    #[case("examples", PackageTarget::Example)]
+    #[case("benches", PackageTarget::Bench)]
     fn owned_target_file_in_target_directory_is_owned(
         #[case] directory: &str,
-        #[case] expected: CrateTarget,
+        #[case] expected: PackageTarget,
     ) {
         let package_directory = Utf8Path::new("crates/probe");
         let path = package_directory.join(directory).join("main.rs");
@@ -569,14 +558,14 @@ mod tests {
         let path = Utf8Path::new("crates/probe/fuzz/parse.rs");
         let declared_targets = [(
             DeclaredPath(Utf8PathBuf::from("fuzz/parse.rs")),
-            CrateTarget::Other,
+            PackageTarget::Other,
         )];
 
         // Act
         let target = owned_target(package_directory, path, &declared_targets);
 
         // Assert
-        assert_eq!(target, Some(CrateTarget::Other));
+        assert_eq!(target, Some(PackageTarget::Other));
     }
 
     #[test]
@@ -586,7 +575,7 @@ mod tests {
         let path = Utf8Path::new("crates/probe/fuzz/helper.rs");
         let declared_targets = [(
             DeclaredPath(Utf8PathBuf::from("fuzz/parse.rs")),
-            CrateTarget::Other,
+            PackageTarget::Other,
         )];
 
         // Act
@@ -603,14 +592,14 @@ mod tests {
         let path = Utf8Path::new("crates/probe/src/demo.rs");
         let declared_targets = [(
             DeclaredPath(Utf8PathBuf::from("src/demo.rs")),
-            CrateTarget::Example,
+            PackageTarget::Example,
         )];
 
         // Act
         let target = owned_target(package_directory, path, &declared_targets);
 
         // Assert
-        assert_eq!(target, Some(CrateTarget::Example));
+        assert_eq!(target, Some(PackageTarget::Example));
     }
 
     #[test]
@@ -621,11 +610,11 @@ mod tests {
         let declared_targets = [
             (
                 DeclaredPath(Utf8PathBuf::from("examples/demo.rs")),
-                CrateTarget::Other,
+                PackageTarget::Other,
             ),
             (
                 DeclaredPath(Utf8PathBuf::from("examples/demo.rs")),
-                CrateTarget::Example,
+                PackageTarget::Example,
             ),
         ];
 
@@ -633,7 +622,7 @@ mod tests {
         let target = owned_target(package_directory, path, &declared_targets);
 
         // Assert
-        assert_eq!(target, Some(CrateTarget::Other));
+        assert_eq!(target, Some(PackageTarget::Other));
     }
 
     #[test]
@@ -642,7 +631,7 @@ mod tests {
         let path = Utf8Path::new("crates/probe/Cargo.toml");
         let target = owned_target(package_directory, path, &[]);
 
-        assert_eq!(target, Some(CrateTarget::Other));
+        assert_eq!(target, Some(PackageTarget::Other));
     }
 
     #[test]

@@ -1,9 +1,9 @@
 use groma_model::{
-    AnalysisReport, AnalyzedContent, Area, BaseRefSource, ChangeLineCounts, CommentAction,
-    CommentPlan, Config, EvaluationPlan, FileAnalysis, Finding, ForgeDialect, LabelDefinition,
-    LabelName, LabelPlan, LabelPrefix, LineDelta, ParseNotice, PublishConfig, PublishDecision,
-    PublishPlan, ResolvedRevision, ReviewMetadata, ReviewStack, RevisionRange, RevisionSide,
-    SchemaVersion, Severity, SizeAssessment, StaleAnalysis, WorkspaceConfig,
+    AnalysisReport, AnalyzedContent, BaseRefSource, ChangeLineCounts, CommentAction, CommentPlan,
+    Config, EvaluationPlan, FileAnalysis, Finding, ForgeDialect, LabelDefinition, LabelName,
+    LabelPlan, LineDelta, ParseNotice, PublishConfig, PublishDecision, PublishPlan,
+    ResolvedRevision, ReviewMetadata, ReviewStack, RevisionRange, RevisionSide, SchemaVersion,
+    Severity, SizeAssessment, StaleAnalysis,
 };
 
 use super::styles::{self, styled};
@@ -24,12 +24,7 @@ pub fn render_terminal_report(
 ) -> String {
     let Config {
         schema_version,
-        workspace:
-            WorkspaceConfig {
-                auto_discover_cargo: _,
-                crate_label_prefix,
-                crate_label_color: _,
-            },
+        workspace: _,
         paths: _,
         rust: _,
         rules: _,
@@ -44,7 +39,7 @@ pub fn render_terminal_report(
         forge_dialect,
     ));
     lines.push(String::new());
-    lines.extend(analysis_summary(report, evaluation, crate_label_prefix));
+    lines.extend(analysis_summary(report, evaluation, config));
     lines.push(String::new());
     match publish_decision {
         PublishDecision::Apply {
@@ -134,7 +129,7 @@ fn analysis_summary(
         size,
         findings: _,
     }: &EvaluationPlan,
-    crate_label_prefix: &LabelPrefix,
+    config: &Config,
 ) -> Vec<String> {
     let AnalysisReport {
         generated_at: _,
@@ -167,9 +162,7 @@ fn analysis_summary(
                  content: _,
              }| areas,
         )
-        .map(|area| match area {
-            Area::Crate { crate_name } => format!("{}{crate_name}", crate_label_prefix.as_str()),
-        })
+        .map(|area| config.area_name(area))
         .collect();
     areas.sort();
     areas.dedup();

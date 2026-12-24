@@ -47,7 +47,7 @@ fn run(repository: &TestRepository, github: &MockGitHub, extra_arguments: &[&str
     repository.groma_with_environment(arguments, &[("GITHUB_TOKEN", "test-token")])
 }
 
-async fn github_for_stacked_pull_request(repository: &TestRepository) -> MockGitHub {
+async fn mock_github_with_stacked_pull_request(repository: &TestRepository) -> MockGitHub {
     let github = MockGitHub::start(REPOSITORY).await;
     let pull_request = MockPullRequest::builder()
         .head(repository.rev_parse("feature-b"))
@@ -67,7 +67,7 @@ async fn github_for_stacked_pull_request(repository: &TestRepository) -> MockGit
 #[tokio::test(flavor = "multi_thread")]
 async fn measures_the_pull_request_against_its_base_on_the_forge() {
     let repository = stacked_repository();
-    let github = github_for_stacked_pull_request(&repository).await;
+    let github = mock_github_with_stacked_pull_request(&repository).await;
     github.respond_to_writes(500).await;
 
     let output = run(&repository, &github, &["--dry-run"]);
@@ -79,7 +79,7 @@ async fn measures_the_pull_request_against_its_base_on_the_forge() {
 #[tokio::test(flavor = "multi_thread")]
 async fn publishes_labels_and_comment_in_one_step() {
     let repository = stacked_repository();
-    let github = github_for_stacked_pull_request(&repository).await;
+    let github = mock_github_with_stacked_pull_request(&repository).await;
     github.respond_to_writes(201).await;
 
     let output = run(&repository, &github, &[]);

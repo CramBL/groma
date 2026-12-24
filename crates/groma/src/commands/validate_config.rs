@@ -2,7 +2,9 @@ use std::io;
 
 use camino::Utf8Path;
 use er::{Er, ErContextExt as _, ErResult};
-use groma_model::{Config, HexColor, LabelDefinition, SchemaVersion, WorkspaceConfig};
+use groma_model::{
+    Config, HexColor, LabelDefinition, PackageLabels, PackageLanguage, SchemaVersion,
+};
 
 use crate::arguments::{ConfigSourceArguments, ValidateConfigArguments};
 use crate::config_file::{read_analysis_config, resolve_config_path};
@@ -29,7 +31,7 @@ pub(crate) fn validate_config(
 fn describe_config(config_path: &Utf8Path, config: &Config) -> String {
     let Config {
         schema_version,
-        workspace,
+        workspace: _,
         paths: _,
         rust: _,
         rules: _,
@@ -55,16 +57,22 @@ fn describe_config(config_path: &Utf8Path, config: &Config) -> String {
             },
         )
         .collect();
-    let WorkspaceConfig {
-        auto_discover_cargo,
-        crate_label_prefix,
-        crate_label_color,
-    } = workspace;
-    if *auto_discover_cargo {
+    for language in PackageLanguage::ALL {
+        let PackageLabels {
+            enabled,
+            prefix,
+            color,
+        } = config.package_labels(language);
+        if !enabled {
+            continue;
+        }
+        let (package, scope) = match language {
+            PackageLanguage::Rust => ("crate", "one per crate in the Cargo workspace"),
+        };
         rows.push([
-            format!("{}<crate name>", crate_label_prefix.as_str()),
-            format_color(crate_label_color.as_ref()),
-            "one per crate in the Cargo workspace".to_owned(),
+            format!("{}<{package} name>", prefix.as_str()),
+            format_color(color),
+            scope.to_owned(),
         ]);
     }
 

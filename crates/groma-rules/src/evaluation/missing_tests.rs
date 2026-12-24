@@ -26,7 +26,7 @@ pub(super) fn missing_tests_finding(
         test_documentation: _,
         comment: _,
         blank: _,
-    } = line_totals_for_missing_tests(files);
+    } = sum_line_counts_checked_for_missing_tests(files);
     let opted_out = labels.iter().any(|label| opt_out_labels.contains(label))
         || opt_out_body_markers
             .iter()
@@ -59,7 +59,7 @@ pub(super) fn missing_tests_finding(
 /// changes are not production code that needs tests, and documentation files never carry
 /// production lines. Test lines keep counting from every file, so a change that adds tests
 /// anywhere still satisfies the rule.
-fn line_totals_for_missing_tests(files: &[FileAnalysis]) -> LineCounts {
+fn sum_line_counts_checked_for_missing_tests(files: &[FileAnalysis]) -> LineCounts {
     files
         .iter()
         .filter(|file| !file.excluded_from_size)

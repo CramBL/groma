@@ -22,7 +22,10 @@ impl FileAnalysis {
                 analyzer: _,
                 line_counts,
                 parse_notices: _,
-            } => Some(ChangeLineCounts::of_file(self.path_category, *line_counts)),
+            } => Some(ChangeLineCounts::from_path_category_and_line_counts(
+                self.path_category,
+                *line_counts,
+            )),
         }
     }
 }
@@ -42,7 +45,29 @@ pub enum PathCategory {
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Area {
-    Crate { crate_name: String },
+    /// Artifacts before schema version 3 only know crates.
+    #[serde(alias = "crate")]
+    Package {
+        #[serde(default = "PackageLanguage::default_in_artifacts_without_language")]
+        language: PackageLanguage,
+        #[serde(alias = "crate_name")]
+        name: String,
+    },
+}
+
+/// The language a package is written for, which decides how it is discovered and labeled.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PackageLanguage {
+    Rust,
+}
+
+impl PackageLanguage {
+    pub const ALL: [Self; 1] = [Self::Rust];
+
+    fn default_in_artifacts_without_language() -> Self {
+        Self::Rust
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

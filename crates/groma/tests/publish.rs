@@ -319,10 +319,14 @@ fn rewrite_artifact_schema_version(
     fs::write(&path, artifact.to_string()).er(error_context("write artifact"))
 }
 
-/// Renames the comment counts to the field that artifacts before schema version 3 have.
-fn use_combined_comment_and_blank_counts(pull_request: &AnalyzedPullRequest) -> io::Result<()> {
+/// Renames fields to what they were called before artifact schema version 3.
+fn use_fields_of_older_artifacts(pull_request: &AnalyzedPullRequest) -> io::Result<()> {
     let path = pull_request.repository.path().join("groma-analysis.json");
-    let artifact = fs::read_to_string(&path)?.replace("\"comment\":", "\"comment_or_blank\":");
+    let artifact = fs::read_to_string(&path)?
+        .replace("\"comment\":", "\"comment_or_blank\":")
+        .replace("\"kind\": \"package\"", "\"kind\": \"crate\"")
+        .replace("\"language\": \"rust\",", "")
+        .replace("\"name\":", "\"crate_name\":");
     fs::write(&path, artifact)
 }
 
@@ -330,7 +334,7 @@ fn use_combined_comment_and_blank_counts(pull_request: &AnalyzedPullRequest) -> 
 async fn publishes_artifacts_from_an_older_analyze() -> ErTest {
     let pull_request = analyzed_stacked_pull_request();
     rewrite_artifact_schema_version(&pull_request, 1)?;
-    use_combined_comment_and_blank_counts(&pull_request)?;
+    use_fields_of_older_artifacts(&pull_request)?;
 
     let github = github_with_stacked_pull_request(&pull_request.head, "feature-a", vec![]).await;
     github.repository_labels(&[]).await;
@@ -340,6 +344,7 @@ async fn publishes_artifacts_from_an_older_analyze() -> ErTest {
     let output = publish(&pull_request, &github, &["--dry-run"]);
 
     assert_eq!(output.exit_code, 0, "{output}");
+    assert!(output.stdout.contains("crate:widget"), "{output}");
     Ok(())
 }
 
