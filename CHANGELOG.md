@@ -8,6 +8,8 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
 ### Added
 
 - Python support: docstrings, comments and code are told apart, and test files are found by pytest's naming conventions and configuration. Turn the latter off with `python.detect_tests = false`.
