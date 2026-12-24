@@ -25,7 +25,7 @@ Effective size: 1 changed line -> size/XS
   (none)
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 332 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 424 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- groma:summary -->
@@ -34,6 +34,13 @@ Effective size: 1 changed line -> size/XS
 |---|---:|---:|---:|---:|
 | `src/b.rs` | +1 / -0 | 0 | 0 | 0 |
 | **Total** | **+1 / -0** | **0** | **0** | **0** |
+
+<details>
+<summary>How this was counted</summary>
+
+- `size/XS`: 1 changed line
+
+</details>
 
 <a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>
 --- End Comment Preview ---

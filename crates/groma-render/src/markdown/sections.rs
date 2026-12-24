@@ -3,8 +3,8 @@ use std::num::NonZeroUsize;
 
 use groma_model::{
     AnalysisReport, AnalyzedContent, Area, BodyMarker, CalloutSyntax, ChangeLineCounts,
-    FileAnalysis, Finding, LabelName, LabelPrefix, LineDelta, ParseNotice, RenderCapabilities,
-    RevisionSide, Severity,
+    EvaluationPlan, FileAnalysis, Finding, LabelName, LabelPrefix, LineDelta, ParseNotice,
+    RenderCapabilities, RevisionSide, RulesConfig, Severity, SizeAssessment, SizeMultiplier,
 };
 
 use super::formatting::{code_span, either_or, line_delta};
@@ -234,31 +234,108 @@ fn more(count: usize, noun: &str) -> String {
     }
 }
 
+/// The settings behind the labels and the table, limited to what applies to this change.
+pub(super) fn counting_explanation(
+    report: &AnalysisReport,
+    EvaluationPlan {
+        desired_labels: _,
+        size,
+        findings,
+    }: &EvaluationPlan,
+    rules: &RulesConfig,
+    count_blank_lines: bool,
+    capabilities: RenderCapabilities,
+) -> Option<String> {
+    let size = size
+        .as_ref()
+        .map(|size| size_explanation(size, rules.size.multipliers.customized(count_blank_lines)));
+    let findings = findings.iter().map(|finding| match finding {
+        Finding::MissingTests { min_prod_lines, .. } => format!(
+            "{}: more than {} changed without test changes",
+            code_span(rules.missing_tests.label.as_str()),
+            count_of(*min_prod_lines, "production line")
+        ),
+    });
+    let explanations: Vec<String> = size
+        .into_iter()
+        .chain(findings)
+        .chain(not_counted(report, count_blank_lines))
+        .collect();
+    (!explanations.is_empty())
+        .then(|| collapsible_list("How this was counted", &explanations, capabilities))
+}
+
+fn size_explanation(
+    SizeAssessment {
+        counted_lines,
+        weighted_lines,
+        label,
+    }: &SizeAssessment,
+    multipliers: Vec<(&'static str, SizeMultiplier)>,
+) -> String {
+    let label = code_span(label.as_str());
+    let changed_lines = count_of(*counted_lines, "changed line");
+    if multipliers.is_empty() {
+        return format!("{label}: {changed_lines}");
+    }
+    let multipliers: Vec<String> = multipliers
+        .into_iter()
+        .map(|(name, multiplier)| format!("{} {multiplier}", code_span(name)))
+        .collect();
+    format!(
+        "{label}: {changed_lines}, weighted to {weighted_lines} ({})",
+        multipliers.join(", ")
+    )
+}
+
 /// What the change table and the size label leave out, for example
-/// ``_Not counted: 2 blank lines, `Cargo.lock`_``.
-pub(super) fn not_counted(report: &AnalysisReport, count_blank_lines: bool) -> Option<String> {
+/// ``Not counted: 2 blank lines, `Cargo.lock` ``.
+fn not_counted(report: &AnalysisReport, count_blank_lines: bool) -> Option<String> {
     let blank_lines = report.line_totals_counted_for_size().blank.changed_lines();
-    let blank_lines = match blank_lines {
-        _ if count_blank_lines => None,
-        0 => None,
-        1 => Some("1 blank line".to_owned()),
-        count => Some(format!("{count} blank lines")),
-    };
     let excluded_files = report
         .files
         .iter()
         .filter(|file| file.excluded_from_size)
         .map(|file| code_span(file.change.current_path().as_str()));
-    let not_counted: Vec<String> = blank_lines.into_iter().chain(excluded_files).collect();
-    (!not_counted.is_empty()).then(|| format!("_Not counted: {}_", not_counted.join(", ")))
+    let not_counted: Vec<String> = (blank_lines > 0 && !count_blank_lines)
+        .then(|| count_of(blank_lines, "blank line"))
+        .into_iter()
+        .chain(excluded_files)
+        .collect();
+    (!not_counted.is_empty()).then(|| format!("Not counted: {}", not_counted.join(", ")))
 }
 
-pub(super) fn parse_notices(
-    files: &[FileAnalysis],
+fn count_of(count: u32, noun: &str) -> String {
+    if count == 1 {
+        format!("{count} {noun}")
+    } else {
+        format!("{count} {noun}s")
+    }
+}
+
+fn collapsible_list(
+    title: &str,
+    items: &[String],
     RenderCapabilities {
         callouts: _,
         collapsible_sections,
     }: RenderCapabilities,
+) -> String {
+    let list = items
+        .iter()
+        .map(|item| format!("- {item}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    if collapsible_sections {
+        format!("<details>\n<summary>{title}</summary>\n\n{list}\n\n</details>")
+    } else {
+        format!("**{title}**\n\n{list}")
+    }
+}
+
+pub(super) fn parse_notices(
+    files: &[FileAnalysis],
+    capabilities: RenderCapabilities,
 ) -> Option<String> {
     let notices: Vec<String> = files
         .iter()
@@ -277,19 +354,11 @@ pub(super) fn parse_notices(
                     RevisionSide::Head => "head",
                 };
                 format!(
-                    "- {} ({side}): {message}",
+                    "{} ({side}): {message}",
                     code_span(file.change.current_path().as_str())
                 )
             })
         })
         .collect();
-    if notices.is_empty() {
-        return None;
-    }
-    let list = notices.join("\n");
-    Some(if collapsible_sections {
-        format!("<details>\n<summary>Parse notices</summary>\n\n{list}\n\n</details>")
-    } else {
-        format!("**Parse notices**\n\n{list}")
-    })
+    (!notices.is_empty()).then(|| collapsible_list("Parse notices", &notices, capabilities))
 }

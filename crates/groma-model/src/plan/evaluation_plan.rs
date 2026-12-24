@@ -12,6 +12,8 @@ pub struct EvaluationPlan {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SizeAssessment {
     pub counted_lines: u32,
+    /// The counted lines after `rules.size.multipliers`, which decide the label.
+    pub weighted_lines: u32,
     pub label: LabelName,
 }
 

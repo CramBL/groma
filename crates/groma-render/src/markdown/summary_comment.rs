@@ -47,7 +47,7 @@ pub fn render_summary_comment(
             },
         paths: _,
         rust: _,
-        rules: _,
+        rules,
         publish:
             PublishConfig {
                 comment_marker,
@@ -80,8 +80,8 @@ pub fn render_summary_comment(
         .map(|table| (Importance::Supporting, table)),
     );
     sections.extend(
-        sections::not_counted(report, *count_blank_lines)
-            .map(|line| (Importance::Supporting, line)),
+        sections::counting_explanation(report, evaluation, rules, *count_blank_lines, capabilities)
+            .map(|explanation| (Importance::Supporting, explanation)),
     );
     sections.extend(
         sections::parse_notices(files, capabilities).map(|notices| (Importance::Optional, notices)),

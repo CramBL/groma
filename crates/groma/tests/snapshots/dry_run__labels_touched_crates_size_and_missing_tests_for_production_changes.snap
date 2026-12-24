@@ -181,6 +181,7 @@ exit code: 0
     ],
     "size": {
       "counted_lines": 7,
+      "weighted_lines": 7,
       "label": "size/XS"
     },
     "findings": [
@@ -243,7 +244,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n> [!WARNING]\n> **Missing tests:** `+6 / -1` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:beta` | +3 / -1 | 0 | 0 | 0 |\n| `crate:alpha` | +3 / -0 | 0 | 0 | 0 |\n| **Total** | **+6 / -1** | **0** | **0** | **0** |\n\n_Not counted: 1 blank line_\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n> [!WARNING]\n> **Missing tests:** `+6 / -1` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:beta` | +3 / -1 | 0 | 0 | 0 |\n| `crate:alpha` | +3 / -0 | 0 | 0 | 0 |\n| **Total** | **+6 / -1** | **0** | **0** | **0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 7 changed lines\n- `needs-tests`: more than 2 production lines changed without test changes\n- Not counted: 1 blank line\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

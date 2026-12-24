@@ -12,6 +12,13 @@ expression: "rendered_comment(&repository,\n&[\"dry-run\", \"--format\", \"json\
 | `crate:widget` | +4 / -0 | 0 | 0 | 0 |
 | **Total** | **+4 / -0** | **0** | **0** | **0** |
 
-_Not counted: 1 blank line, `Cargo.lock`_
+<details>
+<summary>How this was counted</summary>
+
+- `size/XS`: 4 changed lines
+- `needs-tests`: more than 1 production line changed without test changes
+- Not counted: 1 blank line, `Cargo.lock`
+
+</details>
 
 <a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>

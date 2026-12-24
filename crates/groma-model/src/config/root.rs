@@ -85,6 +85,7 @@ impl Config {
 
         let SizeRule {
             enabled,
+            multipliers: _,
             thresholds,
         } = size;
         if *enabled {

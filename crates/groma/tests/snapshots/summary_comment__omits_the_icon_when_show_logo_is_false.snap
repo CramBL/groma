@@ -9,4 +9,10 @@ expression: comment
 | `crate:widget` | +4 / -0 | 0 | 0 | 0 |
 | **Total** | **+4 / -0** | **0** | **0** | **0** |
 
-_Not counted: 1 blank line, `Cargo.lock`_
+<details>
+<summary>How this was counted</summary>
+
+- `size/XS`: 4 changed lines
+- Not counted: 1 blank line, `Cargo.lock`
+
+</details>
