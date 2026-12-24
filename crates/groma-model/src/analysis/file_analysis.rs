@@ -60,10 +60,20 @@ pub enum Area {
 #[serde(rename_all = "snake_case")]
 pub enum PackageLanguage {
     Rust,
+    Python,
 }
 
 impl PackageLanguage {
-    pub const ALL: [Self; 1] = [Self::Rust];
+    pub const ALL: [Self; 2] = [Self::Rust, Self::Python];
+
+    /// What the language calls a package.
+    #[must_use]
+    pub fn package_noun(self) -> &'static str {
+        match self {
+            Self::Rust => "crate",
+            Self::Python => "package",
+        }
+    }
 
     fn default_in_artifacts_without_language() -> Self {
         Self::Rust

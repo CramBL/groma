@@ -1,4 +1,4 @@
-use super::{Config, WorkspaceConfig};
+use super::{Config, PythonConfig, WorkspaceConfig};
 use crate::{Area, HexColor, LabelPrefix, PackageLanguage};
 
 /// How the packages of one language are labeled.
@@ -24,6 +24,19 @@ impl Config {
                     enabled: *auto_discover_cargo,
                     prefix: crate_label_prefix,
                     color: crate_label_color.as_ref(),
+                }
+            }
+            PackageLanguage::Python => {
+                let PythonConfig {
+                    detect_tests: _,
+                    discover_packages,
+                    package_label_prefix,
+                    package_label_color,
+                } = &self.python;
+                PackageLabels {
+                    enabled: *discover_packages,
+                    prefix: package_label_prefix,
+                    color: package_label_color.as_ref(),
                 }
             }
         }

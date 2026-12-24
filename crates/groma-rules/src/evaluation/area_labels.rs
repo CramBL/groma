@@ -15,7 +15,7 @@ pub(super) fn area_labels(
     files: &[FileAnalysis],
 ) -> ErResult<Vec<LabelDefinition>, AreaLabelError> {
     let areas: BTreeSet<&Area> = files.iter().flat_map(|file| &file.areas).collect();
-    areas
+    let labels: Vec<LabelDefinition> = areas
         .into_iter()
         .filter_map(|area| {
             let Area::Package { language, name } = area;
@@ -24,5 +24,11 @@ pub(super) fn area_labels(
                 .enabled
                 .then(|| package_label_definition(package_labels, name).er(|()| area.clone()))
         })
-        .collect()
+        .collect::<ErResult<_, _>>()?;
+    // Languages configured with the same prefix can have packages of the same name.
+    let mut label_names = BTreeSet::new();
+    Ok(labels
+        .into_iter()
+        .filter(|label| label_names.insert(label.name.clone()))
+        .collect())
 }

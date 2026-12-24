@@ -67,11 +67,12 @@ fn describe_config(config_path: &Utf8Path, config: &Config) -> String {
         if !enabled {
             continue;
         }
-        let (package, scope) = match language {
-            PackageLanguage::Rust => ("crate", "one per crate in the Cargo workspace"),
+        let scope = match language {
+            PackageLanguage::Rust => "one per crate in the Cargo workspace",
+            PackageLanguage::Python => "one per Python project",
         };
         rows.push([
-            format!("{}<{package} name>", prefix.as_str()),
+            format!("{}<{} name>", prefix.as_str(), language.package_noun()),
             format_color(color),
             scope.to_owned(),
         ]);

@@ -15,4 +15,5 @@ Managed labels:
   size/XXL            #ee0000  Over 1200 changed lines
   needs-tests
   crate:<crate name>  #1d76db  one per crate in the Cargo workspace
+  py:<package name>   #3572a5  one per Python project
 --- stderr

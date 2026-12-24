@@ -6,6 +6,7 @@ use groma_vcs::VcsProvider;
 use super::python::PythonLanguage;
 use super::rust::RustLanguage;
 use super::{Language, PackageFile, ResolvePackageError, ResolveTestOnlyError};
+use crate::path_classification::PathClassifier;
 
 /// Every language groma supports.
 #[derive(Debug)]
@@ -14,11 +15,11 @@ pub(crate) struct Languages {
 }
 
 impl Languages {
-    pub(crate) fn new(config: &Config) -> Self {
+    pub(crate) fn new(config: &Config, path_classifier: &PathClassifier) -> Self {
         Self {
             languages: vec![
                 Box::new(RustLanguage::new(config)),
-                Box::new(PythonLanguage::new(config)),
+                Box::new(PythonLanguage::new(config, path_classifier)),
             ],
         }
     }
@@ -44,18 +45,17 @@ impl Languages {
             })
     }
 
-    /// The package that owns `path`. A source file belongs to a package of its own language when
-    /// there is one, so a directory can hold a package in each of several languages.
+    /// The package that owns `path`. A source file or manifest belongs to a package of its own
+    /// language when there is one, so a directory can hold a package in each of several languages.
     pub(crate) fn resolve_owning_package(
         &mut self,
         vcs: &dyn VcsProvider,
         revision: &RevisionId,
         path: &Utf8Path,
     ) -> ErResult<Option<PackageFile>, ResolvePackageError> {
-        let (own, others): (Vec<_>, Vec<_>) = self
-            .languages
-            .iter_mut()
-            .partition(|language| language.is_source_file(path));
+        let (own, others): (Vec<_>, Vec<_>) = self.languages.iter_mut().partition(|language| {
+            language.is_source_file(path) || language.is_package_manifest(path)
+        });
         for language in own.into_iter().chain(others) {
             let package_file = language.resolve_owning_package(vcs, revision, path)?;
             if package_file.is_some() {

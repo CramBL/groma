@@ -3,11 +3,11 @@ use er::{Er, ErContextExt as _, ErResult};
 use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
 use serde::Deserialize;
 
+use super::project_manifest::PYPROJECT;
+
 /// The files pytest reads its configuration from, in its order of precedence. Its INI files are
 /// left out.
 pub(super) const PYTEST_CONFIG_FILES: [&str; 3] = ["pytest.toml", ".pytest.toml", PYPROJECT];
-
-const PYPROJECT: &str = "pyproject.toml";
 
 /// Where pytest looks for tests, as far as a project configures it.
 #[derive(Debug)]

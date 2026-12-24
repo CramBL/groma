@@ -1,6 +1,5 @@
 ---
 source: crates/groma/tests/validate_config.rs
-assertion_line: 57
 expression: "repository.groma_in(\"crates/some-crate\", [\"validate-config\"])"
 ---
 exit code: 0
@@ -20,4 +19,5 @@ Managed labels:
   tooling-only
   needs-tests
   crate:<crate name>  #1d76db  one per crate in the Cargo workspace
+  py:<package name>   #3572a5  one per Python project
 --- stderr

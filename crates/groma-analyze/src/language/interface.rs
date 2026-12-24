@@ -17,6 +17,9 @@ pub(crate) trait Language: Debug {
 
     fn is_source_file(&self, path: &Utf8Path) -> bool;
 
+    /// Whether `path` is the file that declares a package in this language.
+    fn is_package_manifest(&self, path: &Utf8Path) -> bool;
+
     fn classify_source(&self, source: &[u8]) -> ErResult<ClassifiedSource, ParseSourceError>;
 
     /// Whether a source file only holds test code, judged by the repository around it rather than

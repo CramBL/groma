@@ -3,7 +3,7 @@ use er::{Er, ErContextExt as _, ErIteratorExt as _, ErResult, er_all};
 use globset::{Glob, GlobSet};
 use groma_model::{GlobPattern, PathCategory, PathPatterns};
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(crate) struct PathClassifier {
     ignored_for_size: GlobSet,
     categories: [(PathCategory, GlobSet); 6],
@@ -59,10 +59,10 @@ impl PathClassifier {
             .map_or(PathCategory::Source, |(category, _)| *category)
     }
 
-    /// Whether a path can belong to a Cargo package.
+    /// Whether a path can belong to a package.
     ///
-    /// CI and documentation files describe the repository rather than a crate, so a change to
-    /// one is never reported as a change to the crate it happens to sit next to.
+    /// CI and documentation files describe the repository rather than a package, so a change
+    /// to one is never reported as a change to the package it happens to sit next to.
     #[must_use]
     pub(crate) fn can_belong_to_package(&self, path: &Utf8Path) -> bool {
         !matches!(
