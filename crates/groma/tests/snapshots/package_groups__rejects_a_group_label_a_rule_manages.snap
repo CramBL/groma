@@ -1,0 +1,11 @@
+---
+source: crates/groma/tests/package_groups.rs
+expression: "repository.groma([\"validate-config\"])"
+---
+exit code: 1
+--- stdout
+--- stderr
+Error: ValidateConfigError @ [source location]
+`- ReadConfigError { path: "[REPOSITORY]/.groma.toml" } @ [source location]
+   `- ParseConfigError @ [source location]
+      `- GroupLabelConflictError { label: LabelName("needs-tests"), msg: "a group label must not be one of the labels the rules manage" } @ [source location]

@@ -163,7 +163,8 @@ fn analysis_summary(
                  content: _,
              }| areas,
         )
-        .map(|area| config.area_name(area))
+        .flat_map(|area| config.area_labels(area))
+        .map(|area_label| area_label.name())
         .collect();
     areas.sort();
     areas.dedup();

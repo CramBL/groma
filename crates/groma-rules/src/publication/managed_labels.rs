@@ -5,6 +5,7 @@ use crate::package_labels::is_package_label;
 pub(super) struct ManagedLabels {
     static_label_names: Vec<LabelName>,
     package_label_prefixes: Vec<LabelPrefix>,
+    group_label_names: Vec<LabelName>,
 }
 
 impl ManagedLabels {
@@ -27,11 +28,17 @@ impl ManagedLabels {
                 .filter(|package_labels| package_labels.enabled)
                 .map(|package_labels| package_labels.prefix.clone())
                 .collect(),
+            group_label_names: PackageLanguage::ALL
+                .into_iter()
+                .flat_map(|language| trusted_config.package_groups(language))
+                .map(|group| group.label.clone())
+                .collect(),
         }
     }
 
     pub(super) fn is_managed(&self, label: &LabelName) -> bool {
         self.static_label_names.contains(label)
+            || self.group_label_names.contains(label)
             || self
                 .package_label_prefixes
                 .iter()

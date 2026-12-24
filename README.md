@@ -18,7 +18,7 @@ A CLI tool that analyzes Rust and Python pull request diffs using tree-sitter an
 
 `groma` reads the diff directly from git, classifies every added and deleted line of Rust and Python code into production, test, documentation, comment or blank lines, and derives:
 
-- **Labels:** touched workspace crates (`crate:<name>`, for the files a crate builds or tests), size tiers (`size/XS`–`size/XXL`), single-category labels (`docs-only`, `tests-only`, `ci-only`, `tooling-only`), and `needs-tests` when production code changes without test changes.
+- **Labels:** touched workspace crates (`crate:<name>`, for the files a crate builds or tests) or the groups that contain them, size tiers (`size/XS`–`size/XXL`), single-category labels (`docs-only`, `tests-only`, `ci-only`, `tooling-only`), and `needs-tests` when production code changes without test changes.
 - **Summary comment:** a single comment updated in place on each push.
 
 Example summary comment rendered on a pull request:
@@ -49,7 +49,8 @@ Example summary comment rendered on a pull request:
 - **Python packages:** A project with a named `pyproject.toml` owns the Python files below it and gets a `py:<name>` label. In a uv workspace only the root and the directories `members` matches are packages. Projects among the tests of another Python project, or in directories such as `tests/fixtures`, are test data and belong to whatever encloses them.
 - **Mixed repositories:** Rust files belong to their crate and Python files to their project, so a maturin repository has both a `crate:` and a `py:` label, and a Python QA project inside a Rust repository gets its own. Loose scripts in a repository without a Python project get no label, except below a crate's own directories such as `tests/`.
 - **Crate ownership:** a file belongs to a crate when it sits under the crate's `src/`, `tests/`, `examples/` or `benches/`, is its `Cargo.toml` or build script, or is a target path the crate's manifest declares. Files under a crate's `examples/` or `benches/`, and declared `[[example]]` and `[[bench]]` targets, count as that crate's examples and benches.
-- **Ranked change table:** the summary comment lists one row per crate and one row per file that belongs to no crate, largest change first. Rows beyond `publish.max_table_rows` are folded into a single `N more …` row, and the total always covers every counted file.
+- **Grouped packages:** `[[workspace.groups]]` and `[[python.groups]]` label several crates or projects under one label. A package in a group gets that label instead of its own `crate:` or `py:` label, and the change table folds the members of a group into a single row. A package may belong to several groups and gets the label of every one of them; a member that matches no package is ignored, so a group can be declared before its packages exist.
+- **Ranked change table:** the summary comment lists one row per group, one row per crate and one row per file that belongs to no crate, largest change first. Rows beyond `publish.max_table_rows` are folded into a single `N more …` row, and the total always covers every counted file.
 - **Explained labels:** a collapsed section under the table lists what went into the labels: the size with any multipliers, the `needs-tests` threshold, and which blank lines and files were not counted.
 - **Every line with content counts:** the size tier counts production, test, documentation, comment, CI, tooling, example and bench lines alike; only blank lines, binary files and paths matching `paths.ignore_for_size` stay out. Blank lines are noted under the table instead; `publish.count_blank_lines = true` counts them, under Other. CI, tooling, example and bench lines are shown under Other rather than as production, and never trigger `needs-tests`.
 - **Repository tooling:** files matching `paths.tooling` (the root `scripts/` directory by default) are neither production nor tests. They never trigger `needs-tests`, and a pull request that only changes them gets `tooling-only`. Add your own conventions, such as `tools/**` or `xtask/**`; a tooling file inside a crate still counts toward that crate.
@@ -153,6 +154,7 @@ Common options and environment variables:
 Only keys that differ from defaults need to be specified in `.groma.toml`.
 
 - Size labels count every changed line: production, test, documentation, comments, CI, tooling, examples and benches. Blank lines (unless `publish.count_blank_lines` is set), binary files and paths matching `paths.ignore_for_size` are excluded.
+- `[[workspace.groups]]` and `[[python.groups]]` group packages under a label of their own: `label`, the package names in `members`, and an optional `color` and `description`. A grouped package loses its own label, and two groups may share a package. Groups need the package discovery of their language (`workspace.auto_discover_cargo`, `python.discover_packages`), a label no rule manages, and at least one member.
 - `rules.size.multipliers` weighs kinds of lines differently toward the size label. For example, `multipliers = { production = 2, tests = 0.3 }` suits a project where small changes come with many test lines. `0` leaves a kind out. The total is rounded to whole lines, and the summary table keeps showing actual line counts. `blank_lines` only applies with `publish.count_blank_lines = true`.
 - Unknown keys and invalid values are rejected during config parsing, with line and column diagnostics where applicable.
 
@@ -166,6 +168,7 @@ schema_version = 1
 auto_discover_cargo = true      # one crate:<name> label per Cargo package
 crate_label_prefix = "crate:"
 crate_label_color = "1d76db"
+groups = []                     # [[workspace.groups]] label = "area:core", members = ["groma-model", "groma-rules"]
 
 [paths]
 ignore_for_size = ["**/Cargo.lock", "**/uv.lock", "**/poetry.lock", "**/pylock.toml", "**/pylock.*.toml"]
@@ -184,6 +187,7 @@ detect_tests = true             # find test files by pytest's conventions and co
 discover_packages = true        # one label per Python project
 package_label_prefix = "py:"
 package_label_color = "3572a5"
+groups = []                     # [[python.groups]] label = "area:qa", members = ["qa-suite"]
 
 [rules.size]
 enabled = true
