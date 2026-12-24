@@ -23,7 +23,13 @@ impl Default for PathPatterns {
                 .collect()
         };
         Self {
-            ignore_for_size: globs(&["**/Cargo.lock"]),
+            ignore_for_size: globs(&[
+                "**/Cargo.lock",
+                "**/uv.lock",
+                "**/poetry.lock",
+                "**/pylock.toml",
+                "**/pylock.*.toml",
+            ]),
             tests: globs(&["**/tests/**", "**/tests.rs"]),
             docs: globs(&["docs/**", "**/*.md"]),
             ci: globs(&[".github/**", ".gitlab-ci.yml", ".forgejo/**"]),

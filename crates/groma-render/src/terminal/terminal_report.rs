@@ -27,6 +27,7 @@ pub fn render_terminal_report(
         workspace: _,
         paths: _,
         rust: _,
+        python: _,
         rules: _,
         publish,
     } = config;

@@ -41,6 +41,7 @@ pub fn render_summary_comment(
         workspace: _,
         paths: _,
         rust: _,
+        python: _,
         rules,
         publish:
             PublishConfig {

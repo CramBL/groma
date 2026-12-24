@@ -34,6 +34,7 @@ fn describe_config(config_path: &Utf8Path, config: &Config) -> String {
         workspace: _,
         paths: _,
         rust: _,
+        python: _,
         rules: _,
         publish: _,
     } = config;

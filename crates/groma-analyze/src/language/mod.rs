@@ -1,6 +1,7 @@
 mod interface;
 mod languages;
 mod parser;
+mod python;
 mod rust;
 
 pub(crate) use interface::{

@@ -33,6 +33,7 @@ pub(crate) async fn publish_to_forge(
         workspace: _,
         paths: _,
         rust: _,
+        python: _,
         rules: _,
         publish:
             PublishConfig {
