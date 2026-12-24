@@ -2,9 +2,10 @@ use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
 
 use groma_model::{
-    AnalysisReport, AnalyzedContent, Area, BodyMarker, CalloutSyntax, ChangeLineCounts, Config,
-    EvaluationPlan, FileAnalysis, Finding, LabelName, LineDelta, PackageLanguage, ParseNotice,
-    RenderCapabilities, RevisionSide, RulesConfig, Severity, SizeAssessment, SizeMultiplier,
+    AnalysisReport, AnalyzedContent, AreaLabel, BodyMarker, CalloutSyntax, ChangeLineCounts,
+    Config, EvaluationPlan, FileAnalysis, Finding, LabelName, LineDelta, PackageLanguage,
+    ParseNotice, RenderCapabilities, RevisionSide, RulesConfig, Severity, SizeAssessment,
+    SizeMultiplier,
 };
 
 use super::formatting::{code_span, either_or, line_delta};
@@ -102,10 +103,13 @@ fn callout(callouts: CalloutSyntax, severity: Severity, lines: &[String]) -> Str
     }
 }
 
-/// What a row of the change table stands for: a package, aggregating every file it owns, or a
-/// single file that no package owns.
+/// What a row of the change table stands for: a group, aggregating every file its members own,
+/// a package, aggregating every file it owns, or a single file that no package owns.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum RowName {
+    Group {
+        label: String,
+    },
     Package {
         label: String,
         language: PackageLanguage,
@@ -116,13 +120,13 @@ enum RowName {
 impl RowName {
     fn rendered(&self) -> String {
         match self {
-            Self::Package { label, language: _ } => code_span(label),
+            Self::Group { label } | Self::Package { label, language: _ } => code_span(label),
             Self::File(path) => code_span(path),
         }
     }
 }
 
-/// The changed lines per package and per unattributed file, largest change first.
+/// The changed lines per group, per package and per unattributed file, largest change first.
 ///
 /// Only `max_rows` rows are listed; whatever is left is folded into a single row, so the table
 /// stays readable on a pull request that touches dozens of files. The total always covers every
@@ -150,14 +154,26 @@ pub(super) fn change_table(
             *row = *row + line_counts;
         }
         for area in &file.areas {
-            let Area::Package { language, name: _ } = area;
-            let row = rows
-                .entry(RowName::Package {
-                    label: config.area_name(area),
-                    language: *language,
-                })
-                .or_default();
-            *row = *row + line_counts;
+            for area_label in config.area_labels(area) {
+                let row_name = match area_label {
+                    AreaLabel::Group {
+                        language: _,
+                        group: _,
+                    } => RowName::Group {
+                        label: area_label.name(),
+                    },
+                    AreaLabel::Package {
+                        language,
+                        labels: _,
+                        name: _,
+                    } => RowName::Package {
+                        label: area_label.name(),
+                        language,
+                    },
+                };
+                let row = rows.entry(row_name).or_default();
+                *row = *row + line_counts;
+            }
         }
     }
     rows.retain(|_, counts| {
@@ -212,7 +228,7 @@ pub(super) fn change_table(
     Some(lines.join("\n"))
 }
 
-/// Names the rows that did not fit, for example `_2 more crates, 5 more files_`.
+/// Names the rows that did not fit, for example `_2 more crates, 1 more group, 5 more files_`.
 fn folded_label(folded: &[(RowName, ChangeLineCounts)]) -> String {
     let count = |is_counted: &dyn Fn(&RowName) -> bool| {
         folded.iter().filter(|(name, _)| is_counted(name)).count()
@@ -223,9 +239,10 @@ fn folded_label(folded: &[(RowName, ChangeLineCounts)]) -> String {
         );
         (packages, counted.package_noun())
     });
+    let groups = count(&|name| matches!(name, RowName::Group { label: _ }));
     let files = count(&|name| matches!(name, RowName::File(_)));
     let parts: Vec<String> = packages
-        .chain([(files, "file")])
+        .chain([(groups, "group"), (files, "file")])
         .filter(|(count, _)| *count > 0)
         .map(|(count, noun)| more(count, noun))
         .collect();

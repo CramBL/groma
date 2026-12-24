@@ -4,10 +4,10 @@ use er::{Er, ErContextExt as _, ErResult, er_all, er_bail};
 use serde::Deserialize;
 
 use super::{
-    CompositionRule, MissingTestsRule, PathPatterns, PublishConfig, PythonConfig, RulesConfig,
-    RustConfig, SchemaVersion, SizeRule, WorkspaceConfig,
+    CompositionRule, MissingTestsRule, PackageGroup, PathPatterns, PublishConfig, PythonConfig,
+    RulesConfig, RustConfig, SchemaVersion, SizeRule, WorkspaceConfig,
 };
-use crate::{LabelDefinition, LabelName};
+use crate::{LabelDefinition, LabelName, PackageLanguage};
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -46,6 +46,28 @@ struct ManagedOptOutError {
     label: LabelName,
 }
 
+#[derive(Er)]
+struct DuplicateGroupLabelError {
+    label: LabelName,
+}
+
+#[derive(Er)]
+struct GroupLabelConflictError {
+    label: LabelName,
+    msg: &'static str,
+}
+
+#[derive(Er)]
+struct InvalidGroupMembersError {
+    label: LabelName,
+    msg: &'static str,
+}
+
+#[derive(Er)]
+struct GroupsWithoutDiscoveryError {
+    language: PackageLanguage,
+}
+
 impl Config {
     pub fn from_toml_str(toml_text: &str) -> ErResult<Self, ParseConfigError> {
         let error_context = || ParseConfigError;
@@ -57,6 +79,10 @@ impl Config {
                 config.ensure_managed_labels_are_unique(),
                 config.ensure_marker_fits(),
                 config.ensure_missing_tests_label_is_not_an_opt_out(),
+                config.ensure_group_labels_are_unique(),
+                config.ensure_group_labels_are_no_managed_labels(),
+                config.ensure_groups_have_named_members(),
+                config.ensure_groups_have_discovered_packages(),
             ]
         )?;
 
@@ -159,6 +185,75 @@ impl Config {
         let rule = &self.rules.missing_tests;
         if rule.enabled && rule.opt_out_labels.contains(&rule.label) {
             er_bail!(rule.label.clone());
+        }
+
+        Ok(())
+    }
+
+    /// The groups of every language, which share one namespace of labels.
+    fn all_groups(&self) -> impl Iterator<Item = &PackageGroup> {
+        PackageLanguage::ALL
+            .into_iter()
+            .flat_map(|language| self.package_groups(language).iter())
+    }
+
+    /// Two groups with one label would add it twice and fold two sets of members into one row.
+    fn ensure_group_labels_are_unique(&self) -> ErResult<(), DuplicateGroupLabelError> {
+        let mut seen = BTreeSet::new();
+        for group in self.all_groups() {
+            if !seen.insert(group.label.clone()) {
+                er_bail!(group.label.clone());
+            }
+        }
+
+        Ok(())
+    }
+
+    /// A group label that a rule also manages would be added and removed for two reasons at once.
+    fn ensure_group_labels_are_no_managed_labels(&self) -> ErResult<(), GroupLabelConflictError> {
+        let managed: BTreeSet<LabelName> = self
+            .static_managed_labels()
+            .into_iter()
+            .map(
+                |LabelDefinition {
+                     name,
+                     color: _,
+                     description: _,
+                 }| name,
+            )
+            .collect();
+        for group in self.all_groups() {
+            if managed.contains(&group.label) {
+                er_bail!((
+                    group.label.clone(),
+                    "a group label must not be one of the labels the rules manage"
+                ));
+            }
+        }
+
+        Ok(())
+    }
+
+    /// A group without members can never match a package, which hides a mistake until it matters.
+    fn ensure_groups_have_named_members(&self) -> ErResult<(), InvalidGroupMembersError> {
+        for group in self.all_groups() {
+            if group.members.is_empty() {
+                er_bail!((group.label.clone(), "list at least one package name"));
+            }
+            if group.members.iter().any(|member| member.trim().is_empty()) {
+                er_bail!((group.label.clone(), "package names must not be blank"));
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Groups label the packages groma discovers, so they do nothing while discovery is off.
+    fn ensure_groups_have_discovered_packages(&self) -> ErResult<(), GroupsWithoutDiscoveryError> {
+        for language in PackageLanguage::ALL {
+            if !self.package_groups(language).is_empty() && !self.package_labels(language).enabled {
+                er_bail!(language);
+            }
         }
 
         Ok(())

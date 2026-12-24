@@ -70,6 +70,20 @@ impl GromaOutput {
 }
 
 impl GromaOutput {
+    /// The names of every label groma wants on the review, in the order it lists them.
+    pub fn desired_labels(&self) -> Vec<String> {
+        let labels: Vec<serde_json::Value> =
+            serde_json::from_str(&self.json_pretty("/evaluation/desired_labels"))
+                .expect("desired labels are a list");
+        labels
+            .iter()
+            .filter_map(|label| label.get("name")?.as_str())
+            .map(str::to_owned)
+            .collect()
+    }
+}
+
+impl GromaOutput {
     /// The crate and Python package labels in a JSON report.
     pub fn package_labels(&self) -> Vec<String> {
         let labels: Vec<serde_json::Value> =

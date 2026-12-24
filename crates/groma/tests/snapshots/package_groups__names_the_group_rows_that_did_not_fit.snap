@@ -1,0 +1,13 @@
+---
+source: crates/groma/tests/package_groups.rs
+expression: rendered_comment(&repository)
+---
+<!-- groma:summary -->
+
+| | Prod | Tests | Docs | Other |
+|---|---:|---:|---:|---:|
+| `area:core` | +1 / -0 | 0 | 0 | 0 |
+| _1 more crate, 1 more group, 1 more file_ | +2 / -0 | 0 | +1 / -0 | 0 |
+| **Total** | **+3 / -0** | **0** | **+1 / -0** | **0** |
+
+<a href="https://github.com/CramBL/groma"><img src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg" alt="groma" height="40"></a>

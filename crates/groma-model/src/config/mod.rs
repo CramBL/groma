@@ -1,3 +1,4 @@
+mod package_group;
 mod package_labels;
 mod paths;
 mod publish;
@@ -8,7 +9,8 @@ mod rust;
 mod schema_version;
 mod workspace;
 
-pub use package_labels::PackageLabels;
+pub use package_group::PackageGroup;
+pub use package_labels::{AreaLabel, PackageLabels};
 pub use paths::{GlobPattern, InvalidGlobPatternError, PathPatterns};
 pub use publish::{CommentMarker, InvalidCommentMarkerError, PublishConfig};
 pub use python::PythonConfig;

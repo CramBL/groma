@@ -1,0 +1,22 @@
+---
+source: crates/groma/tests/package_groups.rs
+expression: "repository.groma([\"dry-run\", \"--format\", \"json\", \"--existing-label\",\n\"area:core\", \"--existing-label\",\n\"crate:alpha\",]).json_pretty(\"/publish_decision/plan/labels\")"
+---
+{
+  "kept_managed": [],
+  "to_add": [
+    "crate:gamma"
+  ],
+  "to_create": [
+    {
+      "color": "1d76db",
+      "description": "Touches gamma",
+      "name": "crate:gamma"
+    }
+  ],
+  "to_remove": [
+    "area:core",
+    "crate:alpha"
+  ],
+  "untouched_manual": []
+}

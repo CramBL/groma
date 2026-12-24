@@ -1,0 +1,11 @@
+---
+source: crates/groma/tests/package_groups.rs
+expression: "repository.groma([\"dry-run\", \"--format\", \"json\", \"--base\",\n\"HEAD~1\"]).json_pretty(\"/publish_decision/plan/labels/to_create\")"
+---
+[
+  {
+    "color": "5319e7",
+    "description": "Touches the core crates",
+    "name": "area:core"
+  }
+]

@@ -8,6 +8,10 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+### Added
+
+- `[[workspace.groups]]` and `[[python.groups]]` label several crates or Python projects under one label: a grouped package gets its group's label instead of its own, and the summary table folds the members of a group into a single row. A package can belong to several groups and gets the label of every one of them ([#36](https://github.com/CramBL/groma/issues/36)).
+
 ## [0.6.0] - 2026-12-24
 
 ### Added

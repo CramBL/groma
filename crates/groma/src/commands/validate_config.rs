@@ -76,6 +76,16 @@ fn describe_config(config_path: &Utf8Path, config: &Config) -> String {
             format_color(color),
             scope.to_owned(),
         ]);
+        for group in config.package_groups(language) {
+            rows.push([
+                group.label.to_string(),
+                format_color(group.color.as_ref()),
+                group
+                    .description
+                    .clone()
+                    .unwrap_or_else(|| format!("one per group of {}s", language.package_noun())),
+            ]);
+        }
     }
 
     let name_width = rows

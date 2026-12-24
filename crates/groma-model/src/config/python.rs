@@ -1,5 +1,6 @@
 use serde::Deserialize;
 
+use super::PackageGroup;
 use crate::{HexColor, LabelPrefix};
 
 #[derive(Clone, Debug, Deserialize)]
@@ -12,6 +13,8 @@ pub struct PythonConfig {
     pub discover_packages: bool,
     pub package_label_prefix: LabelPrefix,
     pub package_label_color: Option<HexColor>,
+    /// Labels that stand for several projects, each with the projects it covers.
+    pub groups: Vec<PackageGroup>,
 }
 
 impl Default for PythonConfig {
@@ -21,6 +24,7 @@ impl Default for PythonConfig {
             discover_packages: true,
             package_label_prefix: LabelPrefix::built_in("py:"),
             package_label_color: Some(HexColor::built_in("3572a5")),
+            groups: Vec::new(),
         }
     }
 }
