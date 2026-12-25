@@ -1604,6 +1604,7 @@ dependencies = [
  "jiff",
  "rstest",
  "serde",
+ "serde_json",
  "toml",
  "tracing",
  "tree-sitter",

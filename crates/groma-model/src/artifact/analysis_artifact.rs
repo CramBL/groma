@@ -19,6 +19,8 @@ pub enum ArtifactSchemaVersion {
     /// Counts documentation inside test code and blank lines separately, and gives areas a
     /// language.
     V3,
+    /// Adds the `typescript` package language.
+    V4,
 }
 
 #[derive(Er)]
@@ -35,9 +37,10 @@ impl TryFrom<u32> for ArtifactSchemaVersion {
             1 => Ok(Self::V1),
             2 => Ok(Self::V2),
             3 => Ok(Self::V3),
+            4 => Ok(Self::V4),
             _ => Err(UnsupportedArtifactSchemaVersionError::new(
                 schema_version,
-                &[1, 2, 3],
+                &[1, 2, 3, 4],
             )),
         }
     }
@@ -49,6 +52,7 @@ impl From<ArtifactSchemaVersion> for u32 {
             ArtifactSchemaVersion::V1 => 1,
             ArtifactSchemaVersion::V2 => 2,
             ArtifactSchemaVersion::V3 => 3,
+            ArtifactSchemaVersion::V4 => 4,
         }
     }
 }

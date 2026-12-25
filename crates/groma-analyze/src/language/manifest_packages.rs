@@ -36,18 +36,31 @@ struct WorkspaceRule {
 impl WorkspaceMembers {
     /// Compiles inclusion-only workspace member patterns.
     pub(super) fn from_inclusions(patterns: &[String]) -> Result<Self, globset::Error> {
+        Self::compile(patterns, false)
+    }
+
+    /// Compiles workspace member patterns where a leading `!` excludes matching directories.
+    pub(super) fn from_patterns(patterns: &[String]) -> Result<Self, globset::Error> {
+        Self::compile(patterns, true)
+    }
+
+    fn compile(patterns: &[String], allow_negation: bool) -> Result<Self, globset::Error> {
         let mut rules = Vec::with_capacity(patterns.len());
-        for pattern in patterns {
+        for raw_pattern in patterns {
+            let (excluded, pattern) = if allow_negation {
+                raw_pattern
+                    .strip_prefix('!')
+                    .map_or((false, raw_pattern.as_str()), |pattern| (true, pattern))
+            } else {
+                (false, raw_pattern.as_str())
+            };
             let pattern = pattern.trim_end_matches('/');
             let pattern = pattern.strip_prefix("./").unwrap_or(pattern);
             let matcher = GlobBuilder::new(pattern)
                 .literal_separator(true)
                 .build()?
                 .compile_matcher();
-            rules.push(WorkspaceRule {
-                excluded: false,
-                matcher,
-            });
+            rules.push(WorkspaceRule { excluded, matcher });
         }
         Ok(Self { rules })
     }
