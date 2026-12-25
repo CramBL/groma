@@ -4,7 +4,7 @@
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo-light.svg">
   <img alt="groma" src="https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-logo.svg">
 </picture>
-<p><strong>groma: AST-aware PR summaries and smart labels for Rust and Python repositories.</strong></p>
+<p><strong>groma: AST-aware PR summaries and smart labels for Rust, Python, TypeScript and JavaScript repositories.</strong></p>
 <p>
   <a href="https://crates.io/crates/groma"><img alt="crates.io" src="https://img.shields.io/crates/v/groma"></a>
   <a href="https://github.com/CramBL/groma/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/CramBL/groma/total"></a>
@@ -14,9 +14,9 @@
 </p>
 </div>
 
-A CLI tool that analyzes Rust and Python pull request diffs using tree-sitter and maintains PR labels and a single summary comment on GitHub.
+A CLI tool that analyzes Rust, Python, TypeScript and JavaScript pull request diffs using tree-sitter and maintains PR labels and a single summary comment on GitHub.
 
-`groma` reads the diff directly from git, classifies every added and deleted line of Rust and Python code into production, test, documentation, comment or blank lines, and derives:
+`groma` reads the diff directly from git, classifies every added and deleted line of Rust, Python, TypeScript and JavaScript code into production, test, documentation, comment or blank lines, and derives:
 
 - **Labels:** touched workspace crates (`crate:<name>`, for the files a crate builds or tests) or the groups that contain them, size tiers (`size/XS`–`size/XXL`), single-category labels (`docs-only`, `tests-only`, `ci-only`, `tooling-only`), and `needs-tests` when production code changes without test changes.
 - **Summary comment:** a single comment updated in place on each push.
@@ -44,7 +44,8 @@ Example summary comment rendered on a pull request:
 
 ## Design
 
-- **Dual-revision AST parsing:** Both the base and head revisions of modified Rust and Python files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
+- **Dual-revision AST parsing:** Both the base and head revisions of modified Rust, Python, TypeScript and JavaScript files are parsed with tree-sitter, so deleted lines are classified against the old AST and added lines against the new AST. `#[cfg(test)]`, `cfg(all/any(test, ...))`, `#[test]`, configured attributes (such as `tokio::test`), `if (import.meta.vitest)` blocks, doc comments, and plain comments are classified separately. Files with syntax errors are still classified, with a notice.
+- **TypeScript and JavaScript tests:** `*.test.*`, `*.spec.*`, `*.test-d.*`, `*.spec-d.*`, common test setup files (`test-setup.*`, `setupTests.*`, `vitest.setup.*`, `jest.setup.*`), test runner configs (`vitest.config.*`, `jest.config.*`, `playwright.config.*`, `cypress.config.*`, and similar), and files under `__tests__/`, `__mocks__/`, `e2e/`, `test/`, `tests/`, `playwright/` or `cypress/` are test files. `if (import.meta.vitest)` blocks inside source files count as tests too. `typescript.detect_tests = false` leaves only `paths.tests`. `/** ... */` JSDoc/TSDoc comments count as documentation, and comment-only JSX `{/* ... */}` expressions count as comments.
 - **Python tests:** `conftest.py`, `tests.py`, `test_*.py` and `*_test.py` are test files anywhere. The nearest pytest configuration in `pytest.toml` or `pyproject.toml` adds its `python_files` patterns and the helpers in its `testpaths`. Packages, projects and the uv `module-root` inside `testpaths` stay production, since many projects point it at their own code. `python.detect_tests = false` leaves only `paths.tests`. Docstrings count as documentation.
 - **Python packages:** A project with a named `pyproject.toml` owns the Python files below it and gets a `py:<name>` label. In a uv workspace only the root and the directories `members` matches are packages. Projects among the tests of another Python project, or in directories such as `tests/fixtures`, are test data and belong to whatever encloses them.
 - **Mixed repositories:** Rust files belong to their crate and Python files to their project, so a maturin repository has both a `crate:` and a `py:` label, and a Python QA project inside a Rust repository gets its own. Loose scripts in a repository without a Python project get no label, except below a crate's own directories such as `tests/`.
@@ -171,8 +172,19 @@ crate_label_color = "1d76db"
 groups = []                     # [[workspace.groups]] label = "area:core", members = ["groma-model", "groma-rules"]
 
 [paths]
-ignore_for_size = ["**/Cargo.lock", "**/uv.lock", "**/poetry.lock", "**/pylock.toml", "**/pylock.*.toml"]
-tests = ["**/tests/**", "**/tests.rs"]
+ignore_for_size = [
+  "**/Cargo.lock",
+  "**/uv.lock",
+  "**/poetry.lock",
+  "**/pylock.toml",
+  "**/pylock.*.toml",
+  "**/package-lock.json",
+  "**/yarn.lock",
+  "**/pnpm-lock.yaml",
+  "**/bun.lock",
+  "**/bun.lockb",
+]
+tests = ["**/tests/**", "**/tests.rs", "**/test/**", "**/__tests__/**", "**/__mocks__/**", "**/__snapshots__/**", "**/e2e/**"]
 docs = ["docs/**", "**/*.md"]
 ci = [".github/**", ".gitlab-ci.yml", ".forgejo/**"]
 examples = ["examples/**"]      # plus every crate's own examples, found through Cargo
@@ -188,6 +200,9 @@ discover_packages = true        # one label per Python project
 package_label_prefix = "py:"
 package_label_color = "3572a5"
 groups = []                     # [[python.groups]] label = "area:qa", members = ["qa-suite"]
+
+[typescript]
+detect_tests = true             # find TS/JS test files, test directories and test runner configs
 
 [rules.size]
 enabled = true

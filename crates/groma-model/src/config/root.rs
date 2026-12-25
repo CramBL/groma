@@ -5,7 +5,7 @@ use serde::Deserialize;
 
 use super::{
     CompositionRule, MissingTestsRule, PackageGroup, PathPatterns, PublishConfig, PythonConfig,
-    RulesConfig, RustConfig, SchemaVersion, SizeRule, WorkspaceConfig,
+    RulesConfig, RustConfig, SchemaVersion, SizeRule, TypeScriptConfig, WorkspaceConfig,
 };
 use crate::{LabelDefinition, LabelName, PackageLanguage};
 
@@ -21,6 +21,8 @@ pub struct Config {
     pub rust: RustConfig,
     #[serde(default)]
     pub python: PythonConfig,
+    #[serde(default)]
+    pub typescript: TypeScriptConfig,
     #[serde(default)]
     pub rules: RulesConfig,
     #[serde(default)]
@@ -103,6 +105,7 @@ impl Config {
             paths: _,
             rust: _,
             python: _,
+            typescript: _,
             publish: _,
         } = self;
         let unstyled = |name: &LabelName| LabelDefinition {

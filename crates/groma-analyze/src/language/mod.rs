@@ -4,6 +4,7 @@ mod manifest_packages;
 mod parser;
 mod python;
 mod rust;
+mod typescript;
 
 pub(crate) use interface::{
     Language, PackageFile, PackageTarget, ResolvePackageError, ResolveTestOnlyError,

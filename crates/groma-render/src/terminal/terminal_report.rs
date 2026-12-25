@@ -28,6 +28,7 @@ pub fn render_terminal_report(
         paths: _,
         rust: _,
         python: _,
+        typescript: _,
         rules: _,
         publish,
     } = config;

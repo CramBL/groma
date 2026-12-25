@@ -7,6 +7,7 @@ mod root;
 mod rules;
 mod rust;
 mod schema_version;
+mod typescript;
 mod workspace;
 
 pub use package_group::PackageGroup;
@@ -22,4 +23,5 @@ pub use rules::{
 };
 pub use rust::{AttributePath, InvalidAttributePathError, RustConfig};
 pub use schema_version::{SchemaVersion, UnsupportedSchemaVersionError};
+pub use typescript::TypeScriptConfig;
 pub use workspace::WorkspaceConfig;

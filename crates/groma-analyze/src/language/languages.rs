@@ -5,6 +5,7 @@ use groma_vcs::VcsProvider;
 
 use super::python::PythonLanguage;
 use super::rust::RustLanguage;
+use super::typescript::TypeScriptLanguage;
 use super::{Language, PackageFile, ResolvePackageError, ResolveTestOnlyError};
 use crate::path_classification::PathClassifier;
 
@@ -20,6 +21,7 @@ impl Languages {
             languages: vec![
                 Box::new(RustLanguage::new(config)),
                 Box::new(PythonLanguage::new(config, path_classifier)),
+                Box::new(TypeScriptLanguage::new(config)),
             ],
         }
     }
