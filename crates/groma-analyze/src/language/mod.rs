@@ -8,6 +8,7 @@ mod python;
 mod rust;
 mod toml;
 mod typescript;
+mod yaml;
 
 pub(crate) use interface::{
     Language, PackageFile, PackageTarget, ResolvePackageError, ResolveTestOnlyError,

@@ -29,7 +29,7 @@ exit code: 0
         "excluded_from_size": false,
         "content": {
           "kind": "text",
-          "analyzer": "fallback-path",
+          "analyzer": "yaml-tree-sitter",
           "line_counts": {
             "production": {
               "added": 7,
