@@ -4,6 +4,7 @@ use groma_model::{Config, RevisionId};
 use groma_vcs::VcsProvider;
 
 use super::c::CLanguage;
+use super::cpp::CppLanguage;
 use super::css::CssLanguage;
 use super::html::HtmlLanguage;
 use super::python::PythonLanguage;
@@ -28,6 +29,7 @@ impl Languages {
                 Box::new(PythonLanguage::new(config, path_classifier)),
                 Box::new(TypeScriptLanguage::new(config, path_classifier)),
                 Box::new(CLanguage),
+                Box::new(CppLanguage),
                 Box::new(HtmlLanguage),
                 Box::new(CssLanguage),
                 Box::new(TomlLanguage),
