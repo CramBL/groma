@@ -10,6 +10,7 @@ mod manifest_packages;
 mod parser;
 mod python;
 mod rust;
+mod shell;
 mod toml;
 mod typescript;
 mod yaml;

@@ -10,6 +10,7 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ### Added
 
+- Shell support (`.sh`, `.bash`): `#` comments are classified separately from shell commands (keeping shebang lines and `#` inside strings/heredocs as code). ([#84](https://github.com/CramBL/groma/issues/84))
 - `c:<name>` and `cpp:<name>` package discovery from `CMakeLists.txt` `project(...)` declarations, including `examples/`/`benches/` recognition, `c.discover_packages` / `cpp.discover_packages`, custom prefixes/colors, and `[[c.groups]]` / `[[cpp.groups]]`. ([#80](https://github.com/CramBL/groma/issues/80))
 - CMake support (`CMakeLists.txt`, `*.cmake`, `*.cmake.in`): `#` line comments and `#[[ ... ]]` bracket comments are classified separately from CMake commands. ([#79](https://github.com/CramBL/groma/issues/79))
 - C++ support (`.cc`, `.cpp`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.ipp`, `.tpp`): code, Doxygen doc comments (`/** ... */`, `/*! ... */`, `///`, `//!`), and plain comments (`//`, `/* ... */`) are classified separately. ([#78](https://github.com/CramBL/groma/issues/78))
