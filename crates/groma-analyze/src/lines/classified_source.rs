@@ -83,6 +83,17 @@ impl SourceMarks {
         self.mark_from(node.start_position().row, node, mark);
     }
 
+    /// Marks a single 0-indexed row.
+    pub(crate) fn mark_row(&mut self, row: usize, mark: RowMark) {
+        if let Some(marks) = self.rows.get_mut(row) {
+            match mark {
+                RowMark::Code => marks.code = true,
+                RowMark::Documentation => marks.documentation = true,
+                RowMark::Test => marks.test = true,
+            }
+        }
+    }
+
     /// Marks every row from `start_row` to the last row of `node`.
     pub(crate) fn mark_from(&mut self, start_row: usize, node: Node<'_>, mark: RowMark) {
         let end_row = last_row(node).min(self.rows.len().saturating_sub(1));

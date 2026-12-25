@@ -42,6 +42,7 @@ pub fn render_summary_comment(
         paths: _,
         rust: _,
         python: _,
+        typescript: _,
         rules,
         publish:
             PublishConfig {
