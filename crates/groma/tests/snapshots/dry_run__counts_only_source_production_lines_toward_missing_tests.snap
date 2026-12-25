@@ -1,6 +1,6 @@
 ---
 source: crates/groma/tests/dry_run.rs
-expression: "repository.groma([\"dry-run\", \"--format\", \"json\"])"
+expression: repository.dry_run_json()
 ---
 exit code: 0
 --- stdout
@@ -182,7 +182,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n> [!WARNING]\n> **Missing tests:** `+4 / -0` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `.github/workflows/ci.yml` | 0 | 0 | 0 | +7 / -0 |\n| `crate:beta` | +4 / -0 | 0 | 0 | 0 |\n| **Total** | **+4 / -0** | **0** | **0** | **+7 / -0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 11 changed lines\n- `needs-tests`: more than 2 production lines changed without test changes\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n> [!WARNING]\n> **Missing tests:** `+4 / -0` production lines changed with no test changes detected.\n> Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `.github/workflows/ci.yml` | 0 | 0 | 0 | +7 / -0 |\n| `crate:beta` | +4 / -0 | 0 | 0 | 0 |\n| **Total** | **+4 / -0** | **0** | **0** | **+7 / -0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 11 changed lines\n- `needs-tests`: more than 2 production lines changed without test changes\n- Other: +7 / -0 ci\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

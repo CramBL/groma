@@ -93,3 +93,51 @@ fn keeps_warnings_and_the_icon_when_trimming_to_the_byte_budget() {
     assert!(comment.contains("<img src="), "icon was dropped: {comment}");
     insta::assert_snapshot!(comment);
 }
+
+#[test]
+fn breaks_down_other_sub_buckets_in_how_this_was_counted() {
+    let repository = TestRepository::new(env!("CARGO_BIN_EXE_groma"));
+    files!(repository, {
+        ".groma.toml" => "schema_version = 1\n",
+        "Cargo.toml" => r#"
+            [package]
+            name = "widget"
+            "#,
+        "src/lib.rs" => "pub fn widget() {}\n",
+        "examples/demo.rs" => "fn main() {}\n",
+        "benches/bench_a.rs" => "fn main() {}\n",
+        "scripts/check.sh" => "#!/bin/sh\necho ok\n",
+    })
+    .commit("base")
+    .checkout_new_branch("feature");
+    files!(repository, {
+        "src/lib.rs" => r"
+            // A plain comment.
+            pub fn widget() {}
+            ",
+        "examples/demo.rs" => r"
+            fn main() {
+                let _ = 1;
+            }
+            ",
+        "benches/bench_a.rs" => r"
+            fn main() {
+                let _ = 2;
+            }
+            ",
+        "scripts/check.sh" => r"
+            #!/bin/sh
+            echo ok
+            echo done
+            ",
+    })
+    .commit("touch other buckets");
+
+    let comment = repository.dry_run_json().comment();
+    assert!(
+        comment.contains(
+            "- Other: +3 / -1 examples, +3 / -1 benches, +1 / -0 tooling, +1 / -0 comments"
+        ),
+        "expected Other sub-bucket breakdown in comment:\n{comment}"
+    );
+}

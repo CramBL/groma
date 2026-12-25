@@ -1,6 +1,6 @@
 ---
 source: crates/groma/tests/change_table.rs
-expression: rendered_comment(&repository)
+expression: repository.dry_run_json().comment()
 ---
 <!-- groma:summary -->
 
@@ -15,6 +15,7 @@ expression: rendered_comment(&repository)
 <summary>How this was counted</summary>
 
 - `size/XS`: 17 changed lines
+- Other: +7 / -0 ci, +3 / -0 tooling
 
 </details>
 
