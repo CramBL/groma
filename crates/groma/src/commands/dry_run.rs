@@ -7,7 +7,7 @@ use groma_model::{
     AnalysisReport, EvaluationPlan, ForgeDialect, ForgeState, PublishDecision, ReviewMetadata,
     ReviewStack,
 };
-use groma_render::{render_summary_comment, render_terminal_report};
+use groma_render::{ExplainFormat, render_summary_comment, render_terminal_report};
 use groma_rules::{build_publish_plan, evaluate};
 use groma_vcs::{GitVcs, StackPlacement};
 use serde::Serialize;
@@ -41,6 +41,8 @@ pub(crate) fn dry_run(
         existing_labels,
         pull_request_body,
         forge_dialect,
+        explain,
+        areas,
         format,
     }: DryRunArguments,
 ) -> ErResult<(), DryRunError> {
@@ -105,6 +107,9 @@ pub(crate) fn dry_run(
     match format {
         OutputFormat::Pretty => {
             let display_path = relative_to(&config_path, &working_directory);
+            let explain = explain
+                .map(ExplainFormat::from)
+                .or_else(|| (!areas.is_empty()).then_some(ExplainFormat::Tree));
             let report_text = render_terminal_report()
                 .heading("groma dry-run (NO CHANGES APPLIED)")
                 .report(&report)
@@ -114,6 +119,8 @@ pub(crate) fn dry_run(
                 .config(&config)
                 .config_path(display_path.as_str())
                 .forge_dialect(forge_dialect)
+                .maybe_explain(explain)
+                .area_filter(&areas)
                 .call();
 
             write_output(anstream::stdout().lock(), &report_text).er(error_context)

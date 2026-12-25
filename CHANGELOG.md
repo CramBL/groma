@@ -8,6 +8,10 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+### Added
+
+- `groma dry-run --explain[=tree|table]` and repeatable `--area <LABEL>` flags show per-file attribution, category, analyzer, and line-count buckets in terminal output (`--area` implies `--explain=tree`). ([#70](https://github.com/CramBL/groma/issues/70))
+
 ## [0.7.0] - 2026-12-25
 
 ### Added

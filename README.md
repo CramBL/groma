@@ -146,6 +146,8 @@ Reference workflows are provided in [`examples/github-actions`](examples/github-
 
 Common options and environment variables:
 
+- `--explain[=tree|table]` — show a per-file attribution breakdown in `dry-run` (defaults to `tree`).
+- `--area <LABEL>` — filter `dry-run` attribution output to one or more area labels (repeatable; implies `--explain=tree`).
 - `--format json` — emit machine-readable JSON from `dry-run`, `publish`, and `run`.
 - `--color auto|always|never` — control ANSI color output.
 - `--log-format pretty|json` — set log formatting.
