@@ -10,6 +10,7 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ### Added
 
+- `publish.columns` (`examples` and `benches`), `rules.missing_tests.satisfied_by`, and `rules.composition.docs_only_includes` / `tests_only_includes` let repositories control how `examples` and `benches` roll into summary table columns and participate in composition and missing-tests rules while keeping analysis factual. ([#66](https://github.com/CramBL/groma/issues/66))
 - The PR summary comment's "How this was counted" section now lists the non-zero sub-buckets that make up the `Other` column (`examples`, `benches`, `ci`, `tooling`, `comments`, and `blank` when counted). ([#67](https://github.com/CramBL/groma/issues/67))
 - `groma dry-run --explain[=tree|table]` and repeatable `--area <LABEL>` flags show per-file attribution, category, analyzer, and line-count buckets in terminal output (`--area` implies `--explain=tree`). ([#70](https://github.com/CramBL/groma/issues/70))
 

@@ -10,19 +10,20 @@ mod revision;
 
 pub use analysis::{
     AnalysisReport, AnalyzedContent, Area, ChangeLineCounts, FileAnalysis, LineCounts, LineDelta,
-    LineKind, PackageLanguage, ParseNotice, PathCategory,
+    LineKind, PackageLanguage, ParseNotice, PathCategory, TableRowCounts,
 };
 pub use artifact::{
     AnalysisArtifact, ArtifactSchemaVersion, UnsupportedArtifactSchemaVersionError,
 };
 pub use config::{
     AreaLabel, AttributePath, BodyMarker, BoundedSizeThreshold, CommentMarker, CompositionRule,
-    Config, DuplicateManagedLabelError, GlobPattern, InvalidAttributePathError,
+    CompositionTarget, Config, DuplicateManagedLabelError, GlobPattern, InvalidAttributePathError,
     InvalidBodyMarkerError, InvalidCommentMarkerError, InvalidGlobPatternError,
-    InvalidSizeMultiplierError, InvalidSizeThresholdsError, MissingTestsRule, PackageGroup,
-    PackageLabels, ParseConfigError, PathPatterns, PublishConfig, PythonConfig, RulesConfig,
-    RustConfig, SchemaVersion, Severity, SizeMultiplier, SizeMultipliers, SizeRule, SizeThresholds,
-    TypeScriptConfig, UnsupportedSchemaVersionError, WorkspaceConfig,
+    InvalidSizeMultiplierError, InvalidSizeThresholdsError, MissingTestsRule,
+    MissingTestsSatisfier, PackageGroup, PackageLabels, ParseConfigError, PathPatterns,
+    PublishConfig, PythonConfig, RulesConfig, RustConfig, SchemaVersion, Severity, SizeMultiplier,
+    SizeMultipliers, SizeRule, SizeThresholds, TableColumn, TableColumnMapping, TypeScriptConfig,
+    UnsupportedSchemaVersionError, WorkspaceConfig,
 };
 pub use diff::{DiffContent, FileChange, FileDiff, LineNumber};
 pub use label::{

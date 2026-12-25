@@ -411,6 +411,7 @@ fn comment_action(
         max_table_rows: _,
         show_logo: _,
         count_blank_lines: _,
+        columns: _,
     }: &PublishConfig,
 ) -> Vec<String> {
     let action = match action {

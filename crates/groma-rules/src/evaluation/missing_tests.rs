@@ -1,6 +1,6 @@
 use groma_model::{
-    AnalyzedContent, FileAnalysis, Finding, LabelDefinition, LineCounts, LineDelta,
-    MissingTestsRule, PathCategory, ReviewMetadata,
+    AnalyzedContent, ChangeLineCounts, FileAnalysis, Finding, LabelDefinition, MissingTestsRule,
+    MissingTestsSatisfier, ReviewMetadata,
 };
 
 pub(super) fn missing_tests_finding(
@@ -11,6 +11,7 @@ pub(super) fn missing_tests_finding(
         opt_out_labels,
         opt_out_body_markers,
         severity,
+        satisfied_by,
     }: &MissingTestsRule,
     files: &[FileAnalysis],
     ReviewMetadata {
@@ -19,27 +20,26 @@ pub(super) fn missing_tests_finding(
         stack: _,
     }: &ReviewMetadata,
 ) -> Option<(Finding, LabelDefinition)> {
-    let LineCounts {
-        production,
-        test,
-        documentation: _,
-        test_documentation: _,
-        comment: _,
-        blank: _,
-    } = sum_line_counts_checked_for_missing_tests(files);
+    let counts = sum_counts_checked_for_missing_tests(files);
+    let satisfied = satisfied_by.iter().any(|satisfier| {
+        let delta = match satisfier {
+            MissingTestsSatisfier::Tests => counts.test,
+            MissingTestsSatisfier::Examples => counts.examples,
+            MissingTestsSatisfier::Benches => counts.benches,
+        };
+        delta.changed_lines() > 0
+    });
     let opted_out = labels.iter().any(|label| opt_out_labels.contains(label))
         || opt_out_body_markers
             .iter()
             .any(|marker| body.contains(marker.as_str()));
-    let triggered = *enabled
-        && production.changed_lines() > *min_prod_lines
-        && test.changed_lines() == 0
-        && !opted_out;
+    let triggered =
+        *enabled && counts.production.changed_lines() > *min_prod_lines && !satisfied && !opted_out;
     triggered.then(|| {
         (
             Finding::MissingTests {
                 severity: *severity,
-                production_lines: production,
+                production_lines: counts.production,
                 min_prod_lines: *min_prod_lines,
                 opt_out_labels: opt_out_labels.clone(),
                 opt_out_body_markers: opt_out_body_markers.clone(),
@@ -53,13 +53,13 @@ pub(super) fn missing_tests_finding(
     })
 }
 
-/// Line totals that can trigger the missing-tests rule.
+/// Line totals checked for the missing-tests rule.
 ///
-/// Only production lines in `Source` files count toward the trigger: CI, example and bench
-/// changes are not production code that needs tests, and documentation files never carry
-/// production lines. Test lines keep counting from every file, so a change that adds tests
-/// anywhere still satisfies the rule.
-fn sum_line_counts_checked_for_missing_tests(files: &[FileAnalysis]) -> LineCounts {
+/// Only production lines in `Source` files count toward the trigger: CI, tooling, example and
+/// bench changes are not production code that needs tests, and documentation files never carry
+/// production lines. Test, example and bench buckets are kept intact so `satisfied_by` can
+/// check whichever categories count as tests.
+fn sum_counts_checked_for_missing_tests(files: &[FileAnalysis]) -> ChangeLineCounts {
     files
         .iter()
         .filter(|file| !file.excluded_from_size)
@@ -69,37 +69,10 @@ fn sum_line_counts_checked_for_missing_tests(files: &[FileAnalysis]) -> LineCoun
                 analyzer: _,
                 line_counts,
                 parse_notices: _,
-            } => Some((file.path_category, *line_counts)),
+            } => Some(ChangeLineCounts::from_path_category_and_line_counts(
+                file.path_category,
+                *line_counts,
+            )),
         })
-        .fold(
-            LineCounts::default(),
-            |total, (path_category, line_counts)| {
-                let LineCounts {
-                    production,
-                    test,
-                    documentation,
-                    test_documentation,
-                    comment,
-                    blank,
-                } = line_counts;
-                let production = match path_category {
-                    PathCategory::Source => production,
-                    PathCategory::Test
-                    | PathCategory::Documentation
-                    | PathCategory::Ci
-                    | PathCategory::Example
-                    | PathCategory::Bench
-                    | PathCategory::Tooling => LineDelta::default(),
-                };
-                total
-                    + LineCounts {
-                        production,
-                        test,
-                        documentation,
-                        test_documentation,
-                        comment,
-                        blank,
-                    }
-            },
-        )
+        .fold(ChangeLineCounts::default(), |total, counts| total + counts)
 }

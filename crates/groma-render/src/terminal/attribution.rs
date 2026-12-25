@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use groma_model::{
     AnalysisReport, AnalyzedContent, ChangeLineCounts, Config, FileAnalysis, LabelName, LineDelta,
-    PathCategory,
+    PathCategory, TableColumnMapping, TableRowCounts,
 };
 
 use super::styles::{self, styled};
@@ -86,6 +86,7 @@ pub(super) fn render_attribution(
     area_filter: &[LabelName],
 ) -> Vec<String> {
     let count_blank_lines = config.publish.count_blank_lines;
+    let columns = config.publish.columns;
     let groups = build_area_groups(report, config, area_filter, count_blank_lines);
     let mut lines = vec![styled(styles::HEADING, "[Attribution]")];
     if groups.is_empty() {
@@ -102,8 +103,12 @@ pub(super) fn render_attribution(
             lines.push(String::new());
         }
         match format {
-            ExplainFormat::Tree => render_tree_group(&mut lines, group, count_blank_lines),
-            ExplainFormat::Table => render_table_group(&mut lines, group, count_blank_lines),
+            ExplainFormat::Tree => {
+                render_tree_group(&mut lines, group, columns, count_blank_lines);
+            }
+            ExplainFormat::Table => {
+                render_table_group(&mut lines, group, columns, count_blank_lines);
+            }
         }
     }
     lines
@@ -183,8 +188,13 @@ const CATEGORY_ORDER: [PathCategory; 7] = [
     PathCategory::Test,
 ];
 
-fn render_tree_group(lines: &mut Vec<String>, group: &AreaGroup<'_>, count_blank_lines: bool) {
-    let summary = format_area_summary(group.total, count_blank_lines);
+fn render_tree_group(
+    lines: &mut Vec<String>,
+    group: &AreaGroup<'_>,
+    columns: TableColumnMapping,
+    count_blank_lines: bool,
+) {
+    let summary = format_area_summary(group.total, columns, count_blank_lines);
     let file_count = format_file_count(group.files.len());
     lines.push(format!(
         "{}  {summary}  ({file_count})",
@@ -217,7 +227,7 @@ fn render_tree_group(lines: &mut Vec<String>, group: &AreaGroup<'_>, count_blank
             .iter()
             .filter(|entry| !entry.file.excluded_from_size)
             .fold(ChangeLineCounts::default(), |sum, entry| sum + entry.counts);
-        let category_label = category_heading(category);
+        let category_label = category_heading(category, columns);
         let category_summary = format_detailed_buckets(category_total, count_blank_lines);
         let blank_suffix = if !count_blank_lines && category_total.blank != LineDelta::default() {
             format!("  (blank {})", signed(category_total.blank))
@@ -255,7 +265,12 @@ fn render_tree_group(lines: &mut Vec<String>, group: &AreaGroup<'_>, count_blank
     }
 }
 
-fn render_table_group(lines: &mut Vec<String>, group: &AreaGroup<'_>, count_blank_lines: bool) {
+fn render_table_group(
+    lines: &mut Vec<String>,
+    group: &AreaGroup<'_>,
+    columns: TableColumnMapping,
+    count_blank_lines: bool,
+) {
     lines.push(format!(
         "{}  ({})",
         styled(styles::HEADING, group.key.display_name()),
@@ -283,13 +298,19 @@ fn render_table_group(lines: &mut Vec<String>, group: &AreaGroup<'_>, count_blan
             } else {
                 entry.analyzer.to_owned()
             };
+            let TableRowCounts {
+                production,
+                tests,
+                docs,
+                other,
+            } = entry.counts.table_row(columns, count_blank_lines);
             [
                 entry.file.change.current_path().as_str().to_owned(),
                 category_short_name(entry.file.path_category).to_owned(),
-                compact_delta(entry.counts.production),
-                compact_delta(entry.counts.test),
-                compact_delta(entry.counts.documentation),
-                compact_delta(entry.counts.other(count_blank_lines)),
+                compact_delta(production),
+                compact_delta(tests),
+                compact_delta(docs),
+                compact_delta(other),
                 analyzer,
             ]
         })
@@ -330,15 +351,15 @@ fn format_table_row(cells: &[String; 7], widths: &[usize; 7]) -> String {
     )
 }
 
-fn category_heading(category: PathCategory) -> &'static str {
+fn category_heading(category: PathCategory, columns: TableColumnMapping) -> String {
     match category {
-        PathCategory::Source => "source",
-        PathCategory::Test => "test",
-        PathCategory::Documentation => "docs",
-        PathCategory::Ci => "ci -> other",
-        PathCategory::Tooling => "tooling -> other",
-        PathCategory::Example => "example -> other",
-        PathCategory::Bench => "bench -> other",
+        PathCategory::Source => "source".to_owned(),
+        PathCategory::Test => "test".to_owned(),
+        PathCategory::Documentation => "docs".to_owned(),
+        PathCategory::Ci => "ci -> other".to_owned(),
+        PathCategory::Tooling => "tooling -> other".to_owned(),
+        PathCategory::Example => format!("example -> {}", columns.examples.short_name()),
+        PathCategory::Bench => format!("bench -> {}", columns.benches.short_name()),
     }
 }
 
@@ -354,12 +375,22 @@ fn category_short_name(category: PathCategory) -> &'static str {
     }
 }
 
-fn format_area_summary(counts: ChangeLineCounts, count_blank_lines: bool) -> String {
+fn format_area_summary(
+    counts: ChangeLineCounts,
+    columns: TableColumnMapping,
+    count_blank_lines: bool,
+) -> String {
+    let TableRowCounts {
+        production,
+        tests,
+        docs,
+        other,
+    } = counts.table_row(columns, count_blank_lines);
     let parts: Vec<String> = [
-        ("prod", counts.production),
-        ("tests", counts.test),
-        ("docs", counts.documentation),
-        ("other", counts.other(count_blank_lines)),
+        ("prod", production),
+        ("tests", tests),
+        ("docs", docs),
+        ("other", other),
     ]
     .into_iter()
     .filter(|(_, delta)| *delta != LineDelta::default())

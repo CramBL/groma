@@ -44,6 +44,7 @@ pub(crate) async fn publish_to_forge(
                 max_table_rows: _,
                 show_logo: _,
                 count_blank_lines: _,
+                columns: _,
             },
     } = trusted_config;
 

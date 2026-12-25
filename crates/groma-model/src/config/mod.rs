@@ -13,13 +13,16 @@ mod workspace;
 pub use package_group::PackageGroup;
 pub use package_labels::{AreaLabel, PackageLabels};
 pub use paths::{GlobPattern, InvalidGlobPatternError, PathPatterns};
-pub use publish::{CommentMarker, InvalidCommentMarkerError, PublishConfig};
+pub use publish::{
+    CommentMarker, InvalidCommentMarkerError, PublishConfig, TableColumn, TableColumnMapping,
+};
 pub use python::PythonConfig;
 pub use root::{Config, DuplicateManagedLabelError, ParseConfigError};
 pub use rules::{
-    BodyMarker, BoundedSizeThreshold, CompositionRule, InvalidBodyMarkerError,
-    InvalidSizeMultiplierError, InvalidSizeThresholdsError, MissingTestsRule, RulesConfig,
-    Severity, SizeMultiplier, SizeMultipliers, SizeRule, SizeThresholds,
+    BodyMarker, BoundedSizeThreshold, CompositionRule, CompositionTarget, InvalidBodyMarkerError,
+    InvalidSizeMultiplierError, InvalidSizeThresholdsError, MissingTestsRule,
+    MissingTestsSatisfier, RulesConfig, Severity, SizeMultiplier, SizeMultipliers, SizeRule,
+    SizeThresholds,
 };
 pub use rust::{AttributePath, InvalidAttributePathError, RustConfig};
 pub use schema_version::{SchemaVersion, UnsupportedSchemaVersionError};
