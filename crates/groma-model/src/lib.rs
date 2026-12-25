@@ -16,14 +16,14 @@ pub use artifact::{
     AnalysisArtifact, ArtifactSchemaVersion, UnsupportedArtifactSchemaVersionError,
 };
 pub use config::{
-    AreaLabel, AttributePath, BodyMarker, BoundedSizeThreshold, CommentMarker, CompositionRule,
-    CompositionTarget, Config, DuplicateManagedLabelError, GlobPattern, InvalidAttributePathError,
-    InvalidBodyMarkerError, InvalidCommentMarkerError, InvalidGlobPatternError,
-    InvalidSizeMultiplierError, InvalidSizeThresholdsError, MissingTestsRule,
-    MissingTestsSatisfier, PackageGroup, PackageLabels, ParseConfigError, PathPatterns,
-    PublishConfig, PythonConfig, RulesConfig, RustConfig, SchemaVersion, Severity, SizeMultiplier,
-    SizeMultipliers, SizeRule, SizeThresholds, TableColumn, TableColumnMapping, TypeScriptConfig,
-    UnsupportedSchemaVersionError, WorkspaceConfig,
+    AreaLabel, AttributePath, BodyMarker, BoundedSizeThreshold, CConfig, CommentMarker,
+    CompositionRule, CompositionTarget, Config, CppConfig, DuplicateManagedLabelError, GlobPattern,
+    InvalidAttributePathError, InvalidBodyMarkerError, InvalidCommentMarkerError,
+    InvalidGlobPatternError, InvalidSizeMultiplierError, InvalidSizeThresholdsError,
+    MissingTestsRule, MissingTestsSatisfier, PackageGroup, PackageLabels, ParseConfigError,
+    PathPatterns, PublishConfig, PythonConfig, RulesConfig, RustConfig, SchemaVersion, Severity,
+    SizeMultiplier, SizeMultipliers, SizeRule, SizeThresholds, TableColumn, TableColumnMapping,
+    TypeScriptConfig, UnsupportedSchemaVersionError, WorkspaceConfig,
 };
 pub use diff::{DiffContent, FileChange, FileDiff, LineNumber};
 pub use label::{

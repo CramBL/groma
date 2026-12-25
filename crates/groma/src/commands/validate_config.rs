@@ -36,6 +36,8 @@ fn describe_config(config_path: &Utf8Path, config: &Config) -> String {
         rust: _,
         python: _,
         typescript: _,
+        c: _,
+        cpp: _,
         rules: _,
         publish: _,
     } = config;
@@ -72,6 +74,8 @@ fn describe_config(config_path: &Utf8Path, config: &Config) -> String {
             PackageLanguage::Rust => "one per crate in the Cargo workspace",
             PackageLanguage::Python => "one per Python project",
             PackageLanguage::TypeScript => "one per TypeScript/JavaScript package",
+            PackageLanguage::C => "one per CMake C project",
+            PackageLanguage::Cpp => "one per CMake C++ project",
         };
         rows.push([
             format!("{}<{} name>", prefix.as_str(), language.package_noun()),

@@ -211,6 +211,18 @@ package_label_prefix = "ts:"
 package_label_color = "3178c6"
 groups = []                     # [[typescript.groups]] label = "area:frontend", members = ["@acme/web"]
 
+[c]
+discover_packages = true        # one label per CMake C project
+package_label_prefix = "c:"
+package_label_color = "555555"
+groups = []                     # [[c.groups]] label = "area:sdk-c", members = ["GeoTraceC"]
+
+[cpp]
+discover_packages = true        # one label per CMake C++ project
+package_label_prefix = "cpp:"
+package_label_color = "f34b7d"
+groups = []                     # [[cpp.groups]] label = "area:sdk-cpp", members = ["GeoTraceCpp"]
+
 [rules.size]
 enabled = true
 # How much a changed line of each kind counts toward the size label

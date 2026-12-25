@@ -351,7 +351,7 @@ async fn publishes_artifacts_from_an_older_analyze() -> ErTest {
 #[tokio::test(flavor = "multi_thread")]
 async fn rejects_artifacts_from_a_newer_analyze() -> ErTest {
     let pull_request = analyzed_stacked_pull_request();
-    rewrite_artifact_schema_version(&pull_request, 5)?;
+    rewrite_artifact_schema_version(&pull_request, 6)?;
 
     let github = github_with_stacked_pull_request(&pull_request.head, "feature-a", vec![]).await;
 

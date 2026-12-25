@@ -21,6 +21,8 @@ pub enum ArtifactSchemaVersion {
     V3,
     /// Adds the `typescript` package language.
     V4,
+    /// Adds the `c` and `cpp` package languages.
+    V5,
 }
 
 #[derive(Er)]
@@ -38,9 +40,10 @@ impl TryFrom<u32> for ArtifactSchemaVersion {
             2 => Ok(Self::V2),
             3 => Ok(Self::V3),
             4 => Ok(Self::V4),
+            5 => Ok(Self::V5),
             _ => Err(UnsupportedArtifactSchemaVersionError::new(
                 schema_version,
-                &[1, 2, 3, 4],
+                &[1, 2, 3, 4, 5],
             )),
         }
     }
@@ -53,6 +56,7 @@ impl From<ArtifactSchemaVersion> for u32 {
             ArtifactSchemaVersion::V2 => 2,
             ArtifactSchemaVersion::V3 => 3,
             ArtifactSchemaVersion::V4 => 4,
+            ArtifactSchemaVersion::V5 => 5,
         }
     }
 }

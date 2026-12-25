@@ -1,15 +1,33 @@
 use camino::Utf8Path;
 use er::ErResult;
-use groma_model::RevisionId;
+use groma_model::{Config, PackageLanguage, RevisionId};
 use groma_vcs::VcsProvider;
 
 use super::source_classification::classify_cpp_source;
+use crate::language::cmake::CMakeManifestFormat;
+use crate::language::manifest_packages::ManifestPackages;
 use crate::language::parser::ParseSourceError;
 use crate::language::{Language, PackageFile, ResolvePackageError, ResolveTestOnlyError};
 use crate::lines::ClassifiedSource;
+use crate::path_classification::PathClassifier;
 
-#[derive(Debug, Default)]
-pub(crate) struct CppLanguage;
+#[derive(Debug)]
+pub(crate) struct CppLanguage {
+    packages: Option<ManifestPackages<CMakeManifestFormat>>,
+}
+
+impl CppLanguage {
+    pub(crate) fn new(config: &Config, path_classifier: &PathClassifier) -> Self {
+        Self {
+            packages: config.cpp.discover_packages.then(|| {
+                ManifestPackages::new(
+                    CMakeManifestFormat::new(PackageLanguage::Cpp),
+                    path_classifier.clone(),
+                )
+            }),
+        }
+    }
+}
 
 impl Language for CppLanguage {
     fn analyzer_name(&self) -> &'static str {
@@ -23,8 +41,8 @@ impl Language for CppLanguage {
         )
     }
 
-    fn is_package_manifest(&self, _path: &Utf8Path) -> bool {
-        false
+    fn is_package_manifest(&self, path: &Utf8Path) -> bool {
+        path.file_name() == Some("CMakeLists.txt")
     }
 
     fn classify_source(
@@ -46,10 +64,12 @@ impl Language for CppLanguage {
 
     fn resolve_owning_package(
         &mut self,
-        _vcs: &dyn VcsProvider,
-        _revision: &RevisionId,
-        _path: &Utf8Path,
+        vcs: &dyn VcsProvider,
+        revision: &RevisionId,
+        path: &Utf8Path,
     ) -> ErResult<Option<PackageFile>, ResolvePackageError> {
-        Ok(None)
+        self.packages.as_mut().map_or(Ok(None), |packages| {
+            packages.resolve_owning_package(vcs, revision, path)
+        })
     }
 }

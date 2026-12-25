@@ -1,4 +1,6 @@
-use super::{Config, PackageGroup, PythonConfig, TypeScriptConfig, WorkspaceConfig};
+use super::{
+    CConfig, Config, CppConfig, PackageGroup, PythonConfig, TypeScriptConfig, WorkspaceConfig,
+};
 use crate::{Area, HexColor, LabelPrefix, PackageLanguage};
 
 /// How the packages of one language are labeled.
@@ -98,6 +100,32 @@ impl Config {
                     color: package_label_color.as_ref(),
                 }
             }
+            PackageLanguage::C => {
+                let CConfig {
+                    discover_packages,
+                    package_label_prefix,
+                    package_label_color,
+                    groups: _,
+                } = &self.c;
+                PackageLabels {
+                    enabled: *discover_packages,
+                    prefix: package_label_prefix,
+                    color: package_label_color.as_ref(),
+                }
+            }
+            PackageLanguage::Cpp => {
+                let CppConfig {
+                    discover_packages,
+                    package_label_prefix,
+                    package_label_color,
+                    groups: _,
+                } = &self.cpp;
+                PackageLabels {
+                    enabled: *discover_packages,
+                    prefix: package_label_prefix,
+                    color: package_label_color.as_ref(),
+                }
+            }
         }
     }
 
@@ -115,6 +143,8 @@ impl Config {
             PackageLanguage::Rust => &self.workspace.groups,
             PackageLanguage::Python => &self.python.groups,
             PackageLanguage::TypeScript => &self.typescript.groups,
+            PackageLanguage::C => &self.c.groups,
+            PackageLanguage::Cpp => &self.cpp.groups,
         }
     }
 

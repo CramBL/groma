@@ -1,6 +1,6 @@
 ---
 source: crates/groma/tests/validate_config.rs
-expression: "repository.groma([\"validate-config\"])"
+expression: repository.validate_config()
 ---
 exit code: 0
 --- stdout
@@ -17,4 +17,6 @@ Managed labels:
   crate:<crate name>  #1d76db  one per crate in the Cargo workspace
   py:<package name>   #3572a5  one per Python project
   ts:<package name>   #3178c6  one per TypeScript/JavaScript package
+  c:<package name>    #555555  one per CMake C project
+  cpp:<package name>  #f34b7d  one per CMake C++ project
 --- stderr

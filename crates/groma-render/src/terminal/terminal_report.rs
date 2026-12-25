@@ -32,6 +32,8 @@ pub fn render_terminal_report(
         rust: _,
         python: _,
         typescript: _,
+        c: _,
+        cpp: _,
         rules: _,
         publish,
     } = config;

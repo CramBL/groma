@@ -63,17 +63,25 @@ pub enum PackageLanguage {
     Python,
     #[serde(rename = "typescript")]
     TypeScript,
+    C,
+    Cpp,
 }
 
 impl PackageLanguage {
-    pub const ALL: [Self; 3] = [Self::Rust, Self::Python, Self::TypeScript];
+    pub const ALL: [Self; 5] = [
+        Self::Rust,
+        Self::Python,
+        Self::TypeScript,
+        Self::C,
+        Self::Cpp,
+    ];
 
     /// What the language calls a package.
     #[must_use]
     pub fn package_noun(self) -> &'static str {
         match self {
             Self::Rust => "crate",
-            Self::Python | Self::TypeScript => "package",
+            Self::Python | Self::TypeScript | Self::C | Self::Cpp => "package",
         }
     }
 
