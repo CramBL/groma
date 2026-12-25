@@ -45,7 +45,11 @@ impl Language for RustLanguage {
         path.file_name() == Some("Cargo.toml")
     }
 
-    fn classify_source(&self, source: &[u8]) -> ErResult<ClassifiedSource, ParseSourceError> {
+    fn classify_source(
+        &self,
+        _path: &Utf8Path,
+        source: &[u8],
+    ) -> ErResult<ClassifiedSource, ParseSourceError> {
         classify_rust_source(source, &self.test_attributes)
     }
 

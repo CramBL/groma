@@ -1,5 +1,6 @@
 mod interface;
 mod languages;
+mod manifest_packages;
 mod parser;
 mod python;
 mod rust;
