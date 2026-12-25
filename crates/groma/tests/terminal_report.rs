@@ -162,7 +162,11 @@ fn explains_attribution_in_tree_and_table_formats() {
     assert!(tree.contains("scripts/check.sh"), "{tree}");
     assert!(tree.contains("excluded from size"), "{tree}");
     assert!(tree.contains("[rust-tree-sitter]"), "{tree}");
-    assert!(tree.contains("[fallback-path]"), "{tree}");
+    assert!(tree.contains("[bash-tree-sitter]"), "{tree}");
+    assert!(
+        tree.contains("[fallback-path, excluded from size]"),
+        "{tree}"
+    );
 
     let table = repository.groma(["dry-run", "--explain=table"]).stdout;
     assert!(table.contains("[Attribution]"), "{table}");

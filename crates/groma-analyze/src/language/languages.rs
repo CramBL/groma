@@ -10,6 +10,7 @@ use super::css::CssLanguage;
 use super::html::HtmlLanguage;
 use super::python::PythonLanguage;
 use super::rust::RustLanguage;
+use super::shell::ShellLanguage;
 use super::toml::TomlLanguage;
 use super::typescript::TypeScriptLanguage;
 use super::yaml::YamlLanguage;
@@ -34,6 +35,7 @@ impl Languages {
                 Box::new(CMakeLanguage),
                 Box::new(HtmlLanguage),
                 Box::new(CssLanguage),
+                Box::new(ShellLanguage),
                 Box::new(TomlLanguage),
                 Box::new(YamlLanguage),
             ],
