@@ -298,10 +298,41 @@ pub(super) fn counting_explanation(
     let explanations: Vec<String> = size
         .into_iter()
         .chain(findings)
+        .chain(other_breakdown(report, count_blank_lines))
         .chain(not_counted(report, count_blank_lines))
         .collect();
     (!explanations.is_empty())
         .then(|| collapsible_list("How this was counted", &explanations, capabilities))
+}
+
+/// The non-zero sub-buckets that roll up into the table's `Other` column.
+fn other_breakdown(report: &AnalysisReport, count_blank_lines: bool) -> Option<String> {
+    let ChangeLineCounts {
+        production: _,
+        test: _,
+        documentation: _,
+        ci,
+        tooling,
+        examples,
+        benches,
+        comment,
+        blank,
+    } = report.line_totals_counted_for_size();
+    let mut parts: Vec<String> = [
+        ("examples", examples),
+        ("benches", benches),
+        ("ci", ci),
+        ("tooling", tooling),
+        ("comments", comment),
+    ]
+    .into_iter()
+    .filter(|(_, delta)| *delta != LineDelta::default())
+    .map(|(name, delta)| format!("{} {name}", line_delta(delta)))
+    .collect();
+    if count_blank_lines && blank != LineDelta::default() {
+        parts.push(format!("{} blank", line_delta(blank)));
+    }
+    (!parts.is_empty()).then(|| format!("Other: {}", parts.join(", ")))
 }
 
 fn size_explanation(

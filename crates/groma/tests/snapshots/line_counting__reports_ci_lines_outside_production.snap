@@ -26,7 +26,7 @@ Effective size: 7 changed lines -> size/XS
   (none)
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 441 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 461 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- groma:summary -->
@@ -40,6 +40,7 @@ Effective size: 7 changed lines -> size/XS
 <summary>How this was counted</summary>
 
 - `size/XS`: 7 changed lines
+- Other: +7 / -0 ci
 
 </details>
 
