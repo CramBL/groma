@@ -4,6 +4,7 @@ use groma_model::{Config, RevisionId};
 use groma_vcs::VcsProvider;
 
 use super::c::CLanguage;
+use super::cmake::CMakeLanguage;
 use super::cpp::CppLanguage;
 use super::css::CssLanguage;
 use super::html::HtmlLanguage;
@@ -30,6 +31,7 @@ impl Languages {
                 Box::new(TypeScriptLanguage::new(config, path_classifier)),
                 Box::new(CLanguage),
                 Box::new(CppLanguage),
+                Box::new(CMakeLanguage),
                 Box::new(HtmlLanguage),
                 Box::new(CssLanguage),
                 Box::new(TomlLanguage),

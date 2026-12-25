@@ -1,4 +1,5 @@
 mod c;
+mod cmake;
 mod cpp;
 mod css;
 mod doxygen;
