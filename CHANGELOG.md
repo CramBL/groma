@@ -8,6 +8,8 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
 ### Added
 
 - TypeScript and JavaScript support (`.ts`, `.tsx`, `.mts`, `.cts`, `.d.ts`, `.js`, `.jsx`, `.mjs`, `.cjs`): JSDoc/TSDoc comments, plain and JSX comments, Vitest `if (import.meta.vitest)` in-source tests, and test files, directories, setup files and runner configs are classified separately. Turn test detection off with `typescript.detect_tests = false`.
