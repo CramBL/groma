@@ -8,6 +8,7 @@ use super::cmake::CMakeLanguage;
 use super::cpp::CppLanguage;
 use super::css::CssLanguage;
 use super::html::HtmlLanguage;
+use super::just::JustLanguage;
 use super::python::PythonLanguage;
 use super::rust::RustLanguage;
 use super::shell::ShellLanguage;
@@ -36,6 +37,7 @@ impl Languages {
                 Box::new(HtmlLanguage),
                 Box::new(CssLanguage),
                 Box::new(ShellLanguage),
+                Box::new(JustLanguage),
                 Box::new(TomlLanguage),
                 Box::new(YamlLanguage),
             ],

@@ -50,7 +50,7 @@ impl Default for PathPatterns {
             ci: globs(&[".github/**", ".gitlab-ci.yml", ".forgejo/**"]),
             examples: globs(&["examples/**"]),
             benches: globs(&["benches/**"]),
-            tooling: globs(&["scripts/**"]),
+            tooling: globs(&["scripts/**", "justfile", "**/justfile", "**/*.just"]),
         }
     }
 }
