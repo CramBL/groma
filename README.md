@@ -187,7 +187,7 @@ ignore_for_size = [
   "**/bun.lock",
   "**/bun.lockb",
 ]
-tests = ["**/tests/**", "**/tests.rs", "**/test/**", "**/__tests__/**", "**/__mocks__/**", "**/__snapshots__/**", "**/e2e/**"]
+tests = ["**/tests/**", "**/tests.rs", "**/test/**", "**/__tests__/**", "**/__mocks__/**", "**/__snapshots__/**", "**/snapshots/*.snap", "**/integration-tests/**", "**/e2e/**"]
 docs = ["docs/**", "**/*.md"]
 ci = [".github/**", ".gitlab-ci.yml", ".forgejo/**"]
 examples = ["examples/**"]      # plus every crate's own examples, found through Cargo

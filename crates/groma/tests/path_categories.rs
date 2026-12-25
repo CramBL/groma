@@ -290,3 +290,21 @@ fn classifies_declared_example_and_bench_targets_wherever_they_live() -> ErTest 
     "#);
     Ok(())
 }
+
+#[test]
+fn classifies_insta_snapshots_and_integration_tests_as_tests_by_default() -> ErTest {
+    let repository = repository(DEFAULT_CONFIG);
+    files!(repository, {
+        "crates/alpha/src/snapshots/alpha__test.snap" => "snapshot content\n",
+        "sdk/integration-tests/smoke.c" => "int main(void) { return 0; }\n",
+    })
+    .commit("add snapshot and integration test");
+
+    insta::assert_snapshot!(outcome(&repository)?, @r#"
+    crates/alpha/src/snapshots/alpha__test.snap: test ["alpha"]
+    sdk/integration-tests/smoke.c: test []
+    labels: ["crate:alpha", "size/XS", "tests-only"]
+    findings: []
+    "#);
+    Ok(())
+}
