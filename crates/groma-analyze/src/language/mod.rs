@@ -5,6 +5,7 @@ mod css;
 mod doxygen;
 mod html;
 mod interface;
+mod just;
 mod languages;
 mod manifest_packages;
 mod parser;
