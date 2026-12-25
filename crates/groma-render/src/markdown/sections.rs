@@ -233,18 +233,34 @@ fn folded_label(folded: &[(RowName, ChangeLineCounts)]) -> String {
     let count = |is_counted: &dyn Fn(&RowName) -> bool| {
         folded.iter().filter(|(name, _)| is_counted(name)).count()
     };
-    let packages = PackageLanguage::ALL.into_iter().map(|counted| {
+    let mut counts_by_noun: Vec<(&'static str, usize)> = Vec::new();
+    let mut add = |noun: &'static str, count: usize| {
+        if count == 0 {
+            return;
+        }
+        if let Some((_, existing)) = counts_by_noun
+            .iter_mut()
+            .find(|(existing_noun, _)| *existing_noun == noun)
+        {
+            *existing += count;
+        } else {
+            counts_by_noun.push((noun, count));
+        }
+    };
+    for counted in PackageLanguage::ALL {
         let packages = count(
             &|name| matches!(name, RowName::Package { label: _, language } if *language == counted),
         );
-        (packages, counted.package_noun())
-    });
-    let groups = count(&|name| matches!(name, RowName::Group { label: _ }));
-    let files = count(&|name| matches!(name, RowName::File(_)));
-    let parts: Vec<String> = packages
-        .chain([(groups, "group"), (files, "file")])
-        .filter(|(count, _)| *count > 0)
-        .map(|(count, noun)| more(count, noun))
+        add(counted.package_noun(), packages);
+    }
+    add(
+        "group",
+        count(&|name| matches!(name, RowName::Group { label: _ })),
+    );
+    add("file", count(&|name| matches!(name, RowName::File(_))));
+    let parts: Vec<String> = counts_by_noun
+        .into_iter()
+        .map(|(noun, count)| more(count, noun))
         .collect();
     format!("_{}_", parts.join(", "))
 }

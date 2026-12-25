@@ -1,14 +1,16 @@
+use camino::Utf8Path;
 use groma_model::{
     LineCounts, LineDelta, LineKind, LineNumber, ParseNotice, PathCategory, RevisionSide,
 };
 
 use super::ClassifiedSource;
-use crate::language::Language;
+use crate::language::{Language, Languages};
 
 /// The changed lines of one side of a file.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct ChangedSide<'input> {
     pub(crate) side: RevisionSide,
+    pub(crate) path: Option<&'input Utf8Path>,
     pub(crate) lines: &'input [LineNumber],
     pub(crate) source: &'input [u8],
     /// Whether the file is test code here, whatever its path category says.
@@ -25,23 +27,24 @@ impl LineClassification {
     /// Counts the changed lines by kind. Lines are classified by their path category alone when
     /// the file is in no known language.
     pub(crate) fn classify_changed_lines(
-        language: Option<&dyn Language>,
+        languages: &Languages,
         path_category: PathCategory,
         sides: [ChangedSide<'_>; 2],
     ) -> Self {
         let mut classification = Self::default();
         for side in sides {
-            classification.add_side(language, path_category, side);
+            classification.add_side(languages, path_category, side);
         }
         classification
     }
 
     fn add_side(
         &mut self,
-        language: Option<&dyn Language>,
+        languages: &Languages,
         path_category: PathCategory,
         ChangedSide {
             side,
+            path,
             lines,
             source,
             test_only,
@@ -52,9 +55,12 @@ impl LineClassification {
         } else {
             path_category
         };
-        let classified = language
+        let classified = path
             .filter(|_| !lines.is_empty() && path_category != PathCategory::Documentation)
-            .and_then(|language| self.classify_source(language, side, lines, source));
+            .and_then(|path| {
+                let language = languages.find_language_by_source_path(path)?;
+                self.classify_source(language, path, side, lines, source)
+            });
         let blank_lines: Vec<bool> = source
             .split(|byte| *byte == b'\n')
             .map(|line| line.iter().all(u8::is_ascii_whitespace))
@@ -84,11 +90,12 @@ impl LineClassification {
     fn classify_source(
         &mut self,
         language: &dyn Language,
+        path: &Utf8Path,
         side: RevisionSide,
         lines: &[LineNumber],
         source: &[u8],
     ) -> Option<ClassifiedSource> {
-        let classified = match language.classify_source(source) {
+        let classified = match language.classify_source(path, source) {
             Ok(classified) => classified,
             Err(error) => {
                 self.parse_notices.push(ParseNotice {

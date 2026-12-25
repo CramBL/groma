@@ -1,7 +1,7 @@
 use camino::{Utf8Path, Utf8PathBuf};
 use er::{Er, ErContextExt as _, ErResult, er_all};
 use groma_model::{
-    AnalysisReport, AnalyzedContent, Config, DiffContent, FileAnalysis, FileChange, FileDiff,
+    AnalysisReport, AnalyzedContent, Area, Config, DiffContent, FileAnalysis, FileChange, FileDiff,
     PathCategory, ResolvedRevision, RevisionId, RevisionRange, RevisionSide,
 };
 use groma_vcs::VcsProvider;
@@ -156,17 +156,19 @@ impl RevisionRangeAnalyzer {
                     line_counts,
                     parse_notices,
                 } = LineClassification::classify_changed_lines(
-                    language,
+                    languages,
                     classified_category,
                     [
                         ChangedSide {
                             side: RevisionSide::Base,
+                            path: change.base_path(),
                             lines: &deleted_base_lines,
                             source: base_source.as_deref().unwrap_or_default(),
                             test_only: base_test_only,
                         },
                         ChangedSide {
                             side: RevisionSide::Head,
+                            path: change.head_path(),
                             lines: &added_head_lines,
                             source: head_source.as_deref().unwrap_or_default(),
                             test_only: head_test_only,
@@ -184,6 +186,25 @@ impl RevisionRangeAnalyzer {
             }
         };
 
+        let areas = self.resolve_areas(vcs, languages, merge_base, head, &change)?;
+
+        Ok(FileAnalysis {
+            change,
+            path_category,
+            areas,
+            excluded_from_size,
+            content,
+        })
+    }
+
+    fn resolve_areas(
+        &self,
+        vcs: &impl VcsProvider,
+        languages: &mut Languages,
+        merge_base: &ResolvedRevision,
+        head: &ResolvedRevision,
+        change: &FileChange,
+    ) -> ErResult<Vec<Area>, AnalyzeFileError> {
         let mut areas = Vec::new();
         let head_side = change.head_path().map(|head_path| (&head.id, head_path));
         let base_side = change
@@ -203,14 +224,7 @@ impl RevisionRangeAnalyzer {
             }
         }
         areas.sort();
-
-        Ok(FileAnalysis {
-            change,
-            path_category,
-            areas,
-            excluded_from_size,
-            content,
-        })
+        Ok(areas)
     }
 }
 

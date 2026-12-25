@@ -3,10 +3,10 @@ use er::ErResult;
 use groma_model::{Config, RevisionId};
 use groma_vcs::VcsProvider;
 
-use super::project_manifest::PYPROJECT;
-use super::python_packages::PythonPackages;
+use super::project_manifest::{PYPROJECT, PythonManifestFormat};
 use super::source_classification::classify_python_source;
 use super::test_files::TestFiles;
+use crate::language::manifest_packages::ManifestPackages;
 use crate::language::parser::ParseSourceError;
 use crate::language::{Language, PackageFile, ResolvePackageError, ResolveTestOnlyError};
 use crate::lines::ClassifiedSource;
@@ -15,7 +15,7 @@ use crate::path_classification::PathClassifier;
 #[derive(Debug)]
 pub(crate) struct PythonLanguage {
     test_files: Option<TestFiles>,
-    packages: Option<PythonPackages>,
+    packages: Option<ManifestPackages<PythonManifestFormat>>,
 }
 
 impl PythonLanguage {
@@ -25,7 +25,7 @@ impl PythonLanguage {
             packages: config
                 .python
                 .discover_packages
-                .then(|| PythonPackages::new(path_classifier.clone())),
+                .then(|| ManifestPackages::new(PythonManifestFormat, path_classifier.clone())),
         }
     }
 }
@@ -43,7 +43,11 @@ impl Language for PythonLanguage {
         path.file_name() == Some(PYPROJECT)
     }
 
-    fn classify_source(&self, source: &[u8]) -> ErResult<ClassifiedSource, ParseSourceError> {
+    fn classify_source(
+        &self,
+        _path: &Utf8Path,
+        source: &[u8],
+    ) -> ErResult<ClassifiedSource, ParseSourceError> {
         classify_python_source(source)
     }
 
