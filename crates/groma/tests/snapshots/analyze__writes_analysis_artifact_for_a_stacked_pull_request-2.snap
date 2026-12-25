@@ -3,7 +3,7 @@ source: crates/groma/tests/analyze.rs
 expression: "repository.read_normalized_file(\"out/analysis.json\")"
 ---
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "review_number": 42,
   "report": {
     "generated_at": "[timestamp]",

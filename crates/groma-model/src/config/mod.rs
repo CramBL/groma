@@ -1,3 +1,5 @@
+mod c;
+mod cpp;
 mod package_group;
 mod package_labels;
 mod paths;
@@ -10,6 +12,8 @@ mod schema_version;
 mod typescript;
 mod workspace;
 
+pub use c::CConfig;
+pub use cpp::CppConfig;
 pub use package_group::PackageGroup;
 pub use package_labels::{AreaLabel, PackageLabels};
 pub use paths::{GlobPattern, InvalidGlobPatternError, PathPatterns};

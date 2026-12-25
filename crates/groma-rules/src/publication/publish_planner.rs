@@ -34,6 +34,8 @@ pub fn build_publish_plan(
         rust: _,
         python: _,
         typescript: _,
+        c: _,
+        cpp: _,
         rules: _,
         publish:
             PublishConfig {

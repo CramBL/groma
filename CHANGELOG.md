@@ -10,10 +10,15 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ### Added
 
+- `c:<name>` and `cpp:<name>` package discovery from `CMakeLists.txt` `project(...)` declarations, including `examples/`/`benches/` recognition, `c.discover_packages` / `cpp.discover_packages`, custom prefixes/colors, and `[[c.groups]]` / `[[cpp.groups]]`. ([#80](https://github.com/CramBL/groma/issues/80))
 - CMake support (`CMakeLists.txt`, `*.cmake`, `*.cmake.in`): `#` line comments and `#[[ ... ]]` bracket comments are classified separately from CMake commands. ([#79](https://github.com/CramBL/groma/issues/79))
 - C++ support (`.cc`, `.cpp`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.ipp`, `.tpp`): code, Doxygen doc comments (`/** ... */`, `/*! ... */`, `///`, `//!`), and plain comments (`//`, `/* ... */`) are classified separately. ([#78](https://github.com/CramBL/groma/issues/78))
 - C support (`.c`, `.h`): code, Doxygen doc comments (`/** ... */`, `/*! ... */`, `///`, `//!`), and plain comments (`//`, `/* ... */`) are classified separately. ([#83](https://github.com/CramBL/groma/issues/83))
 - Default `paths.tests` now recognizes Rust `insta` snapshots (`**/snapshots/*.snap`) and `**/integration-tests/**` directories as test files. ([#82](https://github.com/CramBL/groma/issues/82))
+
+### Changed
+
+- Analysis artifacts are now schema version 5 (adding the `c` and `cpp` package languages), so use the same groma version for analyze and publish.
 
 ## [0.7.1] - 2026-12-25
 
