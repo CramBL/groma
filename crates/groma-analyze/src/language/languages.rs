@@ -7,6 +7,7 @@ use super::css::CssLanguage;
 use super::html::HtmlLanguage;
 use super::python::PythonLanguage;
 use super::rust::RustLanguage;
+use super::toml::TomlLanguage;
 use super::typescript::TypeScriptLanguage;
 use super::{Language, PackageFile, ResolvePackageError, ResolveTestOnlyError};
 use crate::path_classification::PathClassifier;
@@ -26,6 +27,7 @@ impl Languages {
                 Box::new(TypeScriptLanguage::new(config, path_classifier)),
                 Box::new(HtmlLanguage),
                 Box::new(CssLanguage),
+                Box::new(TomlLanguage),
             ],
         }
     }
