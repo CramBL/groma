@@ -42,6 +42,8 @@ impl Default for PathPatterns {
                 "**/__tests__/**",
                 "**/__mocks__/**",
                 "**/__snapshots__/**",
+                "**/snapshots/*.snap",
+                "**/integration-tests/**",
                 "**/e2e/**",
             ]),
             docs: globs(&["docs/**", "**/*.md"]),
