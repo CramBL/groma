@@ -6,6 +6,7 @@ use groma_model::{
     Severity, SizeAssessment, StaleAnalysis,
 };
 
+use super::attribution::{ExplainFormat, render_attribution};
 use super::styles::{self, styled};
 
 const LABEL_ACTION_WIDTH: usize = 10;
@@ -21,6 +22,8 @@ pub fn render_terminal_report(
     config: &Config,
     config_path: &str,
     forge_dialect: ForgeDialect,
+    explain: Option<ExplainFormat>,
+    #[builder(default)] area_filter: &[LabelName],
 ) -> String {
     let Config {
         schema_version,
@@ -42,6 +45,10 @@ pub fn render_terminal_report(
     ));
     lines.push(String::new());
     lines.extend(analysis_summary(report, evaluation, config));
+    if let Some(explain) = explain {
+        lines.push(String::new());
+        lines.extend(render_attribution(report, config, explain, area_filter));
+    }
     lines.push(String::new());
     match publish_decision {
         PublishDecision::Apply {

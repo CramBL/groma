@@ -135,8 +135,29 @@ pub(crate) struct DryRunArguments {
     /// Markdown dialect used to preview the summary comment
     #[arg(long, value_enum, default_value_t = ForgeDialectArgument::Github)]
     pub(crate) forge_dialect: ForgeDialectArgument,
+    /// Show per-file attribution breakdown (`tree` or `table`; defaults to `tree`)
+    #[arg(long, value_enum, num_args = 0..=1, default_missing_value = "tree")]
+    pub(crate) explain: Option<ExplainFormatArgument>,
+    /// Filter `--explain` output to these area labels (repeatable; implies `--explain=tree`)
+    #[arg(long = "area", value_parser = parse_label_name)]
+    pub(crate) areas: Vec<LabelName>,
     #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
     pub(crate) format: OutputFormat,
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+pub(crate) enum ExplainFormatArgument {
+    Tree,
+    Table,
+}
+
+impl From<ExplainFormatArgument> for groma_render::ExplainFormat {
+    fn from(format: ExplainFormatArgument) -> Self {
+        match format {
+            ExplainFormatArgument::Tree => Self::Tree,
+            ExplainFormatArgument::Table => Self::Table,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
