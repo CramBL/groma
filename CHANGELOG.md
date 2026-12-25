@@ -8,6 +8,8 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-25
+
 ### Added
 
 - YAML support (`.yml`, `.yaml`): `#` comments in YAML files are classified separately from entries. ([#69](https://github.com/CramBL/groma/issues/69))
