@@ -130,6 +130,8 @@ impl Config {
             tests_only_label,
             ci_only_label,
             tooling_only_label,
+            docs_only_includes: _,
+            tests_only_includes: _,
         } = composition;
         if *enabled {
             labels.extend(
@@ -150,6 +152,7 @@ impl Config {
             opt_out_labels: _,
             opt_out_body_markers: _,
             severity: _,
+            satisfied_by: _,
         } = missing_tests;
         if *enabled {
             labels.push(unstyled(label));

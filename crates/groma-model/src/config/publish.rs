@@ -17,6 +17,8 @@ pub struct PublishConfig {
     pub show_logo: bool,
     /// Whether blank lines count in the change table, under Other, and toward the size label.
     pub count_blank_lines: bool,
+    /// Which summary table columns `examples` and `benches` roll into.
+    pub columns: TableColumnMapping,
 }
 
 impl Default for PublishConfig {
@@ -28,6 +30,41 @@ impl Default for PublishConfig {
             max_table_rows: DEFAULT_MAX_TABLE_ROWS,
             show_logo: true,
             count_blank_lines: false,
+            columns: TableColumnMapping::default(),
+        }
+    }
+}
+
+/// Which summary table column `examples` and `benches` roll into.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TableColumnMapping {
+    pub examples: TableColumn,
+    pub benches: TableColumn,
+}
+
+/// A column in the summary comment's change table.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TableColumn {
+    #[default]
+    Other,
+    #[serde(alias = "prod")]
+    Production,
+    #[serde(alias = "test")]
+    Tests,
+    #[serde(alias = "documentation")]
+    Docs,
+}
+
+impl TableColumn {
+    #[must_use]
+    pub const fn short_name(self) -> &'static str {
+        match self {
+            Self::Other => "other",
+            Self::Production => "prod",
+            Self::Tests => "tests",
+            Self::Docs => "docs",
         }
     }
 }

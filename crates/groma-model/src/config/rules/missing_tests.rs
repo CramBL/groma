@@ -12,6 +12,8 @@ pub struct MissingTestsRule {
     pub opt_out_labels: Vec<LabelName>,
     pub opt_out_body_markers: Vec<BodyMarker>,
     pub severity: Severity,
+    /// Categories whose changed lines satisfy the missing-tests check.
+    pub satisfied_by: Vec<MissingTestsSatisfier>,
 }
 
 impl Default for MissingTestsRule {
@@ -23,8 +25,21 @@ impl Default for MissingTestsRule {
             opt_out_labels: vec![LabelName::built_in("no-tests-needed")],
             opt_out_body_markers: vec![BodyMarker::built_in("[skip-tests]")],
             severity: Severity::Warning,
+            satisfied_by: vec![MissingTestsSatisfier::Tests],
         }
     }
+}
+
+/// Categories that can satisfy the missing-tests rule.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MissingTestsSatisfier {
+    #[serde(alias = "test")]
+    Tests,
+    #[serde(alias = "example")]
+    Examples,
+    #[serde(alias = "bench")]
+    Benches,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

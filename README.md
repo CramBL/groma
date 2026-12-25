@@ -230,6 +230,8 @@ docs_only_label = "docs-only"
 tests_only_label = "tests-only"
 ci_only_label = "ci-only"
 tooling_only_label = "tooling-only"
+docs_only_includes = []         # e.g. ["examples"]
+tests_only_includes = []        # e.g. ["benches"]
 
 [rules.missing_tests]
 enabled = true
@@ -238,6 +240,7 @@ label = "needs-tests"
 opt_out_labels = ["no-tests-needed"]
 opt_out_body_markers = ["[skip-tests]"]
 severity = "warn"               # "warn" or "info"
+satisfied_by = ["tests"]        # any of "tests", "examples", "benches"
 
 [publish]
 comment_marker = "<!-- groma:summary -->"
@@ -246,6 +249,7 @@ max_comment_bytes = 60000
 max_table_rows = 10
 show_logo = true
 count_blank_lines = false       # true counts them under Other and toward the size label
+columns = { examples = "other", benches = "other" } # "other", "docs", "tests", or "production"
 ```
 
 </details>

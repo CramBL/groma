@@ -1,6 +1,6 @@
 use groma_model::{
-    AnalyzedContent, CompositionRule, FileAnalysis, LabelDefinition, LabelName, LineCounts,
-    PathCategory,
+    AnalyzedContent, CompositionRule, CompositionTarget, FileAnalysis, LabelDefinition, LabelName,
+    LineCounts, PathCategory,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -8,7 +8,7 @@ enum FileComposition {
     Neutral,
     Documentation,
     Test,
-    /// Only documentation inside test code, which also fits a docs-only change.
+    /// Compatible with both `docs-only` and `tests-only` (defaults to `tests-only` on its own).
     TestDocumentation,
     Ci,
     Tooling,
@@ -22,6 +22,8 @@ pub(super) fn composition_label(
         tests_only_label,
         ci_only_label,
         tooling_only_label,
+        docs_only_includes,
+        tests_only_includes,
     }: &CompositionRule,
     files: &[FileAnalysis],
 ) -> Option<LabelDefinition> {
@@ -29,7 +31,10 @@ pub(super) fn composition_label(
         return None;
     }
     let mut shared_composition = None;
-    for file_composition in files.iter().map(file_composition) {
+    for file_composition in files
+        .iter()
+        .map(|file| file_composition(file, docs_only_includes, tests_only_includes))
+    {
         match (file_composition, shared_composition) {
             (FileComposition::Neutral, _) => {}
             (FileComposition::Mixed, _) => return None,
@@ -60,6 +65,22 @@ pub(super) fn composition_label(
     })
 }
 
+fn target_composition(
+    target: CompositionTarget,
+    docs_only_includes: &[CompositionTarget],
+    tests_only_includes: &[CompositionTarget],
+) -> FileComposition {
+    match (
+        docs_only_includes.contains(&target),
+        tests_only_includes.contains(&target),
+    ) {
+        (true, true) => FileComposition::TestDocumentation,
+        (true, false) => FileComposition::Documentation,
+        (false, true) => FileComposition::Test,
+        (false, false) => FileComposition::Mixed,
+    }
+}
+
 fn file_composition(
     FileAnalysis {
         change: _,
@@ -68,6 +89,8 @@ fn file_composition(
         excluded_from_size,
         content,
     }: &FileAnalysis,
+    docs_only_includes: &[CompositionTarget],
+    tests_only_includes: &[CompositionTarget],
 ) -> FileComposition {
     if *excluded_from_size {
         return FileComposition::Neutral;
@@ -77,12 +100,19 @@ fn file_composition(
         (PathCategory::Tooling, _) => FileComposition::Tooling,
         (PathCategory::Documentation, AnalyzedContent::Binary) => FileComposition::Documentation,
         (PathCategory::Test, AnalyzedContent::Binary) => FileComposition::Test,
+        (PathCategory::Example, AnalyzedContent::Binary) => target_composition(
+            CompositionTarget::Examples,
+            docs_only_includes,
+            tests_only_includes,
+        ),
+        (PathCategory::Bench, AnalyzedContent::Binary) => target_composition(
+            CompositionTarget::Benches,
+            docs_only_includes,
+            tests_only_includes,
+        ),
+        (PathCategory::Source, AnalyzedContent::Binary) => FileComposition::Mixed,
         (
-            PathCategory::Source | PathCategory::Example | PathCategory::Bench,
-            AnalyzedContent::Binary,
-        ) => FileComposition::Mixed,
-        (
-            _,
+            category,
             AnalyzedContent::Text {
                 analyzer: _,
                 line_counts,
@@ -97,12 +127,36 @@ fn file_composition(
                 comment: _,
                 blank: _,
             } = *line_counts;
-            match (
-                production.changed_lines(),
-                test.changed_lines(),
-                documentation.changed_lines(),
-                test_documentation.changed_lines(),
-            ) {
+            let prod_lines = production.changed_lines();
+            let test_lines = test.changed_lines();
+            let doc_lines = documentation.changed_lines();
+            let test_doc_lines = test_documentation.changed_lines();
+            if matches!(category, PathCategory::Example | PathCategory::Bench) && prod_lines > 0 {
+                let target = if *category == PathCategory::Example {
+                    CompositionTarget::Examples
+                } else {
+                    CompositionTarget::Benches
+                };
+                let target_comp =
+                    target_composition(target, docs_only_includes, tests_only_includes);
+                return match (
+                    target_comp,
+                    test_lines > 0,
+                    doc_lines > 0 || test_doc_lines > 0,
+                ) {
+                    (FileComposition::Documentation, false, _)
+                    | (FileComposition::TestDocumentation, false, true) => {
+                        FileComposition::Documentation
+                    }
+                    (FileComposition::Test, _, false)
+                    | (FileComposition::TestDocumentation, true, false) => FileComposition::Test,
+                    (FileComposition::TestDocumentation, false, false) => {
+                        FileComposition::TestDocumentation
+                    }
+                    _ => FileComposition::Mixed,
+                };
+            }
+            match (prod_lines, test_lines, doc_lines, test_doc_lines) {
                 (0, 0, 0, 0) => FileComposition::Neutral,
                 (0, 0, 0, _) => FileComposition::TestDocumentation,
                 (0, 0, _, _) => FileComposition::Documentation,

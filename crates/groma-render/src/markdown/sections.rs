@@ -5,7 +5,7 @@ use groma_model::{
     AnalysisReport, AnalyzedContent, AreaLabel, BodyMarker, CalloutSyntax, ChangeLineCounts,
     Config, EvaluationPlan, FileAnalysis, Finding, LabelName, LineDelta, PackageLanguage,
     ParseNotice, RenderCapabilities, RevisionSide, RulesConfig, Severity, SizeAssessment,
-    SizeMultiplier,
+    SizeMultiplier, TableColumn, TableColumnMapping, TableRowCounts,
 };
 
 use super::formatting::{code_span, either_or, line_delta};
@@ -192,13 +192,20 @@ pub(super) fn change_table(
     });
     let (shown, folded) = rows.split_at(rows.len().min(max_rows.get()));
 
+    let columns = config.publish.columns;
     let format_row = |name: String, counts: ChangeLineCounts| {
+        let TableRowCounts {
+            production,
+            tests,
+            docs,
+            other,
+        } = counts.table_row(columns, count_blank_lines);
         format!(
             "| {name} | {} | {} | {} | {} |",
-            line_delta(counts.production),
-            line_delta(counts.test),
-            line_delta(counts.documentation),
-            line_delta(counts.other(count_blank_lines))
+            line_delta(production),
+            line_delta(tests),
+            line_delta(docs),
+            line_delta(other)
         )
     };
     let mut lines = vec![
@@ -218,12 +225,13 @@ pub(super) fn change_table(
             });
         lines.push(format_row(folded_label(folded), folded_counts));
     }
+    let total_row = total.table_row(columns, count_blank_lines);
     lines.push(format!(
         "| **Total** | **{}** | **{}** | **{}** | **{}** |",
-        line_delta(total.production),
-        line_delta(total.test),
-        line_delta(total.documentation),
-        line_delta(total.other(count_blank_lines))
+        line_delta(total_row.production),
+        line_delta(total_row.tests),
+        line_delta(total_row.docs),
+        line_delta(total_row.other)
     ));
     Some(lines.join("\n"))
 }
@@ -282,6 +290,7 @@ pub(super) fn counting_explanation(
         findings,
     }: &EvaluationPlan,
     rules: &RulesConfig,
+    columns: TableColumnMapping,
     count_blank_lines: bool,
     capabilities: RenderCapabilities,
 ) -> Option<String> {
@@ -298,7 +307,7 @@ pub(super) fn counting_explanation(
     let explanations: Vec<String> = size
         .into_iter()
         .chain(findings)
-        .chain(other_breakdown(report, count_blank_lines))
+        .chain(other_breakdown(report, columns, count_blank_lines))
         .chain(not_counted(report, count_blank_lines))
         .collect();
     (!explanations.is_empty())
@@ -306,7 +315,11 @@ pub(super) fn counting_explanation(
 }
 
 /// The non-zero sub-buckets that roll up into the table's `Other` column.
-fn other_breakdown(report: &AnalysisReport, count_blank_lines: bool) -> Option<String> {
+fn other_breakdown(
+    report: &AnalysisReport,
+    columns: TableColumnMapping,
+    count_blank_lines: bool,
+) -> Option<String> {
     let ChangeLineCounts {
         production: _,
         test: _,
@@ -319,15 +332,23 @@ fn other_breakdown(report: &AnalysisReport, count_blank_lines: bool) -> Option<S
         blank,
     } = report.line_totals_counted_for_size();
     let mut parts: Vec<String> = [
-        ("examples", examples),
-        ("benches", benches),
-        ("ci", ci),
-        ("tooling", tooling),
-        ("comments", comment),
+        (
+            "examples",
+            (columns.examples == TableColumn::Other).then_some(examples),
+        ),
+        (
+            "benches",
+            (columns.benches == TableColumn::Other).then_some(benches),
+        ),
+        ("ci", Some(ci)),
+        ("tooling", Some(tooling)),
+        ("comments", Some(comment)),
     ]
     .into_iter()
-    .filter(|(_, delta)| *delta != LineDelta::default())
-    .map(|(name, delta)| format!("{} {name}", line_delta(delta)))
+    .filter_map(|(name, delta)| {
+        let delta = delta?;
+        (delta != LineDelta::default()).then(|| format!("{} {name}", line_delta(delta)))
+    })
     .collect();
     if count_blank_lines && blank != LineDelta::default() {
         parts.push(format!("{} blank", line_delta(blank)));

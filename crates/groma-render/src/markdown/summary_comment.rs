@@ -52,6 +52,7 @@ pub fn render_summary_comment(
                 max_table_rows,
                 show_logo,
                 count_blank_lines,
+                columns,
             },
     } = config;
 
@@ -71,8 +72,15 @@ pub fn render_summary_comment(
             .map(|table| (Importance::Supporting, table)),
     );
     sections.extend(
-        sections::counting_explanation(report, evaluation, rules, *count_blank_lines, capabilities)
-            .map(|explanation| (Importance::Supporting, explanation)),
+        sections::counting_explanation(
+            report,
+            evaluation,
+            rules,
+            *columns,
+            *count_blank_lines,
+            capabilities,
+        )
+        .map(|explanation| (Importance::Supporting, explanation)),
     );
     sections.extend(
         sections::parse_notices(files, capabilities).map(|notices| (Importance::Optional, notices)),
