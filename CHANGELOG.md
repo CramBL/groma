@@ -11,6 +11,7 @@ The section for a version is used as the body of its GitHub release, so it has t
 ### Added
 
 - TypeScript and JavaScript support (`.ts`, `.tsx`, `.mts`, `.cts`, `.d.ts`, `.js`, `.jsx`, `.mjs`, `.cjs`): JSDoc/TSDoc comments, plain and JSX comments, Vitest `if (import.meta.vitest)` in-source tests, and test files, directories, setup files and runner configs are classified separately. Turn test detection off with `typescript.detect_tests = false`.
+- HTML, CSS and SCSS support (`.html`, `.htm`, `.css`, `.scss`): HTML `<!-- ... -->`, CSS `/* ... */` and SCSS `// ...` comments are classified separately from code.
 - `ts:<name>` labels for TypeScript and JavaScript packages (`package.json`), including npm, yarn, bun and pnpm workspaces, `[[typescript.groups]]`, and mixed repositories. Turn them off with `typescript.discover_packages = false`.
 - `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock` and `bun.lockb` are left out of the size by default.
 - `[[workspace.groups]]`, `[[python.groups]]` and `[[typescript.groups]]` label several crates or packages under one label: a grouped package gets its group's label instead of its own, and the summary table folds the members of a group into a single row. A package can belong to several groups and gets the label of every one of them ([#36](https://github.com/CramBL/groma/issues/36)).
