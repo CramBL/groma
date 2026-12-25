@@ -3,6 +3,7 @@ use er::ErResult;
 use groma_model::{Config, RevisionId};
 use groma_vcs::VcsProvider;
 
+use super::c::CLanguage;
 use super::css::CssLanguage;
 use super::html::HtmlLanguage;
 use super::python::PythonLanguage;
@@ -26,6 +27,7 @@ impl Languages {
                 Box::new(RustLanguage::new(config)),
                 Box::new(PythonLanguage::new(config, path_classifier)),
                 Box::new(TypeScriptLanguage::new(config, path_classifier)),
+                Box::new(CLanguage),
                 Box::new(HtmlLanguage),
                 Box::new(CssLanguage),
                 Box::new(TomlLanguage),

@@ -1,4 +1,6 @@
+mod c;
 mod css;
+mod doxygen;
 mod html;
 mod interface;
 mod languages;

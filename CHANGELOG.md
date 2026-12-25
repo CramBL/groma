@@ -10,6 +10,7 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ### Added
 
+- C support (`.c`, `.h`): code, Doxygen doc comments (`/** ... */`, `/*! ... */`, `///`, `//!`), and plain comments (`//`, `/* ... */`) are classified separately. ([#83](https://github.com/CramBL/groma/issues/83))
 - Default `paths.tests` now recognizes Rust `insta` snapshots (`**/snapshots/*.snap`) and `**/integration-tests/**` directories as test files. ([#82](https://github.com/CramBL/groma/issues/82))
 
 ## [0.7.1] - 2026-12-25
