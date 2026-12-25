@@ -6,6 +6,7 @@ mod manifest_packages;
 mod parser;
 mod python;
 mod rust;
+mod toml;
 mod typescript;
 
 pub(crate) use interface::{

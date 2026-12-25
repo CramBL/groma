@@ -54,6 +54,7 @@ tree-sitter-javascript = "0.25.0"
 tree-sitter-python = "0.25.0"
 tree-sitter-rust-orchard = "0.16.11"
 tree-sitter-scss-modern = "0.4.1"
+tree-sitter-toml-ng = "0.7.0"
 tree-sitter-typescript = "0.23.2"
 wiremock = "0.6.5"
 
