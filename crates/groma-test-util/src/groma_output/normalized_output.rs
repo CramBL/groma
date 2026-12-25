@@ -84,7 +84,7 @@ impl GromaOutput {
 }
 
 impl GromaOutput {
-    /// The crate and Python package labels in a JSON report.
+    /// The crate, Python and TypeScript package labels in a JSON report.
     pub fn package_labels(&self) -> Vec<String> {
         let labels: Vec<serde_json::Value> =
             serde_json::from_str(&self.json_pretty("/evaluation/desired_labels"))
@@ -92,7 +92,9 @@ impl GromaOutput {
         labels
             .iter()
             .filter_map(|label| label.get("name")?.as_str())
-            .filter(|name| name.starts_with("crate:") || name.starts_with("py:"))
+            .filter(|name| {
+                name.starts_with("crate:") || name.starts_with("py:") || name.starts_with("ts:")
+            })
             .map(str::to_owned)
             .collect()
     }

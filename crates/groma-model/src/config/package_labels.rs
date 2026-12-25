@@ -1,4 +1,4 @@
-use super::{Config, PackageGroup, PythonConfig, WorkspaceConfig};
+use super::{Config, PackageGroup, PythonConfig, TypeScriptConfig, WorkspaceConfig};
 use crate::{Area, HexColor, LabelPrefix, PackageLanguage};
 
 /// How the packages of one language are labeled.
@@ -84,6 +84,20 @@ impl Config {
                     color: package_label_color.as_ref(),
                 }
             }
+            PackageLanguage::TypeScript => {
+                let TypeScriptConfig {
+                    detect_tests: _,
+                    discover_packages,
+                    package_label_prefix,
+                    package_label_color,
+                    groups: _,
+                } = &self.typescript;
+                PackageLabels {
+                    enabled: *discover_packages,
+                    prefix: package_label_prefix,
+                    color: package_label_color.as_ref(),
+                }
+            }
         }
     }
 
@@ -100,6 +114,7 @@ impl Config {
         match language {
             PackageLanguage::Rust => &self.workspace.groups,
             PackageLanguage::Python => &self.python.groups,
+            PackageLanguage::TypeScript => &self.typescript.groups,
         }
     }
 

@@ -21,7 +21,7 @@ impl Languages {
             languages: vec![
                 Box::new(RustLanguage::new(config)),
                 Box::new(PythonLanguage::new(config, path_classifier)),
-                Box::new(TypeScriptLanguage::new(config)),
+                Box::new(TypeScriptLanguage::new(config, path_classifier)),
             ],
         }
     }

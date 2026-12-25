@@ -71,6 +71,7 @@ fn describe_config(config_path: &Utf8Path, config: &Config) -> String {
         let scope = match language {
             PackageLanguage::Rust => "one per crate in the Cargo workspace",
             PackageLanguage::Python => "one per Python project",
+            PackageLanguage::TypeScript => "one per TypeScript/JavaScript package",
         };
         rows.push([
             format!("{}<{} name>", prefix.as_str(), language.package_noun()),

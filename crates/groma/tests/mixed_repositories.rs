@@ -8,6 +8,9 @@ const PYTHON_CODE: &str = indoc! {r"
 const RUST_CODE: &str = indoc! {r"
     pub fn value() {}
 "};
+const TYPESCRIPT_CODE: &str = indoc! {r"
+    export const value = 1;
+"};
 
 fn repository() -> TestRepository {
     repository_with_config(DEFAULT_CONFIG)
@@ -33,6 +36,14 @@ fn python_project(name: &str) -> String {
     formatdoc! {r#"
         [project]
         name = "{name}"
+    "#}
+}
+
+fn typescript_package(name: &str) -> String {
+    formatdoc! {r#"
+        {{
+          "name": "{name}"
+        }}
     "#}
 }
 
@@ -231,5 +242,141 @@ fn counts_each_language_by_its_own_rules() {
             "+2 / -0 prod | +1 / -0 tests | +1 / -0 docs | +1 / -0 comments | +0 / -0 blank"
         ),
         "{output}"
+    );
+}
+
+#[test]
+fn labels_rust_workspace_and_nested_react_app_separately() {
+    let repository = repository();
+    files!(repository, {
+        "Cargo.toml" => r#"
+            [workspace]
+            members = ["crates/*"]
+        "#,
+        "crates/silt-web/Cargo.toml" => r#"
+            [package]
+            name = "silt-web"
+        "#,
+        "crates/silt-design/Cargo.toml" => r#"
+            [package]
+            name = "silt-design"
+        "#,
+        "package.json" => r#"
+            {
+              "private": true,
+              "packageManager": "pnpm@12.22.0"
+            }
+        "#,
+        "web/package.json" => r#"{"name": "silt-web"}"#,
+        "web/pnpm-workspace.yaml" => r"
+            minimumReleaseAge: 1440
+        ",
+    });
+
+    assert_eq!(
+        package_labels(&repository, "crates/silt-web/src/lib.rs", RUST_CODE),
+        ["crate:silt-web"]
+    );
+    assert_eq!(
+        package_labels(
+            &repository,
+            "crates/silt-design/src/bridge.js",
+            TYPESCRIPT_CODE
+        ),
+        ["crate:silt-design"]
+    );
+    assert_eq!(
+        package_labels(&repository, "web/src/App.tsx", TYPESCRIPT_CODE),
+        ["ts:silt-web"]
+    );
+    assert_eq!(
+        package_labels(&repository, "web/src/nous.css", "body { margin: 0; }\n"),
+        ["ts:silt-web"]
+    );
+    assert_eq!(
+        package_labels(&repository, "web/e2e/fixture.ts", TYPESCRIPT_CODE),
+        ["ts:silt-web"]
+    );
+    assert_eq!(
+        package_labels(&repository, "web/playwright.config.ts", TYPESCRIPT_CODE),
+        ["ts:silt-web"]
+    );
+    assert_eq!(
+        package_labels(
+            &repository,
+            "packaging/agent-sdk/silt-session-store.ts",
+            TYPESCRIPT_CODE
+        ),
+        NO_LABELS
+    );
+}
+
+#[test]
+fn folds_python_and_typescript_packages_into_one_package_count() {
+    let repository = repository_with_config(config!(
+        r"
+        [publish]
+        max_table_rows = 1
+        "
+    ));
+    repository
+        .file("Cargo.toml", rust_crate("engine"))
+        .file("py/pyproject.toml", python_project("py-client"))
+        .file("web/package.json", typescript_package("web-ui"))
+        .commit("set up");
+    files!(repository, {
+        "src/lib.rs" => r"
+            pub fn a() {}
+            pub fn b() {}
+            pub fn c() {}
+            ",
+        "py/client.py" => r"
+            value = 1
+            ",
+        "web/src/App.tsx" => r"
+            export const value = 1;
+            ",
+    })
+    .commit("change all three packages");
+
+    let comment = repository.dry_run_json_from("HEAD~1").comment();
+
+    assert!(comment.contains("| _2 more packages_ |"), "{comment}");
+}
+
+#[test]
+fn keeps_crate_html_and_snapshots_under_the_crate_when_a_root_package_json_exists() {
+    let repository = repository();
+    files!(repository, {
+        "Cargo.toml" => r#"
+            [workspace]
+            members = ["crates/*"]
+        "#,
+        "crates/silt-local/Cargo.toml" => r#"
+            [package]
+            name = "silt-local"
+        "#,
+        "package.json" => r#"{"name": "root-web"}"#,
+    });
+
+    assert_eq!(
+        package_labels(
+            &repository,
+            "crates/silt-local/src/fixtures/sample.html",
+            "<html></html>\n"
+        ),
+        ["crate:silt-local"]
+    );
+    assert_eq!(
+        package_labels(
+            &repository,
+            "crates/silt-local/tests/snapshots/output.snap",
+            "snapshot\n"
+        ),
+        ["crate:silt-local"]
+    );
+    assert_eq!(
+        package_labels(&repository, "src/theme.css", "body { color: red; }\n"),
+        ["ts:root-web"]
     );
 }
