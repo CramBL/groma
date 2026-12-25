@@ -8,6 +8,8 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
 ### Added
 
 - Justfile support (`justfile`, `.justfile`, `*.just`): recognized as tooling by default (`paths.tooling`) and `#` comments are classified separately from recipes (keeping `#!` shebangs and multiline strings as tooling). ([#81](https://github.com/CramBL/groma/issues/81))
