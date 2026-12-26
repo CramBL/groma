@@ -55,6 +55,7 @@ pub enum TableColumn {
     Tests,
     #[serde(alias = "documentation")]
     Docs,
+    Comments,
 }
 
 impl TableColumn {
@@ -65,6 +66,7 @@ impl TableColumn {
             Self::Production => "prod",
             Self::Tests => "tests",
             Self::Docs => "docs",
+            Self::Comments => "comments",
         }
     }
 }

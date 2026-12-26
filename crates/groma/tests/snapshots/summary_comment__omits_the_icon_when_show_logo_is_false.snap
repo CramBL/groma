@@ -4,10 +4,10 @@ expression: comment
 ---
 <!-- groma:summary -->
 
-| | Prod | Tests | Docs | Other |
-|---|---:|---:|---:|---:|
-| `crate:widget` | +4 / -0 | 0 | 0 | 0 |
-| **Total** | **+4 / -0** | **0** | **0** | **0** |
+| | Prod | Tests | Docs | Comments | Other |
+|---|---:|---:|---:|---:|---:|
+| `crate:widget` | +4 / -0 | 0 | 0 | 0 | 0 |
+| **Total** | **+4 / -0** | **0** | **0** | **0** | **0** |
 
 <details>
 <summary>How this was counted</summary>

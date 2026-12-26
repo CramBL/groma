@@ -198,19 +198,21 @@ pub(super) fn change_table(
             production,
             tests,
             docs,
+            comments,
             other,
         } = counts.table_row(columns, count_blank_lines);
         format!(
-            "| {name} | {} | {} | {} | {} |",
+            "| {name} | {} | {} | {} | {} | {} |",
             line_delta(production),
             line_delta(tests),
             line_delta(docs),
+            line_delta(comments),
             line_delta(other)
         )
     };
     let mut lines = vec![
-        "| | Prod | Tests | Docs | Other |".to_owned(),
-        "|---|---:|---:|---:|---:|".to_owned(),
+        "| | Prod | Tests | Docs | Comments | Other |".to_owned(),
+        "|---|---:|---:|---:|---:|---:|".to_owned(),
     ];
     lines.extend(
         shown
@@ -227,10 +229,11 @@ pub(super) fn change_table(
     }
     let total_row = total.table_row(columns, count_blank_lines);
     lines.push(format!(
-        "| **Total** | **{}** | **{}** | **{}** | **{}** |",
+        "| **Total** | **{}** | **{}** | **{}** | **{}** | **{}** |",
         line_delta(total_row.production),
         line_delta(total_row.tests),
         line_delta(total_row.docs),
+        line_delta(total_row.comments),
         line_delta(total_row.other)
     ));
     Some(lines.join("\n"))
@@ -328,7 +331,7 @@ fn other_breakdown(
         tooling,
         examples,
         benches,
-        comment,
+        comment: _,
         blank,
     } = report.line_totals_counted_for_size();
     let mut parts: Vec<String> = [
@@ -342,7 +345,6 @@ fn other_breakdown(
         ),
         ("ci", Some(ci)),
         ("tooling", Some(tooling)),
-        ("comments", Some(comment)),
     ]
     .into_iter()
     .filter_map(|(name, delta)| {

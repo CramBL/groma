@@ -1,14 +1,14 @@
 ---
 source: crates/groma/tests/change_table.rs
-expression: rendered_comment(&repository)
+expression: repository.dry_run_json().comment()
 ---
 <!-- groma:summary -->
 
-| | Prod | Tests | Docs | Other |
-|---|---:|---:|---:|---:|
-| `crate:probe` | +2 / -0 | 0 | 0 | 0 |
-| `crates/probe/build.rs` | +1 / -0 | 0 | 0 | 0 |
-| **Total** | **+3 / -0** | **0** | **0** | **0** |
+| | Prod | Tests | Docs | Comments | Other |
+|---|---:|---:|---:|---:|---:|
+| `crate:probe` | +2 / -0 | 0 | 0 | 0 | 0 |
+| `crates/probe/build.rs` | +1 / -0 | 0 | 0 | 0 | 0 |
+| **Total** | **+3 / -0** | **0** | **0** | **0** | **0** |
 
 <details>
 <summary>How this was counted</summary>

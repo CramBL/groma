@@ -27,11 +27,11 @@ Example summary comment rendered on a pull request:
 > > **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
 > > Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.
 >
-> |                     |        Prod | Tests |        Docs |       Other |
-> | ------------------- | ----------: | ----: | ----------: | ----------: |
-> | `crate:chunk-cache` |     +4 / -0 |     0 |     +1 / -0 |     +1 / -0 |
-> | `docs/guide.md`     |           0 |     0 |     +1 / -0 |           0 |
-> | **Total**           | **+4 / -0** | **0** | **+2 / -0** | **+1 / -0** |
+> |                     |        Prod | Tests |        Docs |    Comments |       Other |
+> | ------------------- | ----------: | ----: | ----------: | ----------: | ----------: |
+> | `crate:chunk-cache` |     +4 / -0 |     0 |     +1 / -0 |     +1 / -0 |           0 |
+> | `docs/guide.md`     |           0 |     0 |     +1 / -0 |           0 |           0 |
+> | **Total**           | **+4 / -0** | **0** | **+2 / -0** | **+1 / -0** |       **0** |
 >
 > <details open>
 > <summary>How this was counted</summary>

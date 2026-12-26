@@ -135,9 +135,7 @@ fn breaks_down_other_sub_buckets_in_how_this_was_counted() {
 
     let comment = repository.dry_run_json().comment();
     assert!(
-        comment.contains(
-            "- Other: +3 / -1 examples, +3 / -1 benches, +1 / -0 tooling, +1 / -0 comments"
-        ),
+        comment.contains("- Other: +3 / -1 examples, +3 / -1 benches, +1 / -0 tooling"),
         "expected Other sub-bucket breakdown in comment:\n{comment}"
     );
 }

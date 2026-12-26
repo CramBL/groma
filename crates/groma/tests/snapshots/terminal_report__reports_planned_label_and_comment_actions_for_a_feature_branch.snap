@@ -31,7 +31,7 @@ Effective size: 7 changed lines -> size/XS
     (threshold: >3). Add tests or apply `no-tests-needed` / `[skip-tests]`.
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 842 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 848 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- groma:summary -->
@@ -40,18 +40,17 @@ Effective size: 7 changed lines -> size/XS
 > **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
 > Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.
 
-| | Prod | Tests | Docs | Other |
-|---|---:|---:|---:|---:|
-| `crate:chunk-cache` | +4 / -0 | 0 | +1 / -0 | +1 / -0 |
-| `docs/guide.md` | 0 | 0 | +1 / -0 | 0 |
-| **Total** | **+4 / -0** | **0** | **+2 / -0** | **+1 / -0** |
+| | Prod | Tests | Docs | Comments | Other |
+|---|---:|---:|---:|---:|---:|
+| `crate:chunk-cache` | +4 / -0 | 0 | +1 / -0 | +1 / -0 | 0 |
+| `docs/guide.md` | 0 | 0 | +1 / -0 | 0 | 0 |
+| **Total** | **+4 / -0** | **0** | **+2 / -0** | **+1 / -0** | **0** |
 
 <details>
 <summary>How this was counted</summary>
 
 - `size/XS`: 7 changed lines
 - `needs-tests`: more than 3 production lines changed without test changes
-- Other: +1 / -0 comments
 - Not counted: 2 blank lines, `Cargo.lock`
 
 </details>

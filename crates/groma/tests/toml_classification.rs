@@ -66,8 +66,7 @@ fn keeps_cargo_and_pyproject_package_ownership_with_toml_comments() {
     let output = repository.dry_run_json();
     let comment = output.comment();
     assert!(
-        comment.contains("| `crate:demo` | 0 | 0 | 0 | +1 / -0 |"),
+        comment.contains("| `crate:demo` | 0 | 0 | 0 | +1 / -0 | 0 |"),
         "{comment}"
     );
-    assert!(comment.contains("- Other: +1 / -0 comments"), "{comment}");
 }

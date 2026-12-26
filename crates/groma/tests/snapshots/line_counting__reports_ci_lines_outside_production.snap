@@ -26,15 +26,15 @@ Effective size: 7 changed lines -> size/XS
   (none)
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 461 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 489 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- groma:summary -->
 
-| | Prod | Tests | Docs | Other |
-|---|---:|---:|---:|---:|
-| `.github/workflows/ci.yml` | 0 | 0 | 0 | +7 / -0 |
-| **Total** | **0** | **0** | **0** | **+7 / -0** |
+| | Prod | Tests | Docs | Comments | Other |
+|---|---:|---:|---:|---:|---:|
+| `.github/workflows/ci.yml` | 0 | 0 | 0 | 0 | +7 / -0 |
+| **Total** | **0** | **0** | **0** | **0** | **+7 / -0** |
 
 <details>
 <summary>How this was counted</summary>

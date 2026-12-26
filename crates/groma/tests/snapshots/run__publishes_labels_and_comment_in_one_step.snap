@@ -9,4 +9,4 @@ POST /repos/example/project/labels
 POST /repos/example/project/issues/7/labels
 {"labels":["crate:widget","size/XS"]}
 POST /repos/example/project/issues/7/comments
-{"body":"<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:widget` | +2 / -0 | 0 | 0 | 0 |\n| **Total** | **+2 / -0** | **0** | **0** | **0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 2 changed lines\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"}
+{"body":"<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Comments | Other |\n|---|---:|---:|---:|---:|---:|\n| `crate:widget` | +2 / -0 | 0 | 0 | 0 | 0 |\n| **Total** | **+2 / -0** | **0** | **0** | **0** | **0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 2 changed lines\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"}

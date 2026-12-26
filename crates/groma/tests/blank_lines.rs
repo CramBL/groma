@@ -65,7 +65,7 @@ fn counts_blank_lines_under_other_when_configured() {
     let comment = repository.dry_run_json().comment();
 
     assert!(
-        comment.contains("| **Total** | **+1 / -0** | **0** | **0** | **+3 / -0** |"),
+        comment.contains("| **Total** | **+1 / -0** | **0** | **0** | **+1 / -0** | **+2 / -0** |"),
         "{comment}"
     );
     assert!(!comment.contains("Not counted"), "{comment}");

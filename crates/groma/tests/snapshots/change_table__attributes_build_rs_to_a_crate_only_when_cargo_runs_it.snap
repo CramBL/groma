@@ -1,17 +1,17 @@
 ---
 source: crates/groma/tests/change_table.rs
-expression: rendered_comment(&repository)
+expression: repository.dry_run_json().comment()
 ---
 <!-- groma:summary -->
 
-| | Prod | Tests | Docs | Other |
-|---|---:|---:|---:|---:|
-| `crate:custom` | +1 / -0 | 0 | 0 | 0 |
-| `crate:enabled` | +1 / -0 | 0 | 0 | 0 |
-| `crate:implicit` | +1 / -0 | 0 | 0 | 0 |
-| `crates/custom/build.rs` | +1 / -0 | 0 | 0 | 0 |
-| `crates/disabled/build.rs` | +1 / -0 | 0 | 0 | 0 |
-| **Total** | **+5 / -0** | **0** | **0** | **0** |
+| | Prod | Tests | Docs | Comments | Other |
+|---|---:|---:|---:|---:|---:|
+| `crate:custom` | +1 / -0 | 0 | 0 | 0 | 0 |
+| `crate:enabled` | +1 / -0 | 0 | 0 | 0 | 0 |
+| `crate:implicit` | +1 / -0 | 0 | 0 | 0 | 0 |
+| `crates/custom/build.rs` | +1 / -0 | 0 | 0 | 0 | 0 |
+| `crates/disabled/build.rs` | +1 / -0 | 0 | 0 | 0 | 0 |
+| **Total** | **+5 / -0** | **0** | **0** | **0** | **0** |
 
 <details>
 <summary>How this was counted</summary>

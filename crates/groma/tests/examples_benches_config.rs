@@ -46,11 +46,11 @@ fn rolls_examples_and_benches_into_configured_table_columns_while_keeping_analys
     let output = repository.dry_run_json();
     let comment = output.comment();
     assert!(
-        comment.contains("| `crate:demo` | 0 | +3 / -1 | +3 / -1 | +1 / -0 |"),
+        comment.contains("| `crate:demo` | 0 | +3 / -1 | +3 / -1 | +1 / -0 | 0 |"),
         "{comment}"
     );
     assert!(
-        comment.contains("- Other: +1 / -0 comments"),
+        !comment.contains("- Other:"),
         "remapped examples/benches should not appear in Other breakdown:\n{comment}"
     );
 

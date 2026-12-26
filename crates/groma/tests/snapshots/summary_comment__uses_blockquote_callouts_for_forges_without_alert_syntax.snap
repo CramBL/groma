@@ -1,16 +1,16 @@
 ---
 source: crates/groma/tests/summary_comment.rs
-expression: "rendered_comment(&repository,\n&[\"dry-run\", \"--format\", \"json\", \"--forge-dialect\", \"gitlab\"])"
+expression: "repository.groma([\"dry-run\", \"--format\", \"json\", \"--forge-dialect\",\n\"gitlab\"]).comment()"
 ---
 <!-- groma:summary -->
 
 > **Warning:** **Missing tests:** `+4 / -0` production lines changed with no test changes detected.
 > Add tests, apply the `no-tests-needed` label, or include `[skip-tests]` in the PR description.
 
-| | Prod | Tests | Docs | Other |
-|---|---:|---:|---:|---:|
-| `crate:widget` | +4 / -0 | 0 | 0 | 0 |
-| **Total** | **+4 / -0** | **0** | **0** | **0** |
+| | Prod | Tests | Docs | Comments | Other |
+|---|---:|---:|---:|---:|---:|
+| `crate:widget` | +4 / -0 | 0 | 0 | 0 | 0 |
+| **Total** | **+4 / -0** | **0** | **0** | **0** | **0** |
 
 <details>
 <summary>How this was counted</summary>
