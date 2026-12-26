@@ -1,6 +1,6 @@
 ---
 source: crates/groma/tests/dry_run.rs
-expression: "repository.groma([\"dry-run\", \"--format\", \"json\"])"
+expression: repository.dry_run_json()
 ---
 exit code: 0
 --- stdout
@@ -161,7 +161,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `crate:beta` | +4 / -0 | +4 / -0 | 0 | 0 |\n| **Total** | **+4 / -0** | **+4 / -0** | **0** | **0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 8 changed lines\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Comments | Other |\n|---|---:|---:|---:|---:|---:|\n| `crate:beta` | +4 / -0 | +4 / -0 | 0 | 0 | 0 |\n| **Total** | **+4 / -0** | **+4 / -0** | **0** | **0** | **0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 8 changed lines\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

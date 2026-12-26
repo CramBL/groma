@@ -29,15 +29,15 @@ Effective size: 2 changed lines -> size/XS
   (none)
 
 [Planned Comment Action]
-  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 429 / 60,000 bytes)
+  Action: CREATE sticky comment (marker: <!-- groma:summary -->, 457 / 60,000 bytes)
 
 --- Rendered Comment Preview ---
 <!-- groma:summary -->
 
-| | Prod | Tests | Docs | Other |
-|---|---:|---:|---:|---:|
-| `crate:widget` | +2 / -0 | 0 | 0 | 0 |
-| **Total** | **+2 / -0** | **0** | **0** | **0** |
+| | Prod | Tests | Docs | Comments | Other |
+|---|---:|---:|---:|---:|---:|
+| `crate:widget` | +2 / -0 | 0 | 0 | 0 | 0 |
+| **Total** | **+2 / -0** | **0** | **0** | **0** | **0** |
 
 <details>
 <summary>How this was counted</summary>

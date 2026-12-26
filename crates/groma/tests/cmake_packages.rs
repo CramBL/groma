@@ -75,11 +75,11 @@ fn discovers_c_and_cpp_cmake_projects_and_skips_integration_tests() {
 
     let comment = output.comment();
     assert!(
-        comment.contains("| `c:GeoTraceC` | +1 / -0 | +3 / -1 | 0 | +3 / -1 |"),
+        comment.contains("| `c:GeoTraceC` | +1 / -0 | +3 / -1 | 0 | 0 | +3 / -1 |"),
         "{comment}"
     );
     assert!(
-        comment.contains("| `cpp:GeoTraceCpp` | +4 / -1 | 0 | 0 | +3 / -1 |"),
+        comment.contains("| `cpp:GeoTraceCpp` | +4 / -1 | 0 | 0 | 0 | +3 / -1 |"),
         "{comment}"
     );
     assert!(

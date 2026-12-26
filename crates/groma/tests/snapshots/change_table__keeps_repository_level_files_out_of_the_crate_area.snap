@@ -178,7 +178,7 @@ exit code: 0
         "action": {
           "kind": "create"
         },
-        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Other |\n|---|---:|---:|---:|---:|\n| `.github/workflows/ci.yml` | 0 | 0 | 0 | +7 / -0 |\n| `scripts/release.sh` | 0 | 0 | 0 | +3 / -0 |\n| `docs/guide.md` | 0 | 0 | +2 / -0 | 0 |\n| **Total** | **0** | **0** | **+2 / -0** | **+10 / -0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 12 changed lines\n- Other: +7 / -0 ci, +3 / -0 tooling\n- Not counted: 1 blank line\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
+        "body": "<!-- groma:summary -->\n\n| | Prod | Tests | Docs | Comments | Other |\n|---|---:|---:|---:|---:|---:|\n| `.github/workflows/ci.yml` | 0 | 0 | 0 | 0 | +7 / -0 |\n| `scripts/release.sh` | 0 | 0 | 0 | 0 | +3 / -0 |\n| `docs/guide.md` | 0 | 0 | +2 / -0 | 0 | 0 |\n| **Total** | **0** | **0** | **+2 / -0** | **0** | **+10 / -0** |\n\n<details>\n<summary>How this was counted</summary>\n\n- `size/XS`: 12 changed lines\n- Other: +7 / -0 ci, +3 / -0 tooling\n- Not counted: 1 blank line\n\n</details>\n\n<a href=\"https://github.com/CramBL/groma\"><img src=\"https://raw.githubusercontent.com/CramBL/groma/trunk/artwork/groma-icon.svg\" alt=\"groma\" height=\"40\"></a>\n"
       }
     }
   }

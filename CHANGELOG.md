@@ -8,6 +8,10 @@ The section for a version is used as the body of its GitHub release, so it has t
 
 ## [Unreleased]
 
+### Changed
+
+- The PR summary comment's change table has a new `Comments` column to the right of `Docs`. Regular (non-doc) comment lines are no longer counted under `Other`, and are no longer listed in its "How this was counted" breakdown. `groma dry-run` tables and summaries show the same column.
+
 ## [0.8.0] - 2026-12-25
 
 ### Added

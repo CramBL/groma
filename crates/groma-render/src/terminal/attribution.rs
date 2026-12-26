@@ -290,7 +290,7 @@ fn render_table_group(
             })
     });
 
-    let rows: Vec<[String; 7]> = entries
+    let rows: Vec<[String; 8]> = entries
         .iter()
         .map(|entry| {
             let analyzer = if entry.file.excluded_from_size {
@@ -302,6 +302,7 @@ fn render_table_group(
                 production,
                 tests,
                 docs,
+                comments,
                 other,
             } = entry.counts.table_row(columns, count_blank_lines);
             [
@@ -310,6 +311,7 @@ fn render_table_group(
                 compact_delta(production),
                 compact_delta(tests),
                 compact_delta(docs),
+                compact_delta(comments),
                 compact_delta(other),
                 analyzer,
             ]
@@ -317,7 +319,7 @@ fn render_table_group(
         .collect();
 
     let headers = [
-        "File", "Category", "Prod", "Tests", "Docs", "Other", "Analyzer",
+        "File", "Category", "Prod", "Tests", "Docs", "Comments", "Other", "Analyzer",
     ];
     let mut widths = headers.map(str::len);
     for row in &rows {
@@ -332,9 +334,9 @@ fn render_table_group(
     }
 }
 
-fn format_table_row(cells: &[String; 7], widths: &[usize; 7]) -> String {
+fn format_table_row(cells: &[String; 8], widths: &[usize; 8]) -> String {
     format!(
-        "  {:<w0$}  {:<w1$}  {:>w2$}  {:>w3$}  {:>w4$}  {:>w5$}  {}",
+        "  {:<w0$}  {:<w1$}  {:>w2$}  {:>w3$}  {:>w4$}  {:>w5$}  {:>w6$}  {}",
         cells[0],
         cells[1],
         cells[2],
@@ -342,12 +344,14 @@ fn format_table_row(cells: &[String; 7], widths: &[usize; 7]) -> String {
         cells[4],
         cells[5],
         cells[6],
+        cells[7],
         w0 = widths[0],
         w1 = widths[1],
         w2 = widths[2],
         w3 = widths[3],
         w4 = widths[4],
         w5 = widths[5],
+        w6 = widths[6],
     )
 }
 
@@ -384,12 +388,14 @@ fn format_area_summary(
         production,
         tests,
         docs,
+        comments,
         other,
     } = counts.table_row(columns, count_blank_lines);
     let parts: Vec<String> = [
         ("prod", production),
         ("tests", tests),
         ("docs", docs),
+        ("comments", comments),
         ("other", other),
     ]
     .into_iter()
